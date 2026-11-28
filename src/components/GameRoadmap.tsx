@@ -696,13 +696,13 @@ export default function GameRoadmap({ game }: Props) {
               </div>
 
               <div className="roadmap-picker">
-{filteredAchievements.length === 0 && (
-  <p>
-    {search.trim()
-      ? "Nie znaleziono pasujących osiągnięć."
-      : "Brak osiągnięć do przypisania."}
-  </p>
-)}
+                {filteredAchievements.length === 0 && (
+                  <p> 
+                    {search.trim()
+                      ? "Nie znaleziono pasujących osiągnięć."
+                      : "Brak osiągnięć do przypisania."}
+                  </p>
+                )}
 
                 {filteredAchievements.map((achievement) => (
                   <label className="roadmap-picker-item" key={achievement.id}>

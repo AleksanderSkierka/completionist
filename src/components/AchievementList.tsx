@@ -5,6 +5,10 @@ import {
   Trophy,
   Plus,
   AlertTriangle,
+  SlidersHorizontal,
+  RotateCcw,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 
 import type {
@@ -17,15 +21,36 @@ import type {
 } from "../services/achievementService";
 
 import { useGames } from "../context/GameContext";
+import { useAuth } from "../context/AuthContext";
 
 import AchievementCard from "./AchievementCard";
 import AchievementForm from "./AchievementForm";
 
 import {
   ACHIEVEMENT_CATEGORIES,
-  getAchievementProgress,
   getErrorMessage,
 } from "../utils/achievementUtils";
+
+import {
+  RARITY_OPTIONS,
+  DIFFICULTY_OPTIONS,
+  SORT_OPTIONS,
+  filterAndSortAchievements,
+  countActiveFilters,
+  getRoadmapStageValue,
+} from "../utils/achievementFilters.ts";
+
+import type {
+  AchievementItem,
+} from "../utils/achievementFilters.ts";
+
+import {
+  useAchievementFilters,
+} from "../hooks/useAchievementFilters";
+
+import {
+  useAchievementRoadmaps,
+} from "../hooks/useAchievementRoadmaps";
 
 import "../styles/achievements.css";
 
@@ -35,29 +60,51 @@ interface Props {
   allowAdd?: boolean;
 }
 
-interface AchievementItem {
-  game: Game;
-  achievement: Achievement;
+export default function AchievementList(
+  props: Props
+) {
+  const { user } = useAuth();
+
+  const scope = props.showGameTitle
+    ? "global"
+    : `game:${props.games[0]?.id ?? "empty"}`;
+
+  const storageScope =
+    `${user?.uid ?? "guest"}:${scope}`;
+
+  return (
+    <AchievementListContent
+      key={storageScope}
+      {...props}
+      storageScope={storageScope}
+      userId={user?.uid}
+    />
+  );
 }
 
-export default function AchievementList({
+interface ContentProps extends Props {
+  storageScope: string;
+  userId?: string;
+}
+
+function AchievementListContent({
   games,
   showGameTitle = false,
   allowAdd = false,
-}: Props) {
+  storageScope,
+  userId,
+}: ContentProps) {
   const {
     addAchievement,
     editAchievement,
     removeAchievement,
   } = useGames();
 
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("all");
-  const [category, setCategory] = useState("all");
-  const [type, setType] = useState("all");
-  const [dlc, setDlc] = useState("all");
-  const [gameFilter, setGameFilter] = useState("all");
-  const [sort, setSort] = useState("name");
+  const {
+    filters,
+    updateFilter,
+    resetFilters,
+  } = useAchievementFilters(storageScope);
 
   const [form, setForm] = useState<{
     gameId: string;
@@ -81,144 +128,114 @@ export default function AchievementList({
       }))
     );
 
+  const selectedGameExists = games.some(
+    (game) => game.id === filters.gameFilter
+  );
+
+  const effectiveGameFilter =
+    showGameTitle && selectedGameExists
+      ? filters.gameFilter
+      : "all";
+
+  const roadmapGames =
+    effectiveGameFilter === "all"
+      ? games
+      : games.filter(
+          (game) => game.id === effectiveGameFilter
+        );
+
+  const needsRoadmaps =
+    filters.advanced ||
+    filters.roadmap !== "all";
+
+  const {
+    roadmaps,
+    loading: roadmapsLoading,
+    errors: roadmapErrors,
+  } = useAchievementRoadmaps(
+    userId,
+    roadmapGames,
+    needsRoadmaps
+  );
+
   const dlcs = [
     ...new Set(
       items
+        .filter(
+          ({ game }) =>
+            effectiveGameFilter === "all" ||
+            game.id === effectiveGameFilter
+        )
         .map((item) => item.achievement.dlc)
         .filter(
           (value): value is string =>
             Boolean(value)
         )
     ),
-  ];
+  ].sort((a, b) =>
+    a.localeCompare(b, "pl")
+  );
 
   const completed = items.filter(
     (item) => item.achievement.completed
   ).length;
 
-  const filtered = items
-    .filter(({ game, achievement }) => {
-      const query = search.trim().toLowerCase();
+  const roadmapStages =
+    roadmapGames.flatMap((game) =>
+      (roadmaps[game.id]?.stages ?? []).map(
+        (stage, index) => ({
+          value: getRoadmapStageValue(
+            game.id,
+            stage.id
+          ),
+          label:
+            (showGameTitle
+              ? `${game.title} — `
+              : "") +
+            `${index + 1}. ${stage.title}`,
+        })
+      )
+    );
 
-      const text = [
-        achievement.name,
-        achievement.description,
-        game.title,
-      ]
-        .join(" ")
-        .toLowerCase();
+  const effectiveDlc =
+    filters.dlc.startsWith("dlc:") &&
+    !dlcs.includes(filters.dlc.slice(4))
+      ? "all"
+      : filters.dlc;
 
-      if (!text.includes(query)) return false;
+  const invalidRoadmapStage =
+    filters.roadmap.startsWith("stage:") &&
+    !roadmapsLoading &&
+    !roadmapStages.some(
+      (stage) => stage.value === filters.roadmap
+    ) &&
+    Object.keys(roadmapErrors).length === 0;
 
-      if (
-        status === "completed" &&
-        !achievement.completed
-      ) {
-        return false;
-      }
+  const effectiveFilters = {
+    ...filters,
+    gameFilter: effectiveGameFilter,
+    dlc: effectiveDlc,
+    roadmap: invalidRoadmapStage
+      ? "all"
+      : filters.roadmap,
+  };
 
-      if (
-        status === "remaining" &&
-        achievement.completed
-      ) {
-        return false;
-      }
+  const filtered =
+    filterAndSortAchievements(
+      items,
+      effectiveFilters,
+      roadmaps
+    );
 
-      if (
-        category !== "all" &&
-        achievement.category !== category
-      ) {
-        return false;
-      }
+  const activeFilters =
+    countActiveFilters(effectiveFilters);
 
-      if (
-        type === "missable" &&
-        !achievement.missable
-      ) {
-        return false;
-      }
+  const waitingForRoadmaps =
+    filters.roadmap !== "all" &&
+    roadmapsLoading;
 
-      if (
-        type === "online" &&
-        !achievement.online
-      ) {
-        return false;
-      }
-
-      if (
-        type === "hidden" &&
-        !achievement.hidden
-      ) {
-        return false;
-      }
-
-      if (
-        dlc === "base" &&
-        achievement.dlc
-      ) {
-        return false;
-      }
-
-      if (
-        dlc.startsWith("dlc:") &&
-        achievement.dlc !== dlc.slice(4)
-      ) {
-        return false;
-      }
-
-      if (
-        gameFilter !== "all" &&
-        game.id !== gameFilter
-      ) {
-        return false;
-      }
-
-      return true;
-    })
-    .sort((a, b) => {
-      const first = a.achievement;
-      const second = b.achievement;
-
-      switch (sort) {
-        case "name_desc":
-          return second.name.localeCompare(
-            first.name
-          );
-
-        case "difficulty":
-          return (
-            (first.difficulty ?? 6) -
-            (second.difficulty ?? 6)
-          );
-
-        case "difficulty_desc":
-          return (
-            (second.difficulty ?? 0) -
-            (first.difficulty ?? 0)
-          );
-
-        case "progress":
-          return (
-            getAchievementProgress(second) -
-            getAchievementProgress(first)
-          );
-
-        default:
-          return first.name.localeCompare(
-            second.name
-          );
-      }
-    });
-
-  function resetFilters() {
-    setSearch("");
-    setStatus("all");
-    setCategory("all");
-    setType("all");
-    setDlc("all");
-    setGameFilter("all");
-    setSort("name");
-  }
+  const roadmapErrorCount =
+    Object.keys(roadmapErrors).length;
 
   function openAddForm() {
     if (games.length === 1) {
@@ -245,6 +262,8 @@ export default function AchievementList({
         input
       );
     }
+
+    setForm(null);
   }
 
   async function handleDelete() {
@@ -304,12 +323,15 @@ export default function AchievementList({
           <button
             key={tab.value}
             className={
-              status === tab.value
+              filters.status === tab.value
                 ? "achievement-tab active"
                 : "achievement-tab"
             }
+            aria-pressed={
+              filters.status === tab.value
+            }
             onClick={() =>
-              setStatus(tab.value)
+              updateFilter("status", tab.value)
             }
           >
             {tab.label}
@@ -318,148 +340,351 @@ export default function AchievementList({
       </div>
 
       {items.length > 0 && (
-        <div className="achievement-filters">
-          <div className="search-field">
-            <Search size={18} />
+        <div className="achievement-filter-panel">
+          <div className="achievement-filters">
+            <div className="search-field">
+              <Search size={18} />
 
-            <input
-              value={search}
-              placeholder="Szukaj osiągnięcia..."
-              aria-label="Szukaj osiągnięcia"
-              onChange={(event) =>
-                setSearch(event.target.value)
-              }
-            />
-          </div>
+              <input
+                value={filters.search}
+                placeholder="Szukaj osiągnięcia..."
+                aria-label="Szukaj osiągnięcia"
+                onChange={(event) =>
+                  updateFilter(
+                    "search",
+                    event.target.value
+                  )
+                }
+              />
+            </div>
 
-          {showGameTitle && (
+            {showGameTitle && (
+              <select
+                value={effectiveGameFilter}
+                aria-label="Filtr gry"
+                onChange={(event) => {
+                  updateFilter(
+                    "gameFilter",
+                    event.target.value
+                  );
+
+                  updateFilter("roadmap", "all");
+                  updateFilter("dlc", "all");
+                }}
+              >
+                <option value="all">
+                  Wszystkie gry
+                </option>
+
+                {[...games]
+                  .sort((a, b) =>
+                    a.title.localeCompare(
+                      b.title,
+                      "pl"
+                    )
+                  )
+                  .map((game) => (
+                    <option
+                      key={game.id}
+                      value={game.id}
+                    >
+                      {game.title}
+                    </option>
+                  ))}
+              </select>
+            )}
+
             <select
-              value={gameFilter}
-              aria-label="Filtr gry"
+              value={filters.category}
+              aria-label="Kategoria"
               onChange={(event) =>
-                setGameFilter(event.target.value)
+                updateFilter(
+                  "category",
+                  event.target.value
+                )
               }
             >
               <option value="all">
-                Wszystkie gry
+                Wszystkie kategorie
               </option>
 
-              {games.map((game) => (
-                <option
-                  key={game.id}
-                  value={game.id}
-                >
-                  {game.title}
-                </option>
-              ))}
+              {ACHIEVEMENT_CATEGORIES.map(
+                (item) => (
+                  <option
+                    key={item.value}
+                    value={item.value}
+                  >
+                    {item.label}
+                  </option>
+                )
+              )}
             </select>
-          )}
 
-          <select
-            value={category}
-            aria-label="Kategoria"
-            onChange={(event) =>
-              setCategory(event.target.value)
-            }
-          >
-            <option value="all">
-              Wszystkie kategorie
-            </option>
-
-            {ACHIEVEMENT_CATEGORIES.map(
-              (item) => (
+            <select
+              value={filters.sort}
+              aria-label="Sortowanie"
+              onChange={(event) =>
+                updateFilter(
+                  "sort",
+                  event.target.value
+                )
+              }
+            >
+              {SORT_OPTIONS.map((item) => (
                 <option
                   key={item.value}
                   value={item.value}
                 >
                   {item.label}
                 </option>
-              )
-            )}
-          </select>
+              ))}
+            </select>
+          </div>
 
-          <select
-            value={type}
-            aria-label="Typ osiągnięcia"
-            onChange={(event) =>
-              setType(event.target.value)
-            }
-          >
-            <option value="all">
-              Wszystkie typy
-            </option>
+          <div className="achievement-filter-actions">
+            <button
+              type="button"
+              className={
+                "achievement-filter-toggle" +
+                (filters.advanced
+                  ? " active"
+                  : "")
+              }
+              aria-expanded={filters.advanced}
+              onClick={() =>
+                updateFilter(
+                  "advanced",
+                  !filters.advanced
+                )
+              }
+            >
+              <SlidersHorizontal size={17} />
 
-            <option value="missable">
-              Do pominięcia
-            </option>
+              Filtry zaawansowane
 
-            <option value="online">
-              Online
-            </option>
+              {filters.advanced ? (
+                <ChevronUp size={16} />
+              ) : (
+                <ChevronDown size={16} />
+              )}
+            </button>
 
-            <option value="hidden">
-              Ukryte
-            </option>
-          </select>
+            <button
+              type="button"
+              className="achievement-filter-reset"
+              onClick={resetFilters}
+            >
+              <RotateCcw size={15} />
+              Resetuj filtry
+            </button>
+          </div>
 
-          <select
-            value={dlc}
-            aria-label="Rozszerzenie"
-            onChange={(event) =>
-              setDlc(event.target.value)
-            }
-          >
-            <option value="all">
-              Wszystkie rozszerzenia
-            </option>
+          {filters.advanced && (
+            <div className="achievement-advanced-filters">
+              <label>
+                <span>Rzadkość Steam</span>
 
-            <option value="base">
-              Podstawowa gra
-            </option>
+                <select
+                  value={filters.rarity}
+                  onChange={(event) =>
+                    updateFilter(
+                      "rarity",
+                      event.target.value
+                    )
+                  }
+                >
+                  {RARITY_OPTIONS.map((item) => (
+                    <option
+                      key={item.value}
+                      value={item.value}
+                    >
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            {dlcs.map((item) => (
-              <option
-                key={item}
-                value={`dlc:${item}`}
-              >
-                {item}
-              </option>
-            ))}
-          </select>
+              <label>
+                <span>Trudność</span>
 
-          <select
-            value={sort}
-            aria-label="Sortowanie"
-            onChange={(event) =>
-              setSort(event.target.value)
-            }
-          >
-            <option value="name">
-              Nazwa A-Z
-            </option>
+                <select
+                  value={filters.difficulty}
+                  onChange={(event) =>
+                    updateFilter(
+                      "difficulty",
+                      event.target.value
+                    )
+                  }
+                >
+                  {DIFFICULTY_OPTIONS.map((item) => (
+                    <option
+                      key={item.value}
+                      value={item.value}
+                    >
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <option value="name_desc">
-              Nazwa Z-A
-            </option>
+              <label>
+                <span>Typ osiągnięcia</span>
 
-            <option value="difficulty">
-              Od najłatwiejszych
-            </option>
+                <select
+                  value={filters.type}
+                  onChange={(event) =>
+                    updateFilter(
+                      "type",
+                      event.target.value
+                    )
+                  }
+                >
+                  <option value="all">
+                    Wszystkie typy
+                  </option>
 
-            <option value="difficulty_desc">
-              Od najtrudniejszych
-            </option>
+                  <option value="missable">
+                    Do pominięcia
+                  </option>
 
-            <option value="progress">
-              Największy postęp
-            </option>
-          </select>
+                  <option value="online">
+                    Online
+                  </option>
+
+                  <option value="hidden">
+                    Ukryte
+                  </option>
+                </select>
+              </label>
+
+              <label>
+                <span>Rozszerzenie</span>
+
+                <select
+                  value={effectiveDlc}
+                  onChange={(event) =>
+                    updateFilter(
+                      "dlc",
+                      event.target.value
+                    )
+                  }
+                >
+                  <option value="all">
+                    Wszystkie rozszerzenia
+                  </option>
+
+                  <option value="base">
+                    Podstawowa gra
+                  </option>
+
+                  {dlcs.map((item) => (
+                    <option
+                      key={item}
+                      value={`dlc:${item}`}
+                    >
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="achievement-roadmap-filter">
+                <span>Etap roadmapy</span>
+
+                <select
+                  value={effectiveFilters.roadmap}
+                  disabled={
+                    roadmapsLoading ||
+                    !userId
+                  }
+                  onChange={(event) =>
+                    updateFilter(
+                      "roadmap",
+                      event.target.value
+                    )
+                  }
+                >
+                  <option value="all">
+                    Wszystkie osiągnięcia
+                  </option>
+
+                  <option value="assigned">
+                    Przypisane do roadmapy
+                  </option>
+
+                  <option value="unassigned">
+                    Nieprzypisane do roadmapy
+                  </option>
+
+                  {filters.roadmap.startsWith("stage:") &&
+                    !roadmapStages.some(
+                      (stage) =>
+                        stage.value === filters.roadmap
+                    ) &&
+                    !invalidRoadmapStage && (
+                      <option value={filters.roadmap}>
+                        Zapisany etap roadmapy
+                      </option>
+                    )}
+
+                  {roadmapStages.length > 0 && (
+                    <optgroup label="Etapy roadmap">
+                      {roadmapStages.map((stage) => (
+                        <option
+                          key={stage.value}
+                          value={stage.value}
+                        >
+                          {stage.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                </select>
+              </label>
+
+              {roadmapsLoading && (
+                <div className="achievement-filter-notice">
+                  Ładowanie etapów roadmap...
+                </div>
+              )}
+
+              {!userId && (
+                <div className="achievement-filter-notice">
+                  Zaloguj się, aby korzystać
+                  z filtrów roadmapy.
+                </div>
+              )}
+            </div>
+          )}
+
+          {roadmapErrorCount > 0 && (
+            <div
+              className="achievement-filter-notice filter-error"
+              role="alert"
+            >
+              <AlertTriangle size={16} />
+
+              Nie udało się pobrać roadmap dla{" "}
+              {roadmapErrorCount} gier.
+              Wyniki filtrowania roadmap mogą
+              być niepełne.
+            </div>
+          )}
         </div>
       )}
 
-      <div className="results-count">
-        Wyświetlono {filtered.length} z{" "}
-        {items.length} osiągnięć
+      <div className="achievement-results-bar">
+        <div className="results-count">
+          {waitingForRoadmaps
+            ? "Ładowanie wyników..."
+            : `Wyświetlono ${filtered.length} z ${items.length} osiągnięć`}
+        </div>
+
+        {activeFilters > 0 && (
+          <span className="achievement-active-filters">
+            Aktywne filtry: {activeFilters}
+          </span>
+        )}
       </div>
 
       {items.length === 0 ? (
@@ -482,6 +707,11 @@ export default function AchievementList({
               Dodaj osiągnięcie
             </button>
           )}
+        </div>
+      ) : waitingForRoadmaps ? (
+        <div className="empty-state">
+          <div className="spinner" />
+          <p>Ładowanie roadmap...</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="empty-state">

@@ -930,3 +930,200 @@
     height: 4px;
   }
 }
+
+/* ADVANCED ACHIEVEMENT FILTERS */
+
+.achievement-filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.achievement-filter-panel .achievement-filters {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.achievement-filter-panel .search-field {
+  min-width: 0;
+}
+
+.achievement-filter-panel select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+}
+
+.achievement-filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.achievement-filter-toggle,
+.achievement-filter-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 9px 13px;
+  border: 1px solid #354e65;
+  border-radius: 6px;
+  background: #1d2e40;
+  color: #a4bbcf;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.achievement-filter-toggle:hover,
+.achievement-filter-reset:hover {
+  background: #29445b;
+  border-color: #4a6882;
+  color: #e4edf5;
+}
+
+.achievement-filter-toggle.active {
+  background: #66c0f412;
+  border-color: #66c0f460;
+  color: #66c0f4;
+}
+
+.achievement-filter-reset {
+  background: transparent;
+}
+
+.achievement-advanced-filters {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 20px;
+  background: #1c2e40;
+  border: 1px solid #354e65;
+  border-radius: 9px;
+}
+
+.achievement-advanced-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.achievement-advanced-filters label > span {
+  color: #9ab3c9;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.achievement-advanced-filters select {
+  width: 100%;
+  min-height: 42px;
+  padding: 11px 12px;
+  background: #172635;
+  border: 1px solid #3b5267;
+  border-radius: 6px;
+  color: #c3d3e2;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+
+.achievement-advanced-filters select:focus {
+  border-color: #66c0f4;
+}
+
+.achievement-advanced-filters select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.achievement-roadmap-filter {
+  grid-column: 1 / -1;
+}
+
+.achievement-results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.achievement-active-filters {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid #66c0f430;
+  border-radius: 5px;
+  background: #66c0f410;
+  color: #66c0f4;
+  font-size: 11px;
+}
+
+.achievement-filter-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  grid-column: 1 / -1;
+  color: #9ab3c9;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.achievement-filter-notice.filter-error {
+  padding: 12px;
+  border: 1px solid #e8bd6840;
+  border-radius: 6px;
+  background: #e8bd6810;
+  color: #e8bd68;
+}
+
+.achievement-filter-notice svg {
+  flex-shrink: 0;
+}
+
+.achievement-filter-toggle:focus-visible,
+.achievement-filter-reset:focus-visible {
+  outline: 2px solid #66c0f4;
+  outline-offset: 3px;
+}
+
+/* MOBILE FILTERS */
+
+@media (max-width: 600px) {
+  .achievement-filter-panel .achievement-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .achievement-advanced-filters {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .achievement-filter-actions {
+    gap: 8px;
+  }
+
+  .achievement-filter-toggle,
+  .achievement-filter-reset {
+    flex: 1;
+    font-size: 11px;
+    padding: 9px;
+  }
+
+  .achievement-results-bar {
+    align-items: flex-start;
+  }
+}
