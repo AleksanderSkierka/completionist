@@ -35,6 +35,10 @@ interface Props {
   achievement: Achievement;
   onEdit: () => void;
   onDelete: () => void;
+  selectionMode?: boolean;
+  selected?: boolean;
+  selectionDisabled?: boolean;
+  onSelect?: () => void;
 }
 
 /* GLOBALNA RZADKOŚĆ STEAM */
@@ -109,6 +113,10 @@ export default function AchievementCard({
   achievement,
   onEdit,
   onDelete,
+  selectionMode = false,
+  selected = false,
+  selectionDisabled = false,
+  onSelect,
 }: Props) {
   const {
     toggleAchievement,
@@ -191,10 +199,20 @@ export default function AchievementCard({
         "achievement-card" +
         (achievement.completed
           ? " achievement-is-completed"
-          : "")
+          : "") +
+        (selectionMode ? " achievement-selection-mode" : "") +
+        (selectionMode && selected ? " achievement-is-selected" : "")
       }
     >
       <div className="achievement-card-main">
+        {selectionMode && (
+          <div className="achievement-selection-control">
+            <input type="checkbox" className="achievement-selection-checkbox"
+              checked={selected} disabled={selectionDisabled}
+              aria-label={`Zaznacz osiągnięcie: ${achievement.name}`}
+              onChange={onSelect} />
+          </div>
+        )}
         <div className="achievement-icon">
           {icon && failedIcon !== icon ? (
             <img
@@ -309,7 +327,7 @@ export default function AchievementCard({
           )}
         </div>
 
-        <div className="achievement-header-actions">
+        <div className="achievement-header-actions" hidden={selectionMode}>
           <input
             type="checkbox"
             className="achievement-complete-checkbox"
@@ -351,7 +369,7 @@ export default function AchievementCard({
         </div>
       </div>
 
-      {progress && (
+      {!selectionMode && progress && (
         <div className="achievement-counter">
           <div className="achievement-counter-label">
             <span>Postęp</span>
@@ -425,14 +443,14 @@ export default function AchievementCard({
         </div>
       )}
 
-      {totalSubtasks > 0 && !expanded && (
+      {!selectionMode && totalSubtasks > 0 && !expanded && (
         <div className="achievement-mini-info">
           Podzadania: {completedSubtasks}/
           {totalSubtasks}
         </div>
       )}
 
-      {expanded && (
+      {!selectionMode && expanded && (
         <div className="achievement-expanded">
           <div className="achievement-metadata">
             <span>

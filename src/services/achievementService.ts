@@ -4,6 +4,8 @@ import {
   deleteDoc,
   runTransaction,
   deleteField,
+  writeBatch,
+  type UpdateData,
 } from "firebase/firestore";
 
 import { db } from "../lib/firebase";
@@ -361,4 +363,158 @@ export async function updateAchievementNotes(
       });
     }
   );
+}
+/* MASOWA EDYCJA OSIĄGNIĘĆ */
+
+export interface BulkAchievementTarget {
+  gameId: string;
+  achievementId: string;
+}
+
+export interface BulkAchievementChanges {
+  online?: boolean;
+  missable?: boolean;
+  hidden?: boolean;
+  category?: Achievement["category"];
+  difficulty?: number | null;
+  dlc?: string | null;
+}
+
+export const BULK_ACHIEVEMENT_LIMIT = 500;
+
+export async function bulkUpdateAchievements(
+  userId: string,
+  targets: BulkAchievementTarget[],
+  changes: BulkAchievementChanges
+): Promise<number> {
+  const database = requireDb();
+
+  if (!userId) {
+    throw new Error(
+      "Musisz być zalogowany."
+    );
+  }
+
+  const uniqueTargets = [
+    ...new Map(
+      targets.map((target) => [
+        JSON.stringify([
+          target.gameId,
+          target.achievementId,
+        ]),
+        target,
+      ])
+    ).values(),
+  ];
+
+  if (uniqueTargets.length === 0) {
+    throw new Error(
+      "Nie zaznaczono żadnych osiągnięć."
+    );
+  }
+
+  if (
+    uniqueTargets.length >
+    BULK_ACHIEVEMENT_LIMIT
+  ) {
+    throw new Error(
+      `Jednorazowo można edytować maksymalnie ${BULK_ACHIEVEMENT_LIMIT} osiągnięć.`
+    );
+  }
+
+  const data: UpdateData<Achievement> = {};
+
+  for (const field of [
+    "online",
+    "missable",
+    "hidden",
+  ] as const) {
+    const value = changes[field];
+
+    if (value !== undefined) {
+      if (typeof value !== "boolean") {
+        throw new Error(
+          "Nieprawidłowa wartość właściwości."
+        );
+      }
+
+      data[field] = value;
+    }
+  }
+
+  if (changes.category !== undefined) {
+    const categories: Achievement["category"][] = [
+      "story",
+      "collectible",
+      "combat",
+      "exploration",
+      "challenge",
+      "multiplayer",
+      "other",
+    ];
+
+    if (!categories.includes(changes.category)) {
+      throw new Error(
+        "Nieprawidłowa kategoria."
+      );
+    }
+
+    data.category = changes.category;
+  }
+
+  if (changes.difficulty !== undefined) {
+    if (changes.difficulty === null) {
+      data.difficulty = deleteField();
+    } else {
+      if (
+        !Number.isInteger(changes.difficulty) ||
+        changes.difficulty < 1 ||
+        changes.difficulty > 5
+      ) {
+        throw new Error(
+          "Trudność musi wynosić od 1 do 5."
+        );
+      }
+
+      data.difficulty = changes.difficulty;
+    }
+  }
+
+  if (changes.dlc !== undefined) {
+    if (changes.dlc === null) {
+      data.dlc = deleteField();
+    } else {
+      const value = changes.dlc.trim();
+
+      if (!value || value.length > 150) {
+        throw new Error(
+          "Nazwa DLC musi mieć od 1 do 150 znaków."
+        );
+      }
+
+      data.dlc = value;
+    }
+  }
+
+  if (Object.keys(data).length === 0) {
+    throw new Error(
+      "Nie wybrano żadnych zmian."
+    );
+  }
+
+  const batch = writeBatch(database);
+
+  for (const target of uniqueTargets) {
+    const reference = getAchievementRef(
+      userId,
+      target.gameId,
+      target.achievementId
+    );
+
+    batch.update(reference, data);
+  }
+
+  await batch.commit();
+
+  return uniqueTargets.length;
 }

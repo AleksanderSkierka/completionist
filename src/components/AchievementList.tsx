@@ -9,6 +9,12 @@ import {
   RotateCcw,
   ChevronDown,
   ChevronUp,
+  ListChecks,
+  CheckSquare,
+  Square,
+  ArrowLeftRight,
+  X,
+  CheckCircle,
 } from "lucide-react";
 
 import type {
@@ -25,6 +31,12 @@ import { useAuth } from "../context/AuthContext";
 
 import AchievementCard from "./AchievementCard";
 import AchievementForm from "./AchievementForm";
+import AchievementBulkEdit from "./AchievementBulkEdit";
+import { bulkUpdateAchievements, BULK_ACHIEVEMENT_LIMIT, type BulkAchievementChanges } from "../services/achievementService";
+
+function getSelectionKey(gameId: string, achievementId: string): string {
+  return JSON.stringify([gameId, achievementId]);
+}
 
 import {
   ACHIEVEMENT_CATEGORIES,
@@ -119,6 +131,12 @@ function AchievementListContent({
 
   const [deleteError, setDeleteError] =
     useState("");
+
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
+  const [bulkEditOpen, setBulkEditOpen] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkSuccess, setBulkSuccess] = useState("");
 
   const items: AchievementItem[] =
     games.flatMap((game) =>
@@ -237,6 +255,67 @@ function AchievementListContent({
   const roadmapErrorCount =
     Object.keys(roadmapErrors).length;
 
+  const selectedItems = items.filter(({game, achievement}) => selectedKeys.has(getSelectionKey(game.id, achievement.id)));
+  const selectedCount = selectedItems.length;
+  const visibleKeys = waitingForRoadmaps ? [] : filtered.map(({game, achievement}) => getSelectionKey(game.id, achievement.id));
+  const visibleKeySet = new Set(visibleKeys);
+  const selectedVisibleCount = visibleKeys.filter(key => selectedKeys.has(key)).length;
+  const selectedHiddenCount = selectedItems.filter(({game, achievement}) => !visibleKeySet.has(getSelectionKey(game.id, achievement.id))).length;
+  const selectedGameCount = new Set(selectedItems.map(({game}) => game.id)).size;
+  const allVisibleSelected = visibleKeys.length > 0 && selectedVisibleCount === visibleKeys.length;
+
+  function startSelection() {
+    setBulkSuccess(""); setSelectedKeys(new Set()); setSelectionMode(true);
+  }
+  function stopSelection() {
+    if (bulkBusy) return;
+    setSelectedKeys(new Set()); setBulkEditOpen(false); setSelectionMode(false);
+  }
+  function toggleSelection(gameId: string, achievementId: string) {
+    if (bulkBusy || bulkEditOpen) return;
+    const key = getSelectionKey(gameId, achievementId);
+    setSelectedKeys(previous => {
+      const next = new Set(previous);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
+  }
+  function toggleAllVisible() {
+    if (bulkBusy || bulkEditOpen) return;
+    setSelectedKeys(previous => {
+      const next = new Set(previous);
+      for (const key of visibleKeys) {
+        if (allVisibleSelected) next.delete(key); else next.add(key);
+      }
+      return next;
+    });
+  }
+  function invertVisibleSelection() {
+    if (bulkBusy || bulkEditOpen) return;
+    setSelectedKeys(previous => {
+      const next = new Set(previous);
+      for (const key of visibleKeys) {
+        if (next.has(key)) next.delete(key); else next.add(key);
+      }
+      return next;
+    });
+  }
+  function clearHiddenSelection() {
+    if (bulkBusy || bulkEditOpen) return;
+    setSelectedKeys(previous => new Set([...previous].filter(key => visibleKeySet.has(key))));
+  }
+  async function handleBulkSave(changes: BulkAchievementChanges) {
+    if (!userId) throw new Error("Musisz być zalogowany.");
+    if (bulkBusy) return;
+    const targets = selectedItems.map(({game, achievement}) => ({gameId: game.id, achievementId: achievement.id}));
+    setBulkBusy(true);
+    try {
+      const updated = await bulkUpdateAchievements(userId, targets, changes);
+      setBulkEditOpen(false); setSelectedKeys(new Set()); setSelectionMode(false);
+      setBulkSuccess(`Zaktualizowano ${updated} osiągnięć.`);
+    } finally { setBulkBusy(false); }
+  }
+
   function openAddForm() {
     if (games.length === 1) {
       setForm({
@@ -292,16 +371,21 @@ function AchievementListContent({
     <section className="achievement-list">
       <div className="achievement-list-heading">
         <h2>Osiągnięcia</h2>
-
-        {allowAdd && games.length === 1 && (
-          <button
-            className="primary-button action-button"
-            onClick={openAddForm}
-          >
-            <Plus size={18} />
-            Dodaj osiągnięcie
-          </button>
-        )}
+        <div className="achievement-heading-actions">
+          {userId && (items.length > 0 || selectionMode) && (
+            <button type="button" className={"secondary-button bulk-mode-button" + (selectionMode ? " active" : "")}
+              disabled={bulkBusy || bulkEditOpen} aria-pressed={selectionMode}
+              onClick={selectionMode ? stopSelection : startSelection}>
+              {selectionMode ? <X size={17} /> : <ListChecks size={17} />}
+              {selectionMode ? "Zakończ zaznaczanie" : "Zaznacz osiągnięcia"}
+            </button>
+          )}
+          {allowAdd && games.length === 1 && !selectionMode && (
+            <button className="primary-button action-button" onClick={openAddForm}>
+              <Plus size={18} /> Dodaj osiągnięcie
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="achievement-tabs">
@@ -687,6 +771,42 @@ function AchievementListContent({
         )}
       </div>
 
+      {bulkSuccess && (
+        <div className="bulk-success-message" role="status">
+          <CheckCircle size={19} /><span>{bulkSuccess}</span>
+          <button type="button" className="icon-button" aria-label="Zamknij komunikat" onClick={() => setBulkSuccess("")}><X size={16} /></button>
+        </div>
+      )}
+      {selectionMode && (
+        <div className="achievement-bulk-toolbar">
+          <div className="bulk-toolbar-heading">
+            <div className="bulk-toolbar-title"><ListChecks size={21} /><div>
+              <strong>Zaznaczono: {selectedCount}</strong>
+              <span>Widoczne: {selectedVisibleCount} / {visibleKeys.length}</span>
+            </div></div>
+            <button type="button" className="primary-button action-button"
+              disabled={selectedCount === 0 || selectedCount > BULK_ACHIEVEMENT_LIMIT || bulkBusy || bulkEditOpen}
+              onClick={() => setBulkEditOpen(true)}><ListChecks size={17} /> Edytuj zaznaczone ({selectedCount})</button>
+          </div>
+          <div className="bulk-toolbar-actions">
+            <button type="button" className="bulk-toolbar-button" disabled={!visibleKeys.length || bulkBusy || bulkEditOpen} onClick={toggleAllVisible}>
+              {allVisibleSelected ? <Square size={16} /> : <CheckSquare size={16} />}
+              {allVisibleSelected ? "Odznacz widoczne" : "Zaznacz widoczne"}
+            </button>
+            <button type="button" className="bulk-toolbar-button" disabled={!visibleKeys.length || bulkBusy || bulkEditOpen} onClick={invertVisibleSelection}><ArrowLeftRight size={16} /> Odwróć zaznaczenie</button>
+            <button type="button" className="bulk-toolbar-button" disabled={!selectedCount || bulkBusy || bulkEditOpen} onClick={() => setSelectedKeys(new Set())}><X size={16} /> Wyczyść</button>
+          </div>
+          {selectedHiddenCount > 0 && (
+            <div className="bulk-selection-warning"><AlertTriangle size={17} />
+              <span>{selectedHiddenCount} zaznaczonych osiągnięć znajduje się poza aktualnymi filtrami. One również zostaną zmienione.</span>
+              <button type="button" className="bulk-toolbar-button" disabled={bulkBusy || bulkEditOpen} onClick={clearHiddenSelection}>Odznacz niewidoczne</button>
+            </div>
+          )}
+          {selectedCount > BULK_ACHIEVEMENT_LIMIT && (
+            <div className="bulk-selection-warning"><AlertTriangle size={17} /><span>Przekroczono limit {BULK_ACHIEVEMENT_LIMIT} osiągnięć na jedną operację.</span></div>
+          )}
+        </div>
+      )}
       {items.length === 0 ? (
         <div className="empty-state achievement-empty">
           <Trophy size={48} />
@@ -739,6 +859,10 @@ function AchievementListContent({
                     : undefined
                 }
                 achievement={achievement}
+                selectionMode={selectionMode}
+                selected={selectedKeys.has(getSelectionKey(game.id, achievement.id))}
+                selectionDisabled={bulkBusy || bulkEditOpen}
+                onSelect={() => toggleSelection(game.id, achievement.id)}
                 onEdit={() =>
                   setForm({
                     gameId: game.id,
@@ -759,6 +883,10 @@ function AchievementListContent({
         </div>
       )}
 
+      {bulkEditOpen && (
+        <AchievementBulkEdit count={selectedCount} gameCount={selectedGameCount}
+          onSubmit={handleBulkSave} onClose={() => { if (!bulkBusy) setBulkEditOpen(false); }} />
+      )}
       {form && (
         <AchievementForm
           key={
