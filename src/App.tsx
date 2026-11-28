@@ -17,6 +17,7 @@ import Library from "./pages/Library";
 import GameDetails from "./pages/GameDetails";
 import Achievements from "./pages/Achievements";
 import Roadmaps from "./pages/Roadmaps";
+import Statistics from "./pages/Statistics";
 import Login from "./pages/Login";
 import Placeholder from "./pages/Placeholder";
 
@@ -87,12 +88,7 @@ export default function App() {
 
           <Route
             path="statistics"
-            element={
-              <Placeholder
-                title="Statystyki"
-                description="Analizuj swoje postępy w grach."
-              />
-            }
+            element={<Statistics />}
           />
 
           <Route
