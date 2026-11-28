@@ -1,0 +1,471 @@
+
+import { useState } from "react";
+
+import {
+  Search,
+  LibraryBig,
+  Plus,
+  Trash2,
+  AlertTriangle,
+  X,
+} from "lucide-react";
+
+import GameCard from "../components/GameCard";
+import GameForm from "../components/GameForm";
+
+import { useGames } from "../context/GameContext";
+
+import {
+  getGameProgress,
+} from "../utils/gameProgress";
+
+import type {
+  Game,
+  GameInput,
+} from "../types";
+
+import "../styles/library.css";
+
+export default function Library() {
+  const {
+    games,
+    addGame,
+    editGame,
+    removeGame,
+  } = useGames();
+
+  const [search, setSearch] = useState("");
+  const [platform, setPlatform] = useState("all");
+  const [status, setStatus] = useState("all");
+  const [sort, setSort] = useState("newest");
+
+  const [formOpen, setFormOpen] =
+    useState(false);
+
+  const [editingGame, setEditingGame] =
+    useState<Game | undefined>();
+
+  const [deletingGame, setDeletingGame] =
+    useState<Game | null>(null);
+
+  const [deleting, setDeleting] =
+    useState(false);
+
+  const [deleteError, setDeleteError] =
+    useState("");
+
+  const platforms = [
+    ...new Set(
+      games.map((game) => game.platform)
+    ),
+  ];
+
+  const filteredGames = games
+    .filter((game) => {
+      const progress = getGameProgress(game);
+
+      const matchesSearch = game.title
+        .toLowerCase()
+        .includes(search.trim().toLowerCase());
+
+      const matchesPlatform =
+        platform === "all" ||
+        game.platform === platform;
+
+      const matchesStatus =
+        status === "all" ||
+        progress.status === status ||
+        (
+          status === "no_achievements" &&
+          progress.total === 0
+        );
+
+      return (
+        matchesSearch &&
+        matchesPlatform &&
+        matchesStatus
+      );
+    })
+
+    .sort((a, b) => {
+      switch (sort) {
+        case "name":
+          return a.title.localeCompare(b.title);
+
+        case "name_desc":
+          return b.title.localeCompare(a.title);
+
+        case "progress_desc":
+          return (
+            getGameProgress(b).percentage -
+            getGameProgress(a).percentage
+          );
+
+        case "progress_asc":
+          return (
+            getGameProgress(a).percentage -
+            getGameProgress(b).percentage
+          );
+
+        case "oldest":
+          return a.addedAt.localeCompare(
+            b.addedAt
+          );
+
+        default:
+          return b.addedAt.localeCompare(
+            a.addedAt
+          );
+      }
+    });
+
+  function openAddForm() {
+    setEditingGame(undefined);
+    setFormOpen(true);
+  }
+
+  function openEditForm(game: Game) {
+    setEditingGame(game);
+    setFormOpen(true);
+  }
+
+  function closeForm() {
+    setFormOpen(false);
+    setEditingGame(undefined);
+  }
+
+  async function handleSaveGame(
+    input: GameInput
+  ) {
+    if (editingGame) {
+      await editGame(
+        editingGame.id,
+        input
+      );
+    } else {
+      await addGame(input);
+    }
+  }
+
+  function openDeleteDialog(game: Game) {
+    setDeleteError("");
+    setDeletingGame(game);
+  }
+
+  function closeDeleteDialog() {
+    if (deleting) return;
+
+    setDeletingGame(null);
+    setDeleteError("");
+  }
+
+  async function handleDeleteGame() {
+    if (!deletingGame) return;
+
+    setDeleting(true);
+    setDeleteError("");
+
+    try {
+      await removeGame(deletingGame.id);
+      setDeletingGame(null);
+    } catch (error) {
+      console.error(error);
+
+      setDeleteError(
+        "Nie udało się usunąć gry. " +
+        "Spróbuj ponownie."
+      );
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  function resetFilters() {
+    setSearch("");
+    setPlatform("all");
+    setStatus("all");
+    setSort("newest");
+  }
+
+  return (
+    <div className="page">
+      <div className="page-heading library-heading">
+        <div>
+          <span className="eyebrow">
+            TWOJA KOLEKCJA
+          </span>
+
+          <h1>Biblioteka gier</h1>
+
+          <p>
+            Zarządzaj swoimi grami
+            i śledź postępy.
+          </p>
+        </div>
+
+        <button
+          className="primary-button action-button"
+          onClick={openAddForm}
+        >
+          <Plus size={19} />
+          Dodaj grę
+        </button>
+      </div>
+
+      {games.length > 0 && (
+        <>
+          <div className="filter-bar">
+            <div className="search-field">
+              <Search size={19} />
+
+              <input
+                placeholder="Szukaj gry..."
+                aria-label="Szukaj gry"
+                value={search}
+                onChange={(event) =>
+                  setSearch(event.target.value)
+                }
+              />
+            </div>
+
+            <select
+              value={platform}
+              onChange={(event) =>
+                setPlatform(event.target.value)
+              }
+              aria-label="Platforma"
+            >
+              <option value="all">
+                Wszystkie platformy
+              </option>
+
+              {platforms.map((item) => (
+                <option
+                  key={item}
+                  value={item}
+                >
+                  {item === "Other"
+                    ? "Inna"
+                    : item}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={status}
+              onChange={(event) =>
+                setStatus(event.target.value)
+              }
+              aria-label="Status gry"
+            >
+              <option value="all">
+                Wszystkie statusy
+              </option>
+
+              <option value="in_progress">
+                W trakcie
+              </option>
+
+              <option value="completed">
+                Ukończone
+              </option>
+
+              <option value="not_started">
+                Nierozpoczęte
+              </option>
+
+              <option value="no_achievements">
+                Brak osiągnięć
+              </option>
+            </select>
+
+            <select
+              value={sort}
+              onChange={(event) =>
+                setSort(event.target.value)
+              }
+              aria-label="Sortowanie"
+            >
+              <option value="newest">
+                Ostatnio dodane
+              </option>
+
+              <option value="oldest">
+                Najstarsze
+              </option>
+
+              <option value="name">
+                Nazwa A-Z
+              </option>
+
+              <option value="name_desc">
+                Nazwa Z-A
+              </option>
+
+              <option value="progress_desc">
+                Największy postęp
+              </option>
+
+              <option value="progress_asc">
+                Najmniejszy postęp
+              </option>
+            </select>
+          </div>
+
+          <div className="results-count">
+            Wyświetlono {filteredGames.length}
+            {" "}z {games.length} gier
+          </div>
+        </>
+      )}
+
+      {games.length === 0 ? (
+        <div className="empty-state library-empty">
+          <div className="empty-library-icon">
+            <LibraryBig size={48} />
+          </div>
+
+          <h2>Twoja biblioteka jest pusta</h2>
+
+          <p>
+            Dodaj swoją pierwszą grę
+            i rozpocznij drogę do 100%.
+          </p>
+
+          <button
+            className="primary-button action-button"
+            onClick={openAddForm}
+          >
+            <Plus size={18} />
+            Dodaj pierwszą grę
+          </button>
+        </div>
+      ) : filteredGames.length > 0 ? (
+        <div className="games-grid">
+          {filteredGames.map((game) => (
+            <GameCard
+              key={game.id}
+              game={game}
+              onEdit={openEditForm}
+              onDelete={openDeleteDialog}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="empty-state">
+          <Search size={42} />
+
+          <h3>Nie znaleziono gier</h3>
+
+          <p>
+            Zmień kryteria wyszukiwania.
+          </p>
+
+          <button
+            className="secondary-button"
+            onClick={resetFilters}
+          >
+            Wyczyść filtry
+          </button>
+        </div>
+      )}
+
+      {formOpen && (
+        <GameForm
+          key={editingGame?.id ?? "new"}
+          game={editingGame}
+          onSubmit={handleSaveGame}
+          onClose={closeForm}
+        />
+      )}
+
+      {deletingGame && (
+        <div
+          className="modal-overlay"
+          onClick={closeDeleteDialog}
+        >
+          <div
+            className="game-modal delete-modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-title"
+            aria-describedby="delete-description"
+            onClick={(event) =>
+              event.stopPropagation()
+            }
+          >
+            <div className="modal-header">
+              <div className="modal-heading">
+                <div className="delete-modal-icon">
+                  <AlertTriangle size={25} />
+                </div>
+
+                <h2 id="delete-title">
+                  Usunąć grę?
+                </h2>
+              </div>
+
+              <button
+                className="icon-button"
+                onClick={closeDeleteDialog}
+                disabled={deleting}
+                aria-label="Zamknij"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="delete-modal-content">
+              <p id="delete-description">
+                Czy na pewno chcesz usunąć grę
+                {" "}
+                <strong>
+                  {deletingGame.title}
+                </strong>
+                ?
+              </p>
+
+              <div className="delete-warning">
+                Wszystkie osiągnięcia i zapisane
+                postępy tej gry zostaną usunięte.
+                Tej operacji nie można cofnąć.
+              </div>
+
+              {deleteError && (
+                <div
+                  className="error-message"
+                  role="alert"
+                >
+                  {deleteError}
+                </div>
+              )}
+
+              <div className="modal-footer">
+                <button
+                  className="secondary-button"
+                  onClick={closeDeleteDialog}
+                  disabled={deleting}
+                  autoFocus
+                >
+                  Anuluj
+                </button>
+
+                <button
+                  className="danger-button"
+                  onClick={handleDeleteGame}
+                  disabled={deleting}
+                >
+                  <Trash2 size={17} />
+
+                  {deleting
+                    ? "Usuwanie..."
+                    : "Usuń grę"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

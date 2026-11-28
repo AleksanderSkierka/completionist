@@ -1,0 +1,468 @@
+
+/* LIBRARY HEADER */
+
+.library-heading {
+  gap: 20px;
+}
+
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+/* BUTTONS */
+
+.secondary-button,
+.danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 17px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.secondary-button {
+  background: #24394d;
+  border: 1px solid #405b73;
+  color: #b7cce0;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #304c64;
+  color: #ffffff;
+}
+
+.danger-button {
+  background: #a63e3e;
+  border: 1px solid #c45a5a;
+  color: #ffffff;
+}
+
+.danger-button:hover:not(:disabled) {
+  background: #bd4848;
+}
+
+/* GAME CARDS */
+
+.game-card-link {
+  display: block;
+}
+
+.game-cover-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  background: linear-gradient(
+    135deg,
+    #253e54,
+    #13202e
+  );
+  color: #7898b3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+}
+
+.game-cover-placeholder span {
+  font-size: 13px;
+  color: #a8bfd3;
+}
+
+.game-card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #354b60;
+  padding: 10px 15px;
+  background: #203244;
+}
+
+.card-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  color: #a5bbd0;
+  font-size: 12px;
+  padding: 8px 10px;
+}
+
+.card-action:hover {
+  background: #ffffff0b;
+  color: #66c0f4;
+}
+
+.card-action-danger {
+  color: #df9292;
+}
+
+.card-action-danger:hover {
+  background: #b13d3d20;
+  color: #ffb1b1;
+}
+
+/* EMPTY LIBRARY */
+
+.library-empty {
+  min-height: 380px;
+  gap: 18px;
+}
+
+.empty-library-icon {
+  width: 95px;
+  height: 95px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: #2a4359;
+  border: 1px solid #3b5a74;
+}
+
+.empty-library-icon svg {
+  color: #66c0f4;
+}
+
+.library-empty p {
+  max-width: 400px;
+}
+
+/* MODALS */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #080e17c9;
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  animation: modal-fade-in 0.18s ease;
+}
+
+.game-modal {
+  width: 100%;
+  max-width: 620px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  background: #1d2e40;
+  border: 1px solid #405a72;
+  border-radius: 12px;
+  box-shadow: 0 24px 80px #00000070;
+  animation: modal-slide-in 0.2s ease;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px 25px;
+  background: #22374b;
+  border-bottom: 1px solid #354e65;
+}
+
+.modal-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.modal-heading h2 {
+  font-size: 20px;
+}
+
+.modal-heading p {
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.modal-icon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #2c4b65;
+  color: #66c0f4;
+  display: grid;
+  place-items: center;
+}
+
+/* GAME FORM */
+
+.game-form {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  padding: 25px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-field label {
+  color: #b8cce0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-width: 0;
+  background: #142333;
+  color: #e5edf5;
+  border: 1px solid #3b5267;
+  border-radius: 6px;
+  padding: 12px 14px;
+  outline: none;
+  font-size: 14px;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: #66c0f4;
+  box-shadow: 0 0 0 2px #66c0f415;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: #61798f;
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 95px;
+  line-height: 1.6;
+}
+
+.form-inline {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.form-inline input {
+  flex: 1;
+}
+
+.field-hint {
+  color: #819ab0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.character-count {
+  text-align: right;
+}
+
+.cover-preview {
+  width: 100%;
+  aspect-ratio: 460 / 215;
+  max-height: 240px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #142333;
+  border: 1px dashed #3c566d;
+}
+
+.cover-preview img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.cover-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #6f8da7;
+  font-size: 12px;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: 1px solid #354b60;
+  padding-top: 20px;
+  margin-top: 4px;
+}
+
+/* DELETE MODAL */
+
+.delete-modal {
+  max-width: 460px;
+}
+
+.delete-modal-icon {
+  width: 45px;
+  height: 45px;
+  border-radius: 9px;
+  background: #b4474720;
+  color: #ef9999;
+  display: grid;
+  place-items: center;
+}
+
+.delete-modal-content {
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.delete-modal-content strong {
+  color: #e5edf5;
+}
+
+.delete-warning {
+  padding: 14px;
+  background: #a73d3d15;
+  border: 1px solid #9a505060;
+  border-radius: 6px;
+  color: #e4a4a4;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* GLOBAL ERRORS */
+
+.global-error {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 200;
+  max-width: min(600px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #bd6666;
+  border-radius: 8px;
+  background: #4a252b;
+  color: #ffd0d0;
+  box-shadow: 0 8px 30px #00000050;
+  font-size: 13px;
+}
+
+.global-error span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.global-error button {
+  background: #ffffff10;
+  border: 1px solid #ffffff25;
+  border-radius: 4px;
+  color: #ffffff;
+  padding: 6px 10px;
+}
+
+/* ANIMATIONS */
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .library-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .library-heading > button {
+    width: 100%;
+  }
+
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .game-modal {
+    max-height: calc(100dvh - 24px);
+  }
+
+  .modal-header {
+    padding: 18px;
+  }
+
+  .game-form {
+    padding: 18px;
+    gap: 16px;
+  }
+
+  .modal-heading h2 {
+    font-size: 17px;
+  }
+
+  .modal-heading p {
+    font-size: 11px;
+  }
+
+  .modal-footer {
+    gap: 8px;
+  }
+
+  .modal-footer > button {
+    flex: 1;
+  }
+
+  .delete-modal-content {
+    padding: 18px;
+  }
+
+  .library-empty {
+    min-height: 320px;
+  }
+}

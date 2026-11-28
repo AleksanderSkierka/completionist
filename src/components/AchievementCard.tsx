@@ -1,0 +1,506 @@
+import { useState } from "react";
+
+import {
+  Trophy,
+  ChevronDown,
+  ChevronUp,
+  Pencil,
+  Trash2,
+  Minus,
+  Plus,
+  AlertTriangle,
+  Globe,
+  EyeOff,
+  ExternalLink,
+  Save,
+  NotebookPen,
+} from "lucide-react";
+
+import { Link } from "react-router-dom";
+
+import type { Achievement } from "../types";
+
+import { useGames } from "../context/GameContext";
+
+import {
+  getCategoryLabel,
+  getDifficultyLabel,
+  getSafeUrl,
+  getErrorMessage,
+} from "../utils/achievementUtils";
+
+interface Props {
+  gameId: string;
+  gameTitle?: string;
+  achievement: Achievement;
+  onEdit: () => void;
+  onDelete: () => void;
+}
+
+export default function AchievementCard({
+  gameId,
+  gameTitle,
+  achievement,
+  onEdit,
+  onDelete,
+}: Props) {
+  const {
+    toggleAchievement,
+    changeProgress,
+    toggleSubtask,
+    saveNotes,
+  } = useGames();
+
+  const [expanded, setExpanded] =
+    useState(false);
+
+  const [busy, setBusy] =
+    useState(false);
+
+  const [error, setError] =
+    useState("");
+
+  const [notesDraft, setNotesDraft] =
+    useState<string | null>(null);
+
+  const [failedIcon, setFailedIcon] =
+    useState("");
+
+  const notes =
+    notesDraft ?? achievement.notes ?? "";
+
+  const icon = getSafeUrl(
+    achievement.iconUrl ?? ""
+  );
+
+  const completedSubtasks =
+    achievement.subtasks?.filter(
+      (task) => task.completed
+    ).length ?? 0;
+
+  const totalSubtasks =
+    achievement.subtasks?.length ?? 0;
+
+  const progress = achievement.progress;
+
+  const percentage =
+    progress && progress.target > 0
+      ? Math.min(
+          100,
+          Math.max(
+            0,
+            (progress.current /
+              progress.target) *
+              100
+          )
+        )
+      : 0;
+
+  async function performAction(
+    action: () => Promise<void>
+  ) {
+    if (busy) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      await action();
+    } catch (error) {
+      setError(getErrorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <article
+      className={
+        "achievement-card" +
+        (achievement.completed
+          ? " achievement-is-completed"
+          : "")
+      }
+    >
+      <div className="achievement-card-main">
+        <div className="achievement-icon">
+          {icon && failedIcon !== icon ? (
+            <img
+              src={icon}
+              alt=""
+              loading="lazy"
+              onError={() =>
+                setFailedIcon(icon)
+              }
+            />
+          ) : (
+            <Trophy size={28} />
+          )}
+        </div>
+
+        <div className="achievement-summary">
+          {gameTitle && (
+            <Link
+              className="achievement-game-link"
+              to={`/library/${gameId}`}
+            >
+              {gameTitle}
+            </Link>
+          )}
+
+          <h3>{achievement.name}</h3>
+
+          <p>
+            {achievement.description ||
+              "Brak opisu."}
+          </p>
+
+          <div className="achievement-tags">
+            <span className="achievement-tag">
+              {getCategoryLabel(
+                achievement.category
+              )}
+            </span>
+
+            {achievement.missable && (
+              <span className="achievement-tag tag-warning">
+                <AlertTriangle size={12} />
+                Do pominięcia
+              </span>
+            )}
+
+            {achievement.online && (
+              <span className="achievement-tag tag-online">
+                <Globe size={12} />
+                Online
+              </span>
+            )}
+
+            {achievement.hidden && (
+              <span className="achievement-tag">
+                <EyeOff size={12} />
+                Ukryte
+              </span>
+            )}
+
+            {achievement.dlc && (
+              <span className="achievement-tag tag-dlc">
+                {achievement.dlc}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="achievement-header-actions">
+          <input
+            type="checkbox"
+            className="achievement-complete-checkbox"
+            checked={achievement.completed}
+            disabled={busy}
+            aria-label={
+              achievement.completed
+                ? "Oznacz jako niezdobyte"
+                : "Oznacz jako zdobyte"
+            }
+            onChange={() =>
+              void performAction(() =>
+                toggleAchievement(
+                  gameId,
+                  achievement.id
+                )
+              )
+            }
+          />
+
+          <button
+            className="icon-button"
+            aria-expanded={expanded}
+            aria-label={
+              expanded
+                ? "Zwiń osiągnięcie"
+                : "Rozwiń osiągnięcie"
+            }
+            onClick={() =>
+              setExpanded(!expanded)
+            }
+          >
+            {expanded ? (
+              <ChevronUp size={20} />
+            ) : (
+              <ChevronDown size={20} />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {progress && (
+        <div className="achievement-counter">
+          <div className="achievement-counter-label">
+            <span>Postęp</span>
+
+            <strong>
+              {progress.current} / {progress.target}
+            </strong>
+          </div>
+
+          <div className="achievement-counter-controls">
+            <button
+              className="counter-button"
+              disabled={
+                busy || progress.current <= 0
+              }
+              aria-label="Zmniejsz licznik"
+              onClick={() =>
+                void performAction(() =>
+                  changeProgress(
+                    gameId,
+                    achievement.id,
+                    -1
+                  )
+                )
+              }
+            >
+              <Minus size={16} />
+            </button>
+
+            <div
+              className="achievement-progress-track"
+              role="progressbar"
+              aria-valuenow={progress.current}
+              aria-valuemin={0}
+              aria-valuemax={progress.target}
+              aria-label="Postęp osiągnięcia"
+            >
+              <div
+                className={
+                  "achievement-progress-fill" +
+                  (percentage === 100
+                    ? " progress-finished"
+                    : "")
+                }
+                style={{
+                  width: `${percentage}%`,
+                }}
+              />
+            </div>
+
+            <button
+              className="counter-button"
+              disabled={
+                busy ||
+                progress.current >= progress.target
+              }
+              aria-label="Zwiększ licznik"
+              onClick={() =>
+                void performAction(() =>
+                  changeProgress(
+                    gameId,
+                    achievement.id,
+                    1
+                  )
+                )
+              }
+            >
+              <Plus size={16} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {totalSubtasks > 0 && !expanded && (
+        <div className="achievement-mini-info">
+          Podzadania: {completedSubtasks}/
+          {totalSubtasks}
+        </div>
+      )}
+
+      {expanded && (
+        <div className="achievement-expanded">
+          <div className="achievement-metadata">
+            <span>
+              Trudność:{" "}
+              <strong>
+                {getDifficultyLabel(
+                  achievement.difficulty
+                )}
+              </strong>
+            </span>
+
+            {achievement.completedAt && (
+              <span>
+                Zdobyto:{" "}
+                {new Date(
+                  achievement.completedAt
+                ).toLocaleDateString("pl-PL")}
+              </span>
+            )}
+          </div>
+
+          <section className="achievement-section">
+            <h4>Jak zdobyć osiągnięcie?</h4>
+
+            <p className="achievement-guide">
+              {achievement.guide ||
+                "Nie dodano jeszcze poradnika."}
+            </p>
+          </section>
+
+          {totalSubtasks > 0 && (
+            <section className="achievement-section">
+              <div className="achievement-section-heading">
+                <h4>Checklista</h4>
+
+                <span>
+                  {completedSubtasks}/
+                  {totalSubtasks}
+                </span>
+              </div>
+
+              <div className="achievement-progress-track">
+                <div
+                  className="achievement-progress-fill"
+                  style={{
+                    width:
+                      `${completedSubtasks /
+                        totalSubtasks * 100}%`,
+                  }}
+                />
+              </div>
+
+              <div className="achievement-subtasks">
+                {achievement.subtasks?.map(
+                  (task) => (
+                    <label
+                      className={
+                        "achievement-subtask" +
+                        (task.completed
+                          ? " subtask-completed"
+                          : "")
+                      }
+                      key={task.id}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={task.completed}
+                        disabled={busy}
+                        onChange={() =>
+                          void performAction(() =>
+                            toggleSubtask(
+                              gameId,
+                              achievement.id,
+                              task.id
+                            )
+                          )
+                        }
+                      />
+
+                      <span>{task.title}</span>
+                    </label>
+                  )
+                )}
+              </div>
+            </section>
+          )}
+
+          <section className="achievement-section">
+            <h4>
+              <NotebookPen size={16} />
+              Moje notatki
+            </h4>
+
+            <textarea
+              className="achievement-input achievement-notes"
+              value={notes}
+              rows={4}
+              maxLength={10000}
+              disabled={busy}
+              onChange={(event) =>
+                setNotesDraft(event.target.value)
+              }
+              placeholder="Dodaj własne wskazówki..."
+            />
+
+            <button
+              className="secondary-button"
+              disabled={
+                busy ||
+                notesDraft === null ||
+                notes === (achievement.notes ?? "")
+              }
+              onClick={() =>
+                void performAction(async () => {
+                  await saveNotes(
+                    gameId,
+                    achievement.id,
+                    notes
+                  );
+
+                  setNotesDraft(null);
+                })
+              }
+            >
+              <Save size={15} />
+              Zapisz notatki
+            </button>
+          </section>
+
+          {Boolean(achievement.links?.length) && (
+            <section className="achievement-section">
+              <h4>Przydatne linki</h4>
+
+              {achievement.links?.map(
+                (link, index) => {
+                  const url = getSafeUrl(link);
+
+                  if (!url) return null;
+
+                  return (
+                    <a
+                      key={`${link}-${index}`}
+                      className="achievement-guide-link"
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink size={15} />
+                      {link}
+                    </a>
+                  );
+                }
+              )}
+            </section>
+          )}
+
+          <div className="achievement-footer">
+            <button
+              className="secondary-button"
+              onClick={onEdit}
+              disabled={busy}
+            >
+              <Pencil size={15} />
+              Edytuj
+            </button>
+
+            <button
+              className="danger-button"
+              onClick={onDelete}
+              disabled={busy}
+            >
+              <Trash2 size={15} />
+              Usuń
+            </button>
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <div
+          className="achievement-action-error"
+          role="alert"
+        >
+          {error}
+        </div>
+      )}
+    </article>
+  );
+}

@@ -1,0 +1,176 @@
+
+import { useState } from "react";
+import { NavLink, Outlet } from "react-router-dom";
+
+import {
+  Trophy,
+  LayoutDashboard,
+  Library,
+  ListChecks,
+  ChartNoAxesColumn,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+  UserCircle,
+} from "lucide-react";
+
+import { useAuth } from "../context/AuthContext";
+
+const navigation = [
+  {
+    label: "Dashboard",
+    path: "/",
+    icon: LayoutDashboard,
+  },
+  {
+    label: "Biblioteka",
+    path: "/library",
+    icon: Library,
+  },
+  {
+    label: "Osiągnięcia",
+    path: "/achievements",
+    icon: Trophy,
+  },
+  {
+    label: "Roadmapy",
+    path: "/roadmaps",
+    icon: ListChecks,
+  },
+  {
+    label: "Statystyki",
+    path: "/statistics",
+    icon: ChartNoAxesColumn,
+  },
+  {
+    label: "Ustawienia",
+    path: "/settings",
+    icon: Settings,
+  },
+];
+
+export default function Layout() {
+  const { user, demoMode, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  async function handleLogout() {
+    try {
+      await logout();
+    } catch {
+      alert("Nie udało się wylogować.");
+    }
+  }
+
+  return (
+    <div className="app-layout">
+      {menuOpen && (
+        <div
+          className="mobile-overlay"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+
+      <aside
+        className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}
+      >
+        <div className="brand">
+          <div className="brand-icon">
+            <Trophy size={25} />
+          </div>
+
+          <div>
+            <span className="brand-name">COMPLETIONIST</span>
+            <span className="brand-subtitle">
+              YOUR ROAD TO 100%
+            </span>
+          </div>
+
+          <button
+            className="icon-button mobile-close"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Zamknij menu"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="navigation-label">MENU GŁÓWNE</div>
+
+        <nav className="navigation">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === "/"}
+                onClick={() => setMenuOpen(false)}
+                className={({ isActive }) =>
+                  `nav-item ${isActive ? "nav-active" : ""}`
+                }
+              >
+                <Icon size={19} />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="version-label">
+            COMPLETIONIST v0.1.0
+          </div>
+
+          <div className="user-panel">
+            <UserCircle size={32} />
+
+            <div className="user-info">
+              <strong>
+                {demoMode ? "Tryb demonstracyjny" : "Gracz"}
+              </strong>
+              <span>{user?.email ?? "Dane lokalne"}</span>
+            </div>
+
+            {!demoMode && (
+              <button
+                className="icon-button"
+                onClick={handleLogout}
+                title="Wyloguj"
+                aria-label="Wyloguj"
+              >
+                <LogOut size={18} />
+              </button>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      <div className="main-layout">
+        <header className="topbar">
+          <button
+            className="icon-button mobile-menu"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Otwórz menu"
+          >
+            <Menu size={24} />
+          </button>
+
+          <span className="topbar-title">
+            Twoje centrum osiągnięć
+          </span>
+
+          <div className="connection-status">
+            <span className="status-dot" />
+            {demoMode ? "Tryb lokalny" : "Zalogowano"}
+          </div>
+        </header>
+
+        <main className="main-content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
