@@ -1,3 +1,4 @@
+import type { SteamAchievementFields } from "./steam";
 
 export type Platform =
   | "Steam"
@@ -38,7 +39,7 @@ export interface Subtask {
   completed: boolean;
 }
 
-export interface Achievement {
+export interface Achievement extends SteamAchievementFields {
   id: string;
   name: string;
   description: string;

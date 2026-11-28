@@ -37,6 +37,72 @@ interface Props {
   onDelete: () => void;
 }
 
+/* GLOBALNA RZADKOŚĆ STEAM */
+
+function getSteamRarity(
+  value: number | null | undefined
+) {
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
+    value < 0 ||
+    value > 100
+  ) {
+    return null;
+  }
+
+  if (value < 1) {
+    return {
+      percent: value,
+      label: "Legendarne",
+      className: "rarity-legendary",
+    };
+  }
+
+  if (value < 10) {
+    return {
+      percent: value,
+      label: "Bardzo rzadkie",
+      className: "rarity-very-rare",
+    };
+  }
+
+  if (value < 25) {
+    return {
+      percent: value,
+      label: "Rzadkie",
+      className: "rarity-rare",
+    };
+  }
+
+  if (value < 50) {
+    return {
+      percent: value,
+      label: "Niepowszechne",
+      className: "rarity-uncommon",
+    };
+  }
+
+  return {
+    percent: value,
+    label: "Powszechne",
+    className: "rarity-common",
+  };
+}
+
+function formatSteamPercent(value: number) {
+  if (value > 0 && value < 0.01) {
+    return "<0,01%";
+  }
+
+  return (
+    value.toLocaleString("pl-PL", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: value < 1 ? 2 : 1,
+    }) + "%"
+  );
+}
+
 export default function AchievementCard({
   gameId,
   gameTitle,
@@ -95,6 +161,12 @@ export default function AchievementCard({
           )
         )
       : 0;
+
+  /* RZADKOŚĆ OSIĄGNIĘCIA */
+
+  const rarity = getSteamRarity(
+    achievement.steamGlobalPercent
+  );
 
   async function performAction(
     action: () => Promise<void>
@@ -189,6 +261,52 @@ export default function AchievementCard({
               </span>
             )}
           </div>
+
+          {/* GLOBALNA RZADKOŚĆ STEAM */}
+
+          {rarity && (
+            <div
+              className={
+                "achievement-steam-rarity " +
+                rarity.className
+              }
+            >
+              <div className="steam-rarity-header">
+                <span className="steam-rarity-label">
+                  <Trophy size={13} />
+                  {rarity.label}
+                </span>
+
+                <span className="steam-rarity-percent">
+                  {formatSteamPercent(
+                    rarity.percent
+                  )}{" "}
+                  graczy
+                </span>
+              </div>
+
+              <div
+                className="steam-rarity-track"
+                role="meter"
+                aria-label="Globalny odsetek graczy Steam, którzy zdobyli osiągnięcie"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={rarity.percent}
+                aria-valuetext={
+                  formatSteamPercent(
+                    rarity.percent
+                  ) + " graczy"
+                }
+              >
+                <div
+                  className="steam-rarity-fill"
+                  style={{
+                    width: `${rarity.percent}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="achievement-header-actions">
@@ -360,9 +478,11 @@ export default function AchievementCard({
                 <div
                   className="achievement-progress-fill"
                   style={{
-                    width:
-                      `${completedSubtasks /
-                        totalSubtasks * 100}%`,
+                    width: `${
+                      (completedSubtasks /
+                        totalSubtasks) *
+                      100
+                    }%`,
                   }}
                 />
               </div>
@@ -444,7 +564,7 @@ export default function AchievementCard({
             </button>
           </section>
 
-          {Boolean(achievement.links?.length) && (
+          {(achievement.links?.length ?? 0) > 0 && (
             <section className="achievement-section">
               <h4>Przydatne linki</h4>
 
