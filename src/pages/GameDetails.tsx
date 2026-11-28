@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Globe,
+  Map,
 } from "lucide-react";
 
 import { useGames } from "../context/GameContext";
@@ -30,18 +31,46 @@ import AchievementPackManager from
 import SteamIntegration from
   "../components/SteamIntegration";
 
+import GameRoadmap from
+  "../components/GameRoadmap";
+
 import "../styles/achievements.css";
+import "../styles/roadmaps.css";
+
+type GameDetailsTab =
+  | "achievements"
+  | "roadmap";
 
 export default function GameDetails() {
   const { gameId } = useParams();
-  const { games } = useGames();
+
+  const {
+    games,
+    loading,
+  } = useGames();
 
   const [failedCover, setFailedCover] =
     useState("");
 
+  const [activeTab, setActiveTab] =
+    useState<GameDetailsTab>(
+      "achievements"
+    );
+
   const game = games.find(
     (item) => item.id === gameId
   );
+
+  if (loading && !game) {
+    return (
+      <div className="page">
+        <div className="roadmap-loading">
+          <div className="spinner" />
+          Ładowanie gry...
+        </div>
+      </div>
+    );
+  }
 
   if (!game) {
     return (
@@ -216,23 +245,77 @@ export default function GameDetails() {
         </div>
       </div>
 
-      {game.platform === "Steam" && (
-        <SteamIntegration
-          key={`steam-${game.id}`}
+      <div
+        className="game-content-tabs"
+        aria-label="Widok szczegółów gry"
+      >
+        <button
+          className={
+            "game-content-tab" +
+            (activeTab === "achievements"
+              ? " active"
+              : "")
+          }
+          aria-pressed={
+            activeTab === "achievements"
+          }
+          onClick={() =>
+            setActiveTab("achievements")
+          }
+        >
+          <Trophy size={19} />
+          Osiągnięcia
+
+          <span>
+            {game.achievements.length}
+          </span>
+        </button>
+
+        <button
+          className={
+            "game-content-tab" +
+            (activeTab === "roadmap"
+              ? " active"
+              : "")
+          }
+          aria-pressed={
+            activeTab === "roadmap"
+          }
+          onClick={() =>
+            setActiveTab("roadmap")
+          }
+        >
+          <Map size={19} />
+          Roadmapa
+        </button>
+      </div>
+
+      {activeTab === "achievements" ? (
+        <>
+          {game.platform === "Steam" && (
+            <SteamIntegration
+              key={`steam-${game.id}`}
+              game={game}
+            />
+          )}
+
+          <AchievementPackManager
+            key={`packs-${game.id}`}
+            game={game}
+          />
+
+          <AchievementList
+            key={game.id}
+            games={[game]}
+            allowAdd
+          />
+        </>
+      ) : (
+        <GameRoadmap
+          key={`roadmap-${game.id}`}
           game={game}
         />
       )}
-
-      <AchievementPackManager
-        key={`packs-${game.id}`}
-        game={game}
-      />
-
-      <AchievementList
-        key={game.id}
-        games={[game]}
-        allowAdd
-      />
     </div>
   );
 }

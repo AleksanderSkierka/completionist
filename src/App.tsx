@@ -16,6 +16,7 @@ import Dashboard from "./pages/Dashboard";
 import Library from "./pages/Library";
 import GameDetails from "./pages/GameDetails";
 import Achievements from "./pages/Achievements";
+import Roadmaps from "./pages/Roadmaps";
 import Login from "./pages/Login";
 import Placeholder from "./pages/Placeholder";
 
@@ -81,12 +82,7 @@ export default function App() {
 
           <Route
             path="roadmaps"
-            element={
-              <Placeholder
-                title="Roadmapy"
-                description="Zaplanuj swoją drogę do 100%."
-              />
-            }
+            element={<Roadmaps />}
           />
 
           <Route
