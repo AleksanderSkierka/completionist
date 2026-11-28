@@ -330,7 +330,7 @@ export async function toggleAchievement(
       }
 
       const completed =
-        !Boolean(snapshot.data().completed);
+        !snapshot.data().completed;
 
       transaction.update(reference, {
         completed,

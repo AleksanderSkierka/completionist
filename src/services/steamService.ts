@@ -1,3 +1,4 @@
+
 import { auth } from "../lib/firebase";
 
 import type {
@@ -5,8 +6,7 @@ import type {
   SteamLanguage,
 } from "../types/steam";
 
-const API_BASE =
-  import.meta.env.VITE_API_BASE_URL || "";
+/* KOMUNIKACJA Z BACKENDEM */
 
 async function apiRequest<T>(
   path: string,
@@ -46,50 +46,73 @@ async function apiRequest<T>(
   let response: Response;
 
   try {
-    response = await fetch(
-      `${API_BASE}${path}`,
-      {
-        ...options,
-        headers,
-        signal: AbortSignal.timeout(90000),
-      }
-    );
-  } catch {
+    response = await fetch(path, {
+      ...options,
+
+      headers,
+
+      cache: "no-store",
+
+      signal: AbortSignal.timeout(90000),
+    });
+} catch (error: unknown) {
+  if (
+    error instanceof DOMException &&
+    error.name === "TimeoutError"
+  ) {
     throw new Error(
-      "Nie można połączyć się z backendem Completionist. Sprawdź, czy serwer jest uruchomiony."
+      "Przekroczono czas oczekiwania na odpowiedź serwera.",
+      { cause: error }
     );
   }
 
-  let data: unknown;
+  throw new Error(
+    import.meta.env.DEV
+      ? "Nie można połączyć się z lokalnym backendem Completionist. Sprawdź, czy serwer jest uruchomiony."
+      : "Nie można połączyć się z serwerem Completionist. Spróbuj ponownie później.",
+    { cause: error }
+  );
+}
 
-  try {
-    data = await response.json();
-  } catch {
-    throw new Error(
-      "Backend zwrócił nieprawidłową odpowiedź."
-    );
-  }
+let data: unknown;
+
+try {
+  data = await response.json();
+} catch (error: unknown) {
+  throw new Error(
+    `Backend zwrócił nieprawidłową odpowiedź (HTTP ${response.status}).`,
+    { cause: error }
+  );
+}
 
   if (!response.ok) {
-    const error = data as {
-      error?: string;
-    };
+    const message =
+      typeof data === "object" &&
+      data !== null &&
+      "error" in data &&
+      typeof data.error === "string"
+        ? data.error
+        : `Błąd serwera: ${response.status}`;
 
-    throw new Error(
-      error.error ||
-        `Błąd serwera: ${response.status}`
-    );
+    throw new Error(message);
   }
 
   return data as T;
 }
 
+/* OPCJE POBIERANIA */
+
 interface FetchSteamOptions {
   appId: string;
+
   steamId?: string;
+
   language: SteamLanguage;
+
   includeProgress: boolean;
 }
+
+/* POBIERANIE OSIĄGNIĘĆ */
 
 export async function fetchSteamAchievements({
   appId,
@@ -97,7 +120,12 @@ export async function fetchSteamAchievements({
   language,
   includeProgress,
 }: FetchSteamOptions): Promise<SteamGameData> {
-  if (!/^[1-9]\d{0,9}$/.test(appId)) {
+  const normalizedAppId = appId.trim();
+
+  if (
+    !/^[1-9]\d{0,9}$/.test(normalizedAppId) ||
+    Number(normalizedAppId) > 4294967295
+  ) {
     throw new Error(
       "Podaj prawidłowy Steam App ID."
     );
@@ -111,26 +139,33 @@ export async function fetchSteamAchievements({
   });
 
   if (includeProgress) {
+    const normalizedSteamId =
+      steamId?.trim();
+
     if (
-      !steamId ||
-      !/^\d{17}$/.test(steamId)
+      !normalizedSteamId ||
+      !/^\d{17}$/.test(normalizedSteamId)
     ) {
       throw new Error(
         "Podaj prawidłowy Steam ID64."
       );
     }
 
-    params.set("steamId", steamId);
+    params.set(
+      "steamId",
+      normalizedSteamId
+    );
   }
 
   const data = await apiRequest<SteamGameData>(
     `/api/steam/games/${encodeURIComponent(
-      appId
+      normalizedAppId
     )}/achievements?${params.toString()}`
   );
 
   if (
-    data.appId !== appId ||
+    !data ||
+    data.appId !== normalizedAppId ||
     !Array.isArray(data.achievements)
   ) {
     throw new Error(
@@ -141,9 +176,22 @@ export async function fetchSteamAchievements({
   return data;
 }
 
+/* ROZPOZNAWANIE PROFILU */
+
 export async function resolveSteamProfile(
   profile: string
 ): Promise<string> {
+  const normalizedProfile = profile.trim();
+
+  if (
+    !normalizedProfile ||
+    normalizedProfile.length > 500
+  ) {
+    throw new Error(
+      "Podaj prawidłowy profil Steam."
+    );
+  }
+
   const data = await apiRequest<{
     steamId: string;
   }>(
@@ -153,12 +201,15 @@ export async function resolveSteamProfile(
       method: "POST",
 
       body: JSON.stringify({
-        profile: profile.trim(),
+        profile: normalizedProfile,
       }),
     }
   );
 
-  if (!/^\d{17}$/.test(data.steamId)) {
+  if (
+    !data ||
+    !/^\d{17}$/.test(data.steamId)
+  ) {
     throw new Error(
       "Nie udało się rozpoznać Steam ID64."
     );

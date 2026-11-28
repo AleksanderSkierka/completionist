@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 
 import express from "express";
@@ -6,6 +7,8 @@ import rateLimit from "express-rate-limit";
 
 import {
   initializeApp,
+  getApps,
+  getApp,
   cert,
 } from "firebase-admin/app";
 
@@ -19,7 +22,12 @@ import {
 
 import {
   resolve,
+  dirname,
 } from "node:path";
+
+import {
+  fileURLToPath,
+} from "node:url";
 
 import {
   SteamError,
@@ -29,48 +37,101 @@ import {
   resolveSteamProfile,
 } from "./steam.mjs";
 
-/* KONFIGURACJA */
+/* KONFIGURACJA ŚRODOWISKA */
+
+const isVercel = process.env.VERCEL === "1";
 
 const PORT = Number(
   process.env.PORT || 3001
 );
 
+const currentDirectory = dirname(
+  fileURLToPath(import.meta.url)
+);
+
 const allowedUid =
   process.env.ALLOWED_FIREBASE_UID?.trim();
 
-if (!process.env.STEAM_API_KEY) {
+if (!process.env.STEAM_API_KEY?.trim()) {
   throw new Error(
-    "Brak STEAM_API_KEY w server/.env."
+    "Brak zmiennej STEAM_API_KEY."
   );
 }
 
 if (!allowedUid) {
   throw new Error(
-    "Brak ALLOWED_FIREBASE_UID w server/.env."
+    "Brak zmiennej ALLOWED_FIREBASE_UID."
   );
 }
 
-const serviceAccountPath = resolve(
-  process.env.FIREBASE_SERVICE_ACCOUNT_PATH ||
-    "./serviceAccountKey.json"
-);
+/* FIREBASE ADMIN SDK */
 
-const serviceAccount = JSON.parse(
-  readFileSync(
-    serviceAccountPath,
-    "utf8"
-  )
-);
+function loadServiceAccount() {
+  const serviceAccountJson =
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
 
-initializeApp({
-  credential: cert(serviceAccount),
-});
+  // Środowisko produkcyjne – Vercel
 
-const firebaseAuth = getAuth();
+  if (serviceAccountJson?.trim()) {
+    try {
+      return JSON.parse(serviceAccountJson);
+    } catch {
+      throw new Error(
+        "Nieprawidłowy FIREBASE_SERVICE_ACCOUNT_JSON."
+      );
+    }
+  }
+
+  // Na Vercelu nie korzystamy z lokalnego pliku.
+
+  if (isVercel) {
+    throw new Error(
+      "Brak FIREBASE_SERVICE_ACCOUNT_JSON na Vercelu."
+    );
+  }
+
+  // Środowisko lokalne
+
+  const serviceAccountPath = resolve(
+    currentDirectory,
+    process.env.FIREBASE_SERVICE_ACCOUNT_PATH ||
+      "./serviceAccountKey.json"
+  );
+
+  try {
+    return JSON.parse(
+      readFileSync(
+        serviceAccountPath,
+        "utf8"
+      )
+    );
+  } catch {
+    throw new Error(
+      "Nie można odczytać lokalnego klucza Firebase Admin SDK."
+    );
+  }
+}
+
+const firebaseApp =
+  getApps().length > 0
+    ? getApp()
+    : initializeApp({
+        credential: cert(
+          loadServiceAccount()
+        ),
+      });
+
+const firebaseAuth = getAuth(firebaseApp);
+
+/* APLIKACJA EXPRESS */
 
 const app = express();
 
 app.disable("x-powered-by");
+
+if (isVercel) {
+  app.set("trust proxy", 1);
+}
 
 app.use(helmet());
 
@@ -80,6 +141,17 @@ app.use(
   })
 );
 
+/* ZABEZPIECZENIE CACHE */
+
+app.use("/api", (_req, res, next) => {
+  res.set(
+    "Cache-Control",
+    "private, no-store"
+  );
+
+  next();
+});
+
 /* LIMIT ZAPYTAŃ */
 
 app.use(
@@ -87,8 +159,11 @@ app.use(
 
   rateLimit({
     windowMs: 60 * 1000,
+
     limit: 30,
+
     standardHeaders: "draft-7",
+
     legacyHeaders: false,
 
     message: {
@@ -147,10 +222,16 @@ async function requireAuth(
 
 app.get(
   "/api/health",
+
   (_req, res) => {
     res.json({
       status: "ok",
+
       service: "completionist-server",
+
+      environment: isVercel
+        ? "production"
+        : "local",
     });
   }
 );
@@ -187,11 +268,6 @@ app.get(
         includeProgress,
       });
 
-      res.set(
-        "Cache-Control",
-        "private, no-store"
-      );
-
       res.json(data);
     } catch (error) {
       next(error);
@@ -199,7 +275,7 @@ app.get(
   }
 );
 
-/* ROZPOZNAWANIE PROFILU */
+/* ROZPOZNAWANIE PROFILU STEAM */
 
 app.post(
   "/api/steam/resolve-profile",
@@ -230,10 +306,22 @@ app.post(
   }
 );
 
+/* NIEISTNIEJĄCY ENDPOINT */
+
+app.use((_req, res) => {
+  res.status(404).json({
+    error: "Nie znaleziono endpointu API.",
+  });
+});
+
 /* OBSŁUGA BŁĘDÓW */
 
 app.use(
-  (error, _req, res, _next) => {
+  (error, _req, res, next) => {
+    if (res.headersSent) {
+      return next(error);
+    }
+
     if (error instanceof SteamError) {
       return res.status(
         error.status
@@ -260,8 +348,8 @@ app.use(
       });
     }
 
-    // Nie logujemy pełnych zapytań do Steam,
-    // ponieważ mogłyby zawierać klucz API.
+    // Nie logujemy kluczy ani pełnych
+    // zapytań do Steam API.
 
     console.error(
       "Błąd backendu:",
@@ -275,20 +363,34 @@ app.use(
   }
 );
 
-app.listen(
-  PORT,
-  "127.0.0.1",
-  () => {
-    console.log(
-      `Completionist API: http://localhost:${PORT}`
-    );
+/* URUCHAMIANIE LOKALNE */
 
-    console.log(
-      "Steam API skonfigurowane."
-    );
+if (!isVercel) {
+  app.listen(
+    PORT,
 
-    console.log(
-      "Firebase Admin SDK gotowe."
-    );
-  }
-);
+    "127.0.0.1",
+
+    () => {
+      console.log(
+        `Completionist API: http://localhost:${PORT}`
+      );
+
+      console.log(
+        "Steam API skonfigurowane."
+      );
+
+      console.log(
+        "Firebase Admin SDK gotowe."
+      );
+
+      console.log(
+        "Środowisko: lokalne."
+      );
+    }
+  );
+}
+
+/* EKSPORT DLA VERCELA */
+
+export default app;
