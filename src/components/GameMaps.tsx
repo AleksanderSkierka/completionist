@@ -2,6 +2,7 @@ import {
   useEffect,
   useState,
   useRef,
+  useSyncExternalStore,
 } from "react";
 
 import type {
@@ -101,6 +102,61 @@ function readSelectedMap(
   }
 }
 
+function subscribeNetwork(callback: () => void) {
+  window.addEventListener("online", callback);
+  window.addEventListener("offline", callback);
+  return () => {
+    window.removeEventListener("online", callback);
+    window.removeEventListener("offline", callback);
+  };
+}
+
+function getNetworkSnapshot() {
+  return navigator.onLine;
+}
+
+function MapFrame({ url, name, height, online, onRetry }: {
+  url: string;
+  name: string;
+  height: number;
+  online: boolean;
+  onRetry: () => void;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    if (loaded || !online) return;
+    const timer = window.setTimeout(() => setSlow(true), 15000);
+    return () => window.clearTimeout(timer);
+  }, [loaded, online]);
+
+  return (
+    <div className="game-map-frame-container" style={{ height }}>
+      <iframe
+        src={url}
+        title={name}
+        className="game-map-iframe"
+        onLoad={() => setLoaded(true)}
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+      />
+      {!online ? (
+        <div className="game-map-network-banner" role="status">
+          Brak połączenia sieciowego. Po odzyskaniu połączenia możesz odświeżyć mapę.
+        </div>
+      ) : !loaded && (
+        <div className="game-map-loading-overlay" role="status">
+          <div className="spinner" />
+          <strong>{slow ? "Mapa ładuje się dłużej niż zwykle" : "Ładowanie mapy…"}</strong>
+          {slow && <p>Możesz poczekać lub ponowić próbę.</p>}
+          {slow && <button type="button" className="game-map-button" onClick={onRetry}>Ponów ładowanie</button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function GameMapsContent({
   game,
   userId,
@@ -145,6 +201,7 @@ function GameMapsContent({
   const layoutRef = useRef<HTMLDivElement>(null);
   const { maximized, sidebarCollapsed } = viewPreferences;
   const expanded = maximized || isFullscreen;
+  const online = useSyncExternalStore(subscribeNetwork, getNetworkSnapshot);
 
 useEffect(() => {
   let active = true;
@@ -467,6 +524,12 @@ useEffect(() => {
           Dodaj mapę
         </button>
       </header>
+
+      {!online && !expanded && (
+        <div className="game-map-network-banner standalone" role="status">
+          Brak połączenia sieciowego. Synchronizacja map może być niedostępna.
+        </div>
+      )}
 
       {subscriptionError && (
         <div
@@ -873,17 +936,13 @@ useEffect(() => {
               )}
 
               {selectedUrl ? (
-                <iframe
-                  key={`${selectedMap.id}-${reloadKey}`}
-                  src={selectedUrl}
-                  title={selectedMap.name}
-                  className="game-map-iframe"
-                  style={{
-                    height: selectedMap.height,
-                  }}
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
+                <MapFrame
+                  key={JSON.stringify([selectedMap.id, selectedUrl, reloadKey])}
+                  url={selectedUrl}
+                  name={selectedMap.name}
+                  height={selectedMap.height}
+                  online={online}
+                  onRetry={() => setReloadKey(previous => previous + 1)}
                 />
               ) : (
                 <div className="game-map-error">
