@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 
@@ -65,15 +64,10 @@ export default function Layout() {
   return (
     <div className="app-layout">
       {menuOpen && (
-        <div
-          className="mobile-overlay"
-          onClick={() => setMenuOpen(false)}
-        />
+        <div className="mobile-overlay" onClick={() => setMenuOpen(false)} />
       )}
 
-      <aside
-        className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}
-      >
+      <aside className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}>
         <div className="brand">
           <div className="brand-icon">
             <Trophy size={25} />
@@ -81,9 +75,7 @@ export default function Layout() {
 
           <div>
             <span className="brand-name">COMPLETIONIST</span>
-            <span className="brand-subtitle">
-              YOUR ROAD TO 100%
-            </span>
+            <span className="brand-subtitle">YOUR ROAD TO 100%</span>
           </div>
 
           <button
@@ -119,17 +111,13 @@ export default function Layout() {
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="version-label">
-            COMPLETIONIST v0.1.0
-          </div>
+          <div className="version-label">COMPLETIONIST v{__APP_VERSION__}</div>
 
           <div className="user-panel">
             <UserCircle size={32} />
 
             <div className="user-info">
-              <strong>
-                {demoMode ? "Tryb demonstracyjny" : "Gracz"}
-              </strong>
+              <strong>{demoMode ? "Tryb demonstracyjny" : "Gracz"}</strong>
               <span>{user?.email ?? "Dane lokalne"}</span>
             </div>
 
@@ -157,9 +145,7 @@ export default function Layout() {
             <Menu size={24} />
           </button>
 
-          <span className="topbar-title">
-            Twoje centrum osiągnięć
-          </span>
+          <span className="topbar-title">Twoje centrum osiągnięć</span>
 
           <div className="connection-status">
             <span className="status-dot" />
