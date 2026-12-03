@@ -1,0 +1,98 @@
+/* =========================================
+   COMPLETIONIST - DLC PROGRESS BAR
+   ========================================= */
+
+.dlc-progress {
+  width: 100%;
+  min-width: 0;
+}
+
+/* PROGRESS TRACK */
+
+.dlc-progress-track {
+  display: flex;
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #354e65;
+}
+
+.dlc-progress-large .dlc-progress-track {
+  height: 16px;
+}
+
+/* SEGMENTS */
+
+.dlc-progress-segment {
+  position: relative;
+  flex-grow: 0;
+  flex-shrink: 0;
+  min-width: 0;
+  height: 100%;
+}
+
+.dlc-progress-segment + .dlc-progress-segment {
+  box-shadow: inset 1px 0 #172635;
+}
+
+.dlc-progress-fill {
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.dlc-progress-segment
+  + .dlc-progress-segment
+  .dlc-progress-fill {
+  box-shadow: inset 1px 0 #172635;
+}
+
+/* LEGEND */
+
+.dlc-progress-legend {
+  display: grid;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.dlc-progress-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #9ab3c9;
+  font-size: 11px;
+  line-height: 1.4;
+  min-width: 0;
+}
+
+.dlc-progress-legend-item i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex: 0 0 9px;
+}
+
+.dlc-progress-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dlc-progress-count {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ROADMAPS */
+
+.roadmap-game-card .dlc-progress {
+  margin-top: 7px;
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .dlc-progress-fill {
+    transition: none;
+  }
+}

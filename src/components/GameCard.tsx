@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -15,6 +14,8 @@ import type { Game } from "../types";
 import {
   getGameProgress,
 } from "../utils/gameProgress";
+
+import GameProgressBar from "./GameProgressBar";
 
 interface GameCardProps {
   game: Game;
@@ -55,9 +56,7 @@ export default function GameCard({
               alt={game.title}
               loading="lazy"
               onError={() =>
-                setFailedImageUrl(
-                  game.coverUrl
-                )
+                setFailedImageUrl(game.coverUrl)
               }
             />
           ) : (
@@ -103,18 +102,10 @@ export default function GameCard({
             </strong>
           </div>
 
-          <div className="progress-track">
-            <div
-              className={`progress-fill ${
-                isCompleted
-                  ? "progress-completed"
-                  : ""
-              }`}
-              style={{
-                width: `${percentage}%`,
-              }}
-            />
-          </div>
+          <GameProgressBar
+            games={[game]}
+            showLegend
+          />
 
           <div className="game-card-footer">
             <span>

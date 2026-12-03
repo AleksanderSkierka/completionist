@@ -9,6 +9,7 @@ import {
 import { useGames } from "../context/GameContext";
 
 import GameRoadmap from "../components/GameRoadmap";
+import GameProgressBar from "../components/GameProgressBar";
 
 import "../styles/roadmaps.css";
 
@@ -123,6 +124,11 @@ export default function Roadmaps() {
                       {game.achievements.length}
                       {" osiągnięć w grze"}
                     </span>
+
+                    <GameProgressBar
+                      games={[game]}
+                      showLegend
+                    />
                   </div>
 
                   <Map size={18} />

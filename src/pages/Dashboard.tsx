@@ -1,4 +1,3 @@
-
 import {
   Gamepad2,
   Trophy,
@@ -11,6 +10,7 @@ import { Link } from "react-router-dom";
 
 import StatCard from "../components/StatCard";
 import GameCard from "../components/GameCard";
+import GameProgressBar from "../components/GameProgressBar";
 
 import {
   useGames,
@@ -32,27 +32,37 @@ export default function Dashboard() {
   );
 
   const completedGames = games.filter(
-    (game) => getGameProgress(game).percentage === 100
+    (game) =>
+      getGameProgress(game).percentage === 100
   ).length;
 
   const overallProgress =
     totalAchievements > 0
       ? Math.round(
-          (completedAchievements / totalAchievements) * 100
+          (completedAchievements /
+            totalAchievements) *
+            100
         )
       : 0;
 
   const activeGames = games.filter(
-    (game) => getGameProgress(game).percentage < 100
+    (game) =>
+      getGameProgress(game).percentage < 100
   );
 
   return (
     <div className="page">
       <div className="page-heading">
         <div>
-          <span className="eyebrow">TWÓJ PROFIL GRACZA</span>
+          <span className="eyebrow">
+            TWÓJ PROFIL GRACZA
+          </span>
+
           <h1>Dashboard</h1>
-          <p>Każde osiągnięcie przybliża Cię do 100%.</p>
+
+          <p>
+            Każde osiągnięcie przybliża Cię do 100%.
+          </p>
         </div>
       </div>
 
@@ -91,10 +101,16 @@ export default function Dashboard() {
       <section className="overview-panel">
         <div className="overview-heading">
           <div>
-            <span className="eyebrow">ROAD TO 100%</span>
+            <span className="eyebrow">
+              ROAD TO 100%
+            </span>
+
             <h2>Twój ogólny postęp</h2>
+
             <p>
-              Pozostało {totalAchievements - completedAchievements}{" "}
+              Pozostało{" "}
+              {totalAchievements -
+                completedAchievements}{" "}
               osiągnięć do zdobycia.
             </p>
           </div>
@@ -104,28 +120,34 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="progress-track large-progress">
-          <div
-            className="progress-fill"
-            style={{ width: `${overallProgress}%` }}
-          />
-        </div>
+        <GameProgressBar
+          games={games}
+          large
+        />
       </section>
 
       <section>
         <div className="section-heading">
           <h2>Aktualnie realizowane gry</h2>
 
-          <Link to="/library" className="text-link">
+          <Link
+            to="/library"
+            className="text-link"
+          >
             Biblioteka <ArrowRight size={16} />
           </Link>
         </div>
 
         {activeGames.length > 0 ? (
           <div className="games-grid">
-            {activeGames.slice(0, 3).map((game) => (
-              <GameCard key={game.id} game={game} />
-            ))}
+            {activeGames
+              .slice(0, 3)
+              .map((game) => (
+                <GameCard
+                  key={game.id}
+                  game={game}
+                />
+              ))}
           </div>
         ) : (
           <div className="empty-state">
@@ -141,7 +163,10 @@ export default function Dashboard() {
 
         <div className="games-grid">
           {games.map((game) => (
-            <GameCard key={game.id} game={game} />
+            <GameCard
+              key={game.id}
+              game={game}
+            />
           ))}
         </div>
       </section>

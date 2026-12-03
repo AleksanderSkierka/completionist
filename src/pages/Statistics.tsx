@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import GameProgressBar from "../components/GameProgressBar";
 
 
 import { Link } from "react-router-dom";
@@ -632,10 +633,10 @@ const [activeTab, setActiveTab] =
               </div>
             </div>
 
-            <ProgressBar
-              value={summary.overallProgress}
-              color={STATISTICS_COLORS.green}
-            />
+<GameProgressBar
+  games={selectedGames}
+  large
+/>
 
             <div className="statistics-progress-labels">
               <span>0%</span>
@@ -1098,10 +1099,10 @@ const [activeTab, setActiveTab] =
                             </span>
                           </div>
 
-                          <ProgressBar
-                            value={item.percentage}
-                            color={STATISTICS_COLORS.green}
-                          />
+<GameProgressBar
+  games={[item.game]}
+  showLegend
+/>
 
                           <div className="statistics-closest-footer">
                             <span>

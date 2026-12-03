@@ -34,6 +34,9 @@ import SteamIntegration from
 import GameRoadmap from
   "../components/GameRoadmap";
 
+import GameProgressBar from
+  "../components/GameProgressBar";
+
 import "../styles/achievements.css";
 import "../styles/roadmaps.css";
 
@@ -214,19 +217,11 @@ export default function GameDetails() {
           </strong>
         </div>
 
-        <div className="achievement-progress-track">
-          <div
-            className={
-              "achievement-progress-fill" +
-              (isCompleted
-                ? " progress-finished"
-                : "")
-            }
-            style={{
-              width: `${percentage}%`,
-            }}
-          />
-        </div>
+        <GameProgressBar
+          games={[game]}
+          showLegend
+          large
+        />
 
         <div className="game-details-warnings">
           {missable > 0 && (
