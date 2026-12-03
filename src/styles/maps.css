@@ -576,3 +576,349 @@
     flex: 1;
   }
 }
+
+/* =========================================
+   ETAP 7.5B - ADVANCED MAP VIEWER
+   ========================================= */
+
+/* SIDEBAR HEADER */
+
+.game-maps-sidebar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.game-maps-sidebar-heading h3 {
+  margin: 0;
+  color: var(--map-text);
+  font-size: 14px;
+}
+
+/* COLLAPSED SIDEBAR */
+
+.game-maps-layout.is-sidebar-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.game-maps-layout.is-sidebar-collapsed
+.game-maps-sidebar {
+  display: none;
+}
+
+/* QUICK MAP SELECT */
+
+.game-map-quick-select {
+  display: block;
+
+  min-width: 120px;
+  max-width: 220px;
+  height: 32px;
+
+  padding: 5px 9px;
+
+  border: 1px solid var(--map-border);
+  border-radius: 5px;
+
+  background: var(--map-panel-dark);
+  color: var(--map-text);
+
+  font: inherit;
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+.game-map-quick-select:hover {
+  border-color: var(--map-accent);
+}
+
+.game-map-quick-select:focus-visible {
+  outline: 2px solid var(--map-accent);
+  outline-offset: 2px;
+}
+
+.game-map-quick-select optgroup {
+  background: var(--map-panel-dark);
+  color: var(--map-muted);
+}
+
+.game-map-quick-select option {
+  background: var(--map-panel-dark);
+  color: var(--map-text);
+}
+
+/* VIEWER TOOLBAR */
+
+.game-map-viewer-actions {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.game-map-icon-button.is-active {
+  background: #29455c;
+  border-color: var(--map-accent);
+  color: var(--map-accent);
+}
+
+.game-map-viewer-title > .game-map-icon-button {
+  flex-shrink: 0;
+}
+
+/* MAXIMIZED MODE */
+
+.game-maps-layout.is-maximized {
+  position: fixed;
+
+  inset: 0;
+  z-index: 9999;
+
+  width: 100%;
+  height: 100dvh;
+
+  padding: 12px;
+  gap: 12px;
+
+  box-sizing: border-box;
+
+  grid-template-columns:
+    250px minmax(0, 1fr);
+
+  grid-template-rows: minmax(0, 1fr);
+
+  align-items: stretch;
+
+  background: var(--map-background);
+}
+
+/* NATIVE FULLSCREEN MODE */
+
+.game-maps-layout:fullscreen {
+  width: 100%;
+  height: 100%;
+
+  padding: 12px;
+  gap: 12px;
+
+  box-sizing: border-box;
+
+  grid-template-columns:
+    250px minmax(0, 1fr);
+
+  grid-template-rows: minmax(0, 1fr);
+
+  align-items: stretch;
+
+  background: var(--map-background);
+}
+
+.game-maps-layout::backdrop {
+  background: #101923;
+}
+
+/* EXPANDED VIEW - SIDEBAR */
+
+.game-maps-layout.is-maximized
+.game-maps-sidebar,
+.game-maps-layout:fullscreen
+.game-maps-sidebar {
+  min-height: 0;
+  max-height: none;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* EXPANDED VIEW - COLLAPSED SIDEBAR */
+
+.game-maps-layout.is-maximized.is-sidebar-collapsed,
+.game-maps-layout:fullscreen.is-sidebar-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* EXPANDED VIEW - VIEWER */
+
+.game-maps-layout.is-maximized
+.game-map-viewer,
+.game-maps-layout:fullscreen
+.game-map-viewer {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+
+  height: 100%;
+
+  box-sizing: border-box;
+}
+
+.game-maps-layout.is-maximized
+.game-map-viewer-heading,
+.game-maps-layout:fullscreen
+.game-map-viewer-heading {
+  flex-shrink: 0;
+}
+
+.game-maps-layout.is-maximized
+.game-map-description,
+.game-maps-layout:fullscreen
+.game-map-description {
+  flex-shrink: 0;
+
+  max-height: 80px;
+
+  overflow-y: auto;
+}
+
+/* EXPANDED VIEW - IFRAME */
+
+.game-maps-layout.is-maximized
+.game-map-iframe,
+.game-maps-layout:fullscreen
+.game-map-iframe {
+  flex: 1 1 0;
+
+  width: 100%;
+  height: 0 !important;
+
+  min-height: 0;
+  max-height: none;
+}
+
+/* VIEWER FOOTER */
+
+.game-map-viewer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  flex-shrink: 0;
+}
+
+.game-map-keyboard-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.game-map-keyboard-hint kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 3px 6px;
+
+  border: 1px solid var(--map-border);
+  border-radius: 4px;
+
+  background: var(--map-background);
+  color: var(--map-text);
+
+  font-family: inherit;
+  font-size: 10px;
+}
+
+/* RESPONSIVE - TABLETS */
+
+@media (max-width: 1050px) {
+  .game-maps-layout.is-maximized,
+  .game-maps-layout:fullscreen {
+    grid-template-columns:
+      200px minmax(0, 1fr);
+  }
+
+  .game-map-quick-select {
+    max-width: 170px;
+  }
+}
+
+/* RESPONSIVE - MOBILE */
+
+@media (max-width: 800px) {
+  .game-maps-layout.is-maximized,
+  .game-maps-layout:fullscreen {
+    padding: 6px;
+    gap: 6px;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    grid-template-rows:
+      auto minmax(0, 1fr);
+  }
+
+  .game-maps-layout.is-maximized
+  .game-maps-sidebar,
+  .game-maps-layout:fullscreen
+  .game-maps-sidebar {
+    max-height: 28dvh;
+  }
+
+  .game-maps-layout.is-maximized.is-sidebar-collapsed,
+  .game-maps-layout:fullscreen.is-sidebar-collapsed {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .game-map-quick-select {
+    max-width: 180px;
+  }
+
+  .game-map-viewer-actions {
+    gap: 5px;
+  }
+}
+
+@media (max-width: 600px) {
+  .game-map-viewer-heading {
+    gap: 10px;
+  }
+
+  .game-map-viewer-title {
+    width: 100%;
+  }
+
+  .game-map-viewer-actions {
+    width: 100%;
+  }
+
+  .game-map-quick-select {
+    flex: 1;
+
+    min-width: 80px;
+    max-width: none;
+
+    height: 36px;
+  }
+
+  .game-map-viewer-actions
+  .game-map-icon-button {
+    width: 34px;
+    height: 36px;
+  }
+
+  .game-maps-layout.is-maximized
+  .game-map-viewer-heading,
+  .game-maps-layout:fullscreen
+  .game-map-viewer-heading {
+    padding: 8px;
+  }
+
+  .game-maps-layout.is-maximized
+  .game-map-description,
+  .game-maps-layout:fullscreen
+  .game-map-description {
+    display: none;
+  }
+
+  .game-map-keyboard-hint {
+    display: none;
+  }
+
+  .game-map-viewer-footer {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+}

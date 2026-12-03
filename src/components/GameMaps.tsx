@@ -1,6 +1,7 @@
 import {
   useEffect,
   useState,
+  useRef,
 } from "react";
 
 import type {
@@ -16,6 +17,12 @@ import {
   ChevronDown,
   ExternalLink,
   RefreshCw,
+  Maximize,
+  Minimize,
+  Maximize2,
+  Minimize2,
+  PanelLeftClose,
+  PanelLeftOpen,
   Save,
   X,
 } from "lucide-react";
@@ -67,6 +74,23 @@ interface MapFormState {
   input: GameMapInput;
 }
 
+interface MapViewPreferences {
+  maximized: boolean;
+  sidebarCollapsed: boolean;
+}
+
+function readMapViewPreferences(key: string): MapViewPreferences {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "null");
+    return {
+      maximized: saved?.maximized === true,
+      sidebarCollapsed: saved?.sidebarCollapsed === true,
+    };
+  } catch {
+    return { maximized: false, sidebarCollapsed: false };
+  }
+}
+
 function readSelectedMap(
   storageKey: string
 ): string {
@@ -113,6 +137,15 @@ function GameMapsContent({
   const [reloadKey, setReloadKey] =
     useState(0);
 
+  const viewStorageKey = `completionist:map-view:${userId}:${game.id}`;
+  const [viewPreferences, setViewPreferences] = useState<MapViewPreferences>(
+    () => readMapViewPreferences(viewStorageKey)
+  );
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const layoutRef = useRef<HTMLDivElement>(null);
+  const { maximized, sidebarCollapsed } = viewPreferences;
+  const expanded = maximized || isFullscreen;
+
 useEffect(() => {
   let active = true;
   let unsubscribe: (() => void) | undefined;
@@ -156,6 +189,40 @@ useEffect(() => {
   };
 }, [userId, game.id, retryKey]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(viewStorageKey, JSON.stringify(viewPreferences));
+    } catch {
+      // Brak localStorage nie blokuje map.
+    }
+  }, [viewStorageKey, viewPreferences]);
+
+  useEffect(() => {
+    function handleFullscreenChange() {
+      setIsFullscreen(document.fullscreenElement === layoutRef.current && layoutRef.current !== null);
+    }
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
+
+  useEffect(() => {
+    if (!expanded || loading || maps.length === 0) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [expanded, loading, maps.length]);
+
+  useEffect(() => {
+    if (!maximized || isFullscreen) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setViewPreferences(previous => ({ ...previous, maximized: false }));
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [maximized, isFullscreen]);
+
   const selectedMap =
     maps.find(
       (map) => map.id === selectedId
@@ -175,6 +242,33 @@ useEffect(() => {
     busy ||
     loading ||
     Boolean(subscriptionError);
+
+  function toggleSidebar() {
+    setViewPreferences(previous => ({ ...previous, sidebarCollapsed: !previous.sidebarCollapsed }));
+  }
+
+  function toggleMaximized() {
+    setViewPreferences(previous => ({ ...previous, maximized: !previous.maximized }));
+  }
+
+  async function toggleFullscreen() {
+    const element = layoutRef.current;
+    if (!element) return;
+    if (document.fullscreenElement === element) {
+      try { await document.exitFullscreen(); }
+      catch { setError("Nie udało się wyłączyć pełnego ekranu."); }
+      return;
+    }
+    try {
+      if (!document.fullscreenEnabled || typeof element.requestFullscreen !== "function") {
+        setViewPreferences(previous => ({ ...previous, maximized: true }));
+        return;
+      }
+      await element.requestFullscreen();
+    } catch {
+      setViewPreferences(previous => ({ ...previous, maximized: true }));
+    }
+  }
 
   function selectMap(mapId: string) {
     setSelectedId(mapId);
@@ -586,9 +680,19 @@ useEffect(() => {
           </button>
         </div>
       ) : maps.length > 0 && (
-        <div className="game-maps-layout">
+        <div ref={layoutRef} className={[
+          "game-maps-layout",
+          maximized ? "is-maximized" : "",
+          isFullscreen ? "is-fullscreen" : "",
+          sidebarCollapsed ? "is-sidebar-collapsed" : "",
+        ].filter(Boolean).join(" ")}>
           <aside className="game-maps-sidebar">
-            <h3>Dostępne mapy</h3>
+            <div className="game-maps-sidebar-heading">
+              <h3>Dostępne mapy</h3>
+              <button type="button" className="game-map-icon-button" title="Zwiń panel boczny" aria-label="Zwiń panel boczny" onClick={toggleSidebar}>
+                <PanelLeftClose size={17} />
+              </button>
+            </div>
 
             {groups.map((group) => (
               <div
@@ -667,7 +771,7 @@ useEffect(() => {
                         className="game-map-icon-button"
                         title="Edytuj mapę"
                         aria-label={`Edytuj ${map.name}`}
-                        disabled={actionsDisabled}
+                        disabled={actionsDisabled || expanded}
                         onClick={() =>
                           openEditForm(map)
                         }
@@ -698,15 +802,27 @@ useEffect(() => {
             <div className="game-map-viewer">
               <div className="game-map-viewer-heading">
                 <div className="game-map-viewer-title">
-                  <MapIcon size={20} />
+                  <button type="button" className="game-map-icon-button"
+                    title={sidebarCollapsed ? "Rozwiń panel boczny" : "Zwiń panel boczny"}
+                    aria-label={sidebarCollapsed ? "Rozwiń panel boczny" : "Zwiń panel boczny"}
+                    aria-expanded={!sidebarCollapsed} onClick={toggleSidebar}>
+                    {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+                  </button>
 
                   <div>
                     <h3>{selectedMap.name}</h3>
-                    <span>MapGenie</span>
+                    <span>MapGenie{isFullscreen ? " · Pełny ekran" : maximized ? " · Widok powiększony" : ""}</span>
                   </div>
                 </div>
 
                 <div className="game-map-viewer-actions">
+                  <select className="game-map-quick-select" aria-label="Wybierz mapę" value={selectedMap.id} onChange={event => selectMap(event.target.value)}>
+                    {groups.map(group => (
+                      <optgroup key={group.name} label={group.name}>
+                        {group.maps.map(map => <option key={map.id} value={map.id}>{map.name}</option>)}
+                      </optgroup>
+                    ))}
+                  </select>
                   <button
                     type="button"
                     className="game-map-icon-button"
@@ -733,6 +849,20 @@ useEffect(() => {
                       <ExternalLink size={17} />
                     </a>
                   )}
+                  {!isFullscreen && (
+                    <button type="button" className={"game-map-icon-button" + (maximized ? " is-active" : "")}
+                      title={maximized ? "Przywróć standardowy widok" : "Maksymalizuj mapę"}
+                      aria-label={maximized ? "Przywróć standardowy widok" : "Maksymalizuj mapę"}
+                      aria-pressed={maximized} onClick={toggleMaximized}>
+                      {maximized ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+                    </button>
+                  )}
+                  <button type="button" className={"game-map-icon-button" + (isFullscreen ? " is-active" : "")}
+                    title={isFullscreen ? "Wyłącz pełny ekran" : "Włącz pełny ekran"}
+                    aria-label={isFullscreen ? "Wyłącz pełny ekran" : "Włącz pełny ekran"}
+                    aria-pressed={isFullscreen} onClick={toggleFullscreen}>
+                    {isFullscreen ? <Minimize size={17} /> : <Maximize size={17} />}
+                  </button>
                 </div>
               </div>
 
@@ -763,8 +893,10 @@ useEffect(() => {
               )}
 
               <div className="game-map-viewer-footer">
-                Mapa dostarczana przez MapGenie.
-                Wymaga połączenia z internetem.
+                <span>Mapa dostarczana przez MapGenie.</span>
+                {expanded ? (
+                  <span className="game-map-keyboard-hint"><kbd>Esc</kbd> – wyjdź z powiększonego widoku</span>
+                ) : <span>Wymaga połączenia z internetem.</span>}
               </div>
             </div>
           )}
