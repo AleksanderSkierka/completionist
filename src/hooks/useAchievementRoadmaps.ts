@@ -1,175 +1,56 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+
+import { useMemo } from "react";
 
 import type { Game } from "../types";
 import type { Roadmap } from "../types/roadmap";
 
-import {
-  subscribeRoadmap,
-} from "../services/roadmapService";
+import { useGames } from "../context/GameContext";
 
-import {
-  getErrorMessage,
-} from "../utils/achievementUtils";
-
-interface RoadmapState {
-  key: string;
-  roadmaps: Record<string, Roadmap>;
-  errors: Record<string, string>;
-}
+import { readRoadmap } from "../services/roadmapService";
 
 export function useAchievementRoadmaps(
   userId: string | undefined,
   games: Game[],
   enabled: boolean
 ) {
-  const gameIdsKey = JSON.stringify(
-    [...new Set(games.map((game) => game.id))].sort()
-  );
+  const {
+    loading: gamesLoading,
+    error: gamesError,
+  } = useGames();
 
-  const subscriptionKey = JSON.stringify([
-    userId,
-    gameIdsKey,
-    enabled,
-  ]);
+  const active = enabled && Boolean(userId);
 
-  const [state, setState] =
-    useState<RoadmapState>({
-      key: "",
-      roadmaps: {},
-      errors: {},
-    });
+  const roadmaps = useMemo(() => {
+    const result: Record<string, Roadmap> = {};
 
-  useEffect(() => {
-    if (!enabled || !userId) return;
-
-    const gameIds: string[] =
-      JSON.parse(gameIdsKey);
-
-    let active = true;
-
-    const subscriptions: (() => void)[] = [];
-
-    function saveRoadmap(
-      gameId: string,
-      roadmap: Roadmap
-    ) {
-      if (!active) return;
-
-      setState((previous) => {
-        const current =
-          previous.key === subscriptionKey
-            ? previous
-            : {
-                key: subscriptionKey,
-                roadmaps: {},
-                errors: {},
-              };
-
-        const errors = {
-          ...current.errors,
-        };
-
-        delete errors[gameId];
-
-        return {
-          key: subscriptionKey,
-          roadmaps: {
-            ...current.roadmaps,
-            [gameId]: roadmap,
-          },
-          errors,
-        };
-      });
+    if (!active) {
+      return result;
     }
 
-    function saveError(
-      gameId: string,
-      error: unknown
-    ) {
-      if (!active) return;
-
-      setState((previous) => {
-        const current =
-          previous.key === subscriptionKey
-            ? previous
-            : {
-                key: subscriptionKey,
-                roadmaps: {},
-                errors: {},
-              };
-
-        const roadmaps = {
-          ...current.roadmaps,
-        };
-
-        delete roadmaps[gameId];
-
-        return {
-          key: subscriptionKey,
-          roadmaps,
-          errors: {
-            ...current.errors,
-            [gameId]: getErrorMessage(error),
-          },
-        };
-      });
+    for (const game of games) {
+      result[game.id] = readRoadmap(game.roadmap);
     }
 
-    for (const gameId of gameIds) {
-      try {
-        const unsubscribe = subscribeRoadmap(
-          userId,
-          gameId,
-          (roadmap) =>
-            saveRoadmap(gameId, roadmap),
-          (error) =>
-            saveError(gameId, error)
-        );
+    return result;
+  }, [games, active]);
 
-        subscriptions.push(unsubscribe);
-      } catch (error) {
-        saveError(gameId, error);
-      }
+  const errors = useMemo(() => {
+    const result: Record<string, string> = {};
+
+    if (!active || !gamesError) {
+      return result;
     }
 
-    return () => {
-      active = false;
+    for (const game of games) {
+      result[game.id] = gamesError;
+    }
 
-      subscriptions.forEach(
-        (unsubscribe) => unsubscribe()
-      );
-    };
-  }, [
-    userId,
-    gameIdsKey,
-    enabled,
-    subscriptionKey,
-  ]);
-
-const current: RoadmapState =
-  state.key === subscriptionKey
-    ? state
-    : {
-        key: subscriptionKey,
-        roadmaps: {},
-        errors: {},
-      };
-
-  const loadedCount =
-    Object.keys(current.roadmaps).length +
-    Object.keys(current.errors).length;
-
-  const loading =
-    enabled &&
-    Boolean(userId) &&
-    loadedCount < games.length;
+    return result;
+  }, [games, active, gamesError]);
 
   return {
-    roadmaps: current.roadmaps,
-    errors: current.errors,
-    loading,
+    roadmaps,
+    errors,
+    loading: active && gamesLoading,
   };
 }

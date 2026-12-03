@@ -1,4 +1,5 @@
 import type { SteamAchievementFields } from "./steam";
+import type { Roadmap} from "./roadmap";
 
 export type Platform =
   | "Steam"
@@ -75,6 +76,7 @@ export interface Game extends GameInput {
   achievements: Achievement[];
   addedAt: string;
   updatedAt?: string;
+  roadmap?: Roadmap;
 }
 
 export type GameDocument = Omit<

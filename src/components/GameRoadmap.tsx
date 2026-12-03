@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   Map,
@@ -24,7 +24,6 @@ import { useGames } from "../context/GameContext";
 import type { Game } from "../types";
 
 import type {
-  Roadmap,
   RoadmapStage,
   RoadmapStageInput,
   RoadmapPriority,
@@ -33,7 +32,7 @@ import type {
 import { ROADMAP_PRIORITIES } from "../types/roadmap";
 
 import {
-  subscribeRoadmap,
+  readRoadmap,
   createRoadmapStage,
   updateRoadmapStage,
   deleteRoadmapStage,
@@ -69,16 +68,18 @@ function createEmptyForm(): FormState {
 export default function GameRoadmap({ game }: Props) {
   const { user } = useAuth();
 
-  const { toggleAchievement } = useGames();
+  const {
+    toggleAchievement,
+    loading,
+    error: libraryError,
+  } = useGames();
 
   const userId = user?.uid;
 
-  const [roadmap, setRoadmap] = useState<Roadmap>({
-    stages: [],
-    updatedAt: "",
-  });
-
-  const [loading, setLoading] = useState(true);
+  const roadmap = useMemo(
+    () => readRoadmap(game.roadmap),
+    [game.roadmap]
+  );
 
   const [busy, setBusy] = useState(false);
 
@@ -91,23 +92,6 @@ export default function GameRoadmap({ game }: Props) {
   const [search, setSearch] = useState("");
 
   const [deleting, setDeleting] = useState<RoadmapStage | null>(null);
-
-  useEffect(() => {
-    if (!userId) return;
-
-    return subscribeRoadmap(
-      userId,
-      game.id,
-      (data) => {
-        setRoadmap(data);
-        setLoading(false);
-      },
-      (error) => {
-        setError(getErrorMessage(error));
-        setLoading(false);
-      },
-    );
-  }, [userId, game.id]);
 
   const progress = getTotalRoadmapProgress(roadmap.stages, game.achievements);
 
@@ -346,10 +330,10 @@ export default function GameRoadmap({ game }: Props) {
         </div>
       </div>
 
-      {error && !form && !deleting && (
+      {(error || libraryError) && !form && !deleting && (
         <div className="roadmap-error" role="alert">
           <AlertTriangle size={17} />
-          {error}
+          {error || libraryError}
         </div>
       )}
 

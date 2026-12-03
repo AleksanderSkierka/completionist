@@ -135,8 +135,6 @@ export async function updateGame(
 
 /* USUWANIE GRY */
 
-/* USUWANIE GRY */
-
 export async function deleteGame(
   userId: string,
   gameId: string
@@ -188,127 +186,99 @@ export function subscribeToGames(
   onError: (error: Error) => void
 ): Unsubscribe {
   let active = true;
-
   let currentGames: Game[] = [];
-
-  const achievementData =
-    new Map<string, Achievement[]>();
-
-  const achievementListeners =
-    new Map<string, Unsubscribe>();
+  let lastEmitted: Game[] | undefined;
+  const achievementData = new Map<string, Achievement[]>();
+  const achievementListeners = new Map<string, Unsubscribe>();
+  const published = new Map<string, { source: Game; game: Game }>();
+  const sources = new Map<string, Game>();
 
   function emitGames() {
-    if (!active) return;
+    if (!active || !currentGames.every(game => achievementData.has(game.id))) return;
 
-    // Czekamy na pierwsze dane wszystkich gier.
-    const allReady = currentGames.every(
-      (game) => achievementData.has(game.id)
-    );
+    const next = currentGames.map(source => {
+      const achievements = achievementData.get(source.id)!;
+      const previous = published.get(source.id);
+      if (previous?.source === source && previous.game.achievements === achievements) {
+        return previous.game;
+      }
+      const game = { ...source, achievements };
+      published.set(source.id, { source, game });
+      return game;
+    });
 
-    if (!allReady) return;
-
-    onData(
-      currentGames.map((game) => ({
-        ...game,
-        achievements:
-          achievementData.get(game.id) ?? [],
-      }))
-    );
+    if (lastEmitted && lastEmitted.length === next.length &&
+        next.every((game, index) => game === lastEmitted![index])) return;
+    lastEmitted = next;
+    onData(next);
   }
 
-  const gamesQuery = query(
-    gamesCollection(userId),
-    orderBy("addedAt", "desc")
-  );
+  const gamesQuery = query(gamesCollection(userId), orderBy("addedAt", "desc"));
+  const unsubscribeGames = onSnapshot(gamesQuery, snapshot => {
+    if (!active) return;
 
-  const unsubscribeGames = onSnapshot(
-    gamesQuery,
-    (snapshot) => {
-      if (!active) return;
-
-      currentGames = snapshot.docs.map(
-        (gameDoc) => ({
-          ...(gameDoc.data() as GameDocument),
-          id: gameDoc.id,
+    for (const change of snapshot.docChanges()) {
+      const id = change.doc.id;
+      if (change.type === "removed") {
+        sources.delete(id);
+      } else {
+        sources.set(id, {
+          ...(change.doc.data() as GameDocument),
+          id,
           achievements: [],
-        })
-      );
-
-      const currentIds = new Set(
-        currentGames.map((game) => game.id)
-      );
-
-      // Usuwamy nasłuchiwanie skasowanych gier.
-
-      achievementListeners.forEach(
-        (unsubscribe, gameId) => {
-          if (!currentIds.has(gameId)) {
-            unsubscribe();
-
-            achievementListeners.delete(gameId);
-            achievementData.delete(gameId);
-          }
-        }
-      );
-
-      // Dodajemy nasłuchiwanie nowych gier.
-
-      currentGames.forEach((game) => {
-        if (achievementListeners.has(game.id)) {
-          return;
-        }
-
-        const unsubscribe = onSnapshot(
-          achievementsCollection(userId, game.id),
-
-          (achievementSnapshot) => {
-            if (!active) return;
-
-            achievementData.set(
-              game.id,
-              achievementSnapshot.docs.map(
-                (achievementDoc) => ({
-                  ...(achievementDoc.data() as
-                    Omit<Achievement, "id">),
-
-                  id: achievementDoc.id,
-                })
-              )
-            );
-
-            emitGames();
-          },
-
-          (error) => {
-            if (active) onError(error);
-          }
-        );
-
-        achievementListeners.set(
-          game.id,
-          unsubscribe
-        );
-      });
-
-      emitGames();
-    },
-
-    (error) => {
-      if (active) onError(error);
+        });
+      }
     }
-  );
+    currentGames = snapshot.docs.map(gameDoc => sources.get(gameDoc.id)!);
+    const currentIds = new Set(currentGames.map(game => game.id));
+
+    for (const [id, unsubscribe] of achievementListeners) {
+      if (!currentIds.has(id)) {
+        achievementListeners.delete(id);
+        unsubscribe();
+        achievementData.delete(id);
+        published.delete(id);
+      }
+    }
+
+    for (const game of currentGames) {
+      const id = game.id;
+      if (achievementListeners.has(id)) continue;
+      const unsubscribe = onSnapshot(achievementsCollection(userId, id), snapshot => {
+        if (!active || achievementListeners.get(id) !== unsubscribe) return;
+        const previous = achievementData.get(id);
+        const changes = snapshot.docChanges();
+        if (previous && changes.length === 0) return;
+        const next = previous ? [...previous] : [];
+        for (const change of changes) {
+          if (change.type !== "added") next.splice(change.oldIndex, 1);
+          if (change.type !== "removed") {
+            next.splice(change.newIndex, 0, {
+              ...(change.doc.data() as Omit<Achievement, "id">),
+              id: change.doc.id,
+            });
+          }
+        }
+        achievementData.set(id, next);
+        emitGames();
+      }, error => {
+        if (active && achievementListeners.get(id) === unsubscribe) onError(error);
+      });
+      achievementListeners.set(id, unsubscribe);
+    }
+    emitGames();
+  }, error => {
+    if (active) onError(error);
+  });
 
   return () => {
     active = false;
-
     unsubscribeGames();
-
-    achievementListeners.forEach(
-      (unsubscribe) => unsubscribe()
-    );
-
+    achievementListeners.forEach(unsubscribe => unsubscribe());
     achievementListeners.clear();
     achievementData.clear();
+    sources.clear();
+    published.clear();
   };
 }
 

@@ -52,7 +52,7 @@ function emptyRoadmap(): Roadmap {
   };
 }
 
-function readRoadmap(
+export function readRoadmap(
   value: unknown
 ): Roadmap {
   if (
