@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import {
   Search,
@@ -54,15 +54,20 @@ export default function Library() {
   const [deleteError, setDeleteError] =
     useState("");
 
-  const platforms = [
+  const platforms = useMemo(
+    () => [
     ...new Set(
       games.map((game) => game.platform)
     ),
-  ];
+  ],
+    [games]
+  );
 
-  const filteredGames = games
+  const progressByGame = useMemo(() => new Map(games.map(game => [game.id, getGameProgress(game)] as const)), [games]);
+
+  const filteredGames = useMemo(() => games
     .filter((game) => {
-      const progress = getGameProgress(game);
+      const progress = progressByGame.get(game.id)!;
 
       const matchesSearch = game.title
         .toLowerCase()
@@ -97,14 +102,14 @@ export default function Library() {
 
         case "progress_desc":
           return (
-            getGameProgress(b).percentage -
-            getGameProgress(a).percentage
+            progressByGame.get(b.id)!.percentage -
+            progressByGame.get(a.id)!.percentage
           );
 
         case "progress_asc":
           return (
-            getGameProgress(a).percentage -
-            getGameProgress(b).percentage
+            progressByGame.get(a.id)!.percentage -
+            progressByGame.get(b.id)!.percentage
           );
 
         case "oldest":
@@ -117,17 +122,17 @@ export default function Library() {
             a.addedAt
           );
       }
-    });
+    }), [games, progressByGame, search, platform, status, sort]);
 
   function openAddForm() {
     setEditingGame(undefined);
     setFormOpen(true);
   }
 
-  function openEditForm(game: Game) {
+  const openEditForm = useCallback((game: Game) => {
     setEditingGame(game);
     setFormOpen(true);
-  }
+  }, []);
 
   function closeForm() {
     setFormOpen(false);
@@ -147,10 +152,10 @@ export default function Library() {
     }
   }
 
-  function openDeleteDialog(game: Game) {
+  const openDeleteDialog = useCallback((game: Game) => {
     setDeleteError("");
     setDeletingGame(game);
-  }
+  }, []);
 
   function closeDeleteDialog() {
     if (deleting) return;

@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 import {
   GameContext,
+  GameActionsContext,
 } from "./GameContext";
 
 import type {
   GameContextType,
+  GameActionsContextType,
 } from "./GameContext";
 
 import { useAuth } from "./AuthContext";
@@ -68,11 +70,7 @@ function GameStore({
     );
   }, [userId, retryKey]);
 
-  const value: GameContextType = {
-    games,
-    loading,
-    error,
-
+  const actions = useMemo<GameActionsContextType>(() => ({
     addGame: (input) =>
       createGame(userId, input),
 
@@ -158,7 +156,14 @@ function GameStore({
       ),
 
     clearError: () => setError(null),
-  };
+  }), [userId]);
+
+  const value = useMemo<GameContextType>(() => ({
+    games,
+    loading,
+    error,
+    ...actions,
+  }), [games, loading, error, actions]);
 
   function retryConnection() {
     setError(null);
@@ -176,6 +181,7 @@ function GameStore({
   }
 
   return (
+    <GameActionsContext.Provider value={actions}>
     <GameContext.Provider value={value}>
       {error && (
         <div
@@ -200,6 +206,7 @@ function GameStore({
 
       {children}
     </GameContext.Provider>
+    </GameActionsContext.Provider>
   );
 }
 

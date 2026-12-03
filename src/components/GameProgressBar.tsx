@@ -1,3 +1,4 @@
+import { memo, useMemo } from "react";
 import type { Game } from "../types";
 
 import {
@@ -16,12 +17,12 @@ const formatter = new Intl.NumberFormat("pl-PL", {
   maximumFractionDigits: 1,
 });
 
-export default function GameProgressBar({
+function GameProgressBar({
   games,
   showLegend = false,
   large = false,
 }: GameProgressBarProps) {
-  const groups = getDlcProgress(games);
+  const groups = useMemo(() => getDlcProgress(games), [games]);
 
   const total = groups.reduce(
     (sum, group) => sum + group.total,
@@ -113,3 +114,4 @@ export default function GameProgressBar({
     </div>
   );
 }
+export default memo(GameProgressBar);

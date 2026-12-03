@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -23,7 +23,7 @@ interface GameCardProps {
   onDelete?: (game: Game) => void;
 }
 
-export default function GameCard({
+function GameCard({
   game,
   onEdit,
   onDelete,
@@ -153,3 +153,4 @@ export default function GameCard({
     </article>
   );
 }
+export default memo(GameCard);

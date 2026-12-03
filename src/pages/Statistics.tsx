@@ -330,20 +330,20 @@ const [activeTab, setActiveTab] =
 
   const { summary } = data;
 
-  const statusChartData =
-    data.statuses.filter(
-      (item) => item.value > 0
-    );
+  const statusChartData = useMemo(
+    () => data.statuses.filter((item) => item.value > 0),
+    [data.statuses]
+  );
 
-  const categoryChartData =
-    data.categories.filter(
-      (item) => item.total > 0
-    );
+  const categoryChartData = useMemo(
+    () => data.categories.filter((item) => item.total > 0),
+    [data.categories]
+  );
 
-  const rarityChartData =
-    data.rarity.filter(
-      (item) => item.completed > 0
-    );
+  const rarityChartData = useMemo(
+    () => data.rarity.filter((item) => item.completed > 0),
+    [data.rarity]
+  );
 
   if (loading) {
     return (

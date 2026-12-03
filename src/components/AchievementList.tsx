@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import {
   Search,
@@ -124,7 +124,7 @@ function AchievementListContent({
   } | null>(null);
 
   const [deleting, setDeleting] =
-    useState<AchievementItem | null>(null);
+    useState<{ gameId: string; achievement: Achievement } | null>(null);
 
   const [deleteBusy, setDeleteBusy] =
     useState(false);
@@ -138,13 +138,15 @@ function AchievementListContent({
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkSuccess, setBulkSuccess] = useState("");
 
-  const items: AchievementItem[] =
-    games.flatMap((game) =>
+  const items: AchievementItem[] = useMemo(
+    () => games.flatMap((game) =>
       game.achievements.map((achievement) => ({
         game,
         achievement,
       }))
-    );
+    ),
+    [games]
+  );
 
   const selectedGameExists = games.some(
     (game) => game.id === filters.gameFilter
@@ -155,12 +157,14 @@ function AchievementListContent({
       ? filters.gameFilter
       : "all";
 
-  const roadmapGames =
-    effectiveGameFilter === "all"
+  const roadmapGames = useMemo(
+    () => effectiveGameFilter === "all"
       ? games
       : games.filter(
           (game) => game.id === effectiveGameFilter
-        );
+        ),
+    [games, effectiveGameFilter]
+  );
 
   const needsRoadmaps =
     filters.advanced ||
@@ -176,7 +180,8 @@ function AchievementListContent({
     needsRoadmaps
   );
 
-  const dlcs = [
+  const dlcs = useMemo(
+    () => [
     ...new Set(
       items
         .filter(
@@ -192,14 +197,19 @@ function AchievementListContent({
     ),
   ].sort((a, b) =>
     a.localeCompare(b, "pl")
+  ),
+    [items, effectiveGameFilter]
   );
 
-  const completed = items.filter(
+  const completed = useMemo(
+    () => items.filter(
     (item) => item.achievement.completed
-  ).length;
+  ).length,
+    [items]
+  );
 
-  const roadmapStages =
-    roadmapGames.flatMap((game) =>
+  const roadmapStages = useMemo(
+    () => roadmapGames.flatMap((game) =>
       (roadmaps[game.id]?.stages ?? []).map(
         (stage, index) => ({
           value: getRoadmapStageValue(
@@ -213,7 +223,9 @@ function AchievementListContent({
             `${index + 1}. ${stage.title}`,
         })
       )
-    );
+    ),
+    [roadmapGames, roadmaps, showGameTitle]
+  );
 
   const effectiveDlc =
     filters.dlc.startsWith("dlc:") &&
@@ -229,21 +241,23 @@ function AchievementListContent({
     ) &&
     Object.keys(roadmapErrors).length === 0;
 
-  const effectiveFilters = {
+  const effectiveFilters = useMemo(() => ({
     ...filters,
     gameFilter: effectiveGameFilter,
     dlc: effectiveDlc,
     roadmap: invalidRoadmapStage
       ? "all"
       : filters.roadmap,
-  };
+  }), [filters, effectiveGameFilter, effectiveDlc, invalidRoadmapStage]);
 
-  const filtered =
-    filterAndSortAchievements(
+  const filtered = useMemo(
+    () => filterAndSortAchievements(
       items,
       effectiveFilters,
       roadmaps
-    );
+    ),
+    [items, effectiveFilters, roadmaps]
+  );
 
   const activeFilters =
     countActiveFilters(effectiveFilters);
@@ -255,10 +269,10 @@ function AchievementListContent({
   const roadmapErrorCount =
     Object.keys(roadmapErrors).length;
 
-  const selectedItems = items.filter(({game, achievement}) => selectedKeys.has(getSelectionKey(game.id, achievement.id)));
+  const selectedItems = useMemo(() => items.filter(({game, achievement}) => selectedKeys.has(getSelectionKey(game.id, achievement.id))), [items, selectedKeys]);
   const selectedCount = selectedItems.length;
-  const visibleKeys = waitingForRoadmaps ? [] : filtered.map(({game, achievement}) => getSelectionKey(game.id, achievement.id));
-  const visibleKeySet = new Set(visibleKeys);
+  const visibleKeys = useMemo(() => waitingForRoadmaps ? [] : filtered.map(({game, achievement}) => getSelectionKey(game.id, achievement.id)), [waitingForRoadmaps, filtered]);
+  const visibleKeySet = useMemo(() => new Set(visibleKeys), [visibleKeys]);
   const selectedVisibleCount = visibleKeys.filter(key => selectedKeys.has(key)).length;
   const selectedHiddenCount = selectedItems.filter(({game, achievement}) => !visibleKeySet.has(getSelectionKey(game.id, achievement.id))).length;
   const selectedGameCount = new Set(selectedItems.map(({game}) => game.id)).size;
@@ -271,7 +285,7 @@ function AchievementListContent({
     if (bulkBusy) return;
     setSelectedKeys(new Set()); setBulkEditOpen(false); setSelectionMode(false);
   }
-  function toggleSelection(gameId: string, achievementId: string) {
+  const toggleSelection = useCallback((gameId: string, achievementId: string) => {
     if (bulkBusy || bulkEditOpen) return;
     const key = getSelectionKey(gameId, achievementId);
     setSelectedKeys(previous => {
@@ -279,7 +293,17 @@ function AchievementListContent({
       if (next.has(key)) next.delete(key); else next.add(key);
       return next;
     });
-  }
+  }, [bulkBusy, bulkEditOpen]);
+
+  const openEdit = useCallback((gameId: string, achievement: Achievement) => {
+    setForm({ gameId, achievement });
+  }, []);
+
+  const openDelete = useCallback((gameId: string, achievement: Achievement) => {
+    setDeleteError("");
+    setDeleting({ gameId, achievement });
+  }, []);
+
   function toggleAllVisible() {
     if (bulkBusy || bulkEditOpen) return;
     setSelectedKeys(previous => {
@@ -353,7 +377,7 @@ function AchievementListContent({
 
     try {
       await removeAchievement(
-        deleting.game.id,
+        deleting.gameId,
         deleting.achievement.id
       );
 
@@ -862,21 +886,9 @@ function AchievementListContent({
                 selectionMode={selectionMode}
                 selected={selectedKeys.has(getSelectionKey(game.id, achievement.id))}
                 selectionDisabled={bulkBusy || bulkEditOpen}
-                onSelect={() => toggleSelection(game.id, achievement.id)}
-                onEdit={() =>
-                  setForm({
-                    gameId: game.id,
-                    achievement,
-                  })
-                }
-                onDelete={() => {
-                  setDeleteError("");
-
-                  setDeleting({
-                    game,
-                    achievement,
-                  });
-                }}
+                onSelect={toggleSelection}
+                onEdit={openEdit}
+                onDelete={openDelete}
               />
             )
           )}

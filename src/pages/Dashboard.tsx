@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Gamepad2, Trophy, CircleCheck, Target, ArrowRight, AlertTriangle, Map, Library, ChartNoAxesColumn, ListChecks } from "lucide-react";
@@ -37,14 +37,14 @@ export default function Dashboard() {
   const { games, loading, error } = useGames();
   const { user } = useAuth();
   const roadmapState = useAchievementRoadmaps(user?.uid, games, Boolean(user?.uid) && !loading);
-  const stats = getLibraryStatistics(games);
-  const closest = getClosestGames(games, 5);
+  const stats = useMemo(() => getLibraryStatistics(games), [games]);
+  const closest = useMemo(() => getClosestGames(games, 5), [games]);
   const entries = getActivityEntries(games);
   const chart = getActivityChart(entries, "7");
   const records = getActivityRecords(entries);
-  const rarest = getRarestAchievements(games, 5);
-  const missable = getAllAchievementItems(games).filter(({achievement}) => achievement.missable && !achievement.completed);
-  const stages = getRoadmapStatistics(games, roadmapState.roadmaps).upcomingStages.filter(item => item.progress.total > 0).slice(0, 5);
+  const rarest = useMemo(() => getRarestAchievements(games, 5), [games]);
+  const missable = useMemo(() => getAllAchievementItems(games).filter(({achievement}) => achievement.missable && !achievement.completed), [games]);
+  const stages = useMemo(() => getRoadmapStatistics(games, roadmapState.roadmaps).upcomingStages.filter(item => item.progress.total > 0).slice(0, 5), [games, roadmapState.roadmaps]);
   return <div className="page completion-dashboard">
     <div className="page-heading"><div><span className="eyebrow">TWÓJ PROFIL GRACZA</span><h1>Dashboard</h1><p>Każde osiągnięcie przybliża Cię do 100%.</p></div></div>
     {error && <p role="alert" className="dash-warning">{error}</p>}

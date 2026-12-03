@@ -1,3 +1,4 @@
+import { memo } from "react";
 
 import type { LucideIcon } from "lucide-react";
 
@@ -9,7 +10,7 @@ interface StatCardProps {
   color?: string;
 }
 
-export default function StatCard({
+function StatCard({
   title,
   value,
   icon: Icon,
@@ -37,3 +38,5 @@ export default function StatCard({
     </div>
   );
 }
+
+export default memo(StatCard);

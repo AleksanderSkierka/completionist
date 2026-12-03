@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 
 import {
   Trophy,
@@ -20,7 +20,7 @@ import { Link } from "react-router-dom";
 
 import type { Achievement } from "../types";
 
-import { useGames } from "../context/GameContext";
+import { useGameActions } from "../context/GameContext";
 
 import {
   getCategoryLabel,
@@ -33,12 +33,12 @@ interface Props {
   gameId: string;
   gameTitle?: string;
   achievement: Achievement;
-  onEdit: () => void;
-  onDelete: () => void;
+  onEdit: (gameId: string, achievement: Achievement) => void;
+  onDelete: (gameId: string, achievement: Achievement) => void;
   selectionMode?: boolean;
   selected?: boolean;
   selectionDisabled?: boolean;
-  onSelect?: () => void;
+  onSelect?: (gameId: string, achievementId: string) => void;
 }
 
 /* GLOBALNA RZADKOŚĆ STEAM */
@@ -107,7 +107,7 @@ function formatSteamPercent(value: number) {
   );
 }
 
-export default function AchievementCard({
+function AchievementCard({
   gameId,
   gameTitle,
   achievement,
@@ -123,7 +123,7 @@ export default function AchievementCard({
     changeProgress,
     toggleSubtask,
     saveNotes,
-  } = useGames();
+  } = useGameActions();
 
   const [expanded, setExpanded] =
     useState(false);
@@ -210,7 +210,7 @@ export default function AchievementCard({
             <input type="checkbox" className="achievement-selection-checkbox"
               checked={selected} disabled={selectionDisabled}
               aria-label={`Zaznacz osiągnięcie: ${achievement.name}`}
-              onChange={onSelect} />
+              onChange={() => onSelect?.(gameId, achievement.id)} />
           </div>
         )}
         <div className="achievement-icon">
@@ -612,7 +612,7 @@ export default function AchievementCard({
           <div className="achievement-footer">
             <button
               className="secondary-button"
-              onClick={onEdit}
+              onClick={() => onEdit(gameId, achievement)}
               disabled={busy}
             >
               <Pencil size={15} />
@@ -621,7 +621,7 @@ export default function AchievementCard({
 
             <button
               className="danger-button"
-              onClick={onDelete}
+              onClick={() => onDelete(gameId, achievement)}
               disabled={busy}
             >
               <Trash2 size={15} />
@@ -642,3 +642,4 @@ export default function AchievementCard({
     </article>
   );
 }
+export default memo(AchievementCard);

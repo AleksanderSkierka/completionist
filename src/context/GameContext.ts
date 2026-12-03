@@ -16,11 +16,7 @@ export {
   getGameProgress,
 } from "../utils/gameProgress";
 
-export interface GameContextType {
-  games: Game[];
-  loading: boolean;
-  error: string | null;
-
+export interface GameActionsContextType {
   addGame: (
     input: GameInput
   ) => Promise<string>;
@@ -76,6 +72,15 @@ export interface GameContextType {
   clearError: () => void;
 }
 
+export interface GameContextType extends GameActionsContextType {
+  games: Game[];
+  loading: boolean;
+  error: string | null;
+}
+
+export const GameActionsContext =
+  createContext<GameActionsContextType | null>(null);
+
 export const GameContext =
   createContext<GameContextType | null>(null);
 
@@ -88,5 +93,13 @@ export function useGames() {
     );
   }
 
+  return context;
+}
+
+export function useGameActions() {
+  const context = useContext(GameActionsContext);
+  if (!context) {
+    throw new Error("useGameActions musi być używany wewnątrz GameProvider.");
+  }
   return context;
 }
