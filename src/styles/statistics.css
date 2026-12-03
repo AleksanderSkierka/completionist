@@ -934,3 +934,270 @@
     transform: none;
   }
 }
+
+/* =========================================
+   COMPLETIONIST - ROADMAP STATISTICS
+   ========================================= */
+
+.roadmap-statistics {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* FILTERS */
+
+.roadmap-statistics-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.roadmap-statistics-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 10px;
+  min-width: 180px;
+  min-height: 42px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  background: var(--stats-background);
+  border: 1px solid var(--stats-border);
+  border-radius: 7px;
+  color: var(--stats-accent);
+}
+
+.roadmap-statistics-search svg {
+  flex-shrink: 0;
+}
+
+.roadmap-statistics-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--stats-text);
+  font-size: 13px;
+}
+
+.roadmap-statistics-search input::placeholder {
+  color: var(--stats-muted);
+}
+
+.roadmap-statistics-search:focus-within {
+  border-color: var(--stats-accent);
+}
+
+.roadmap-statistics-filters select {
+  min-height: 42px;
+  padding: 8px 12px;
+  background: var(--stats-background);
+  border: 1px solid var(--stats-border);
+  border-radius: 7px;
+  color: var(--stats-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.roadmap-statistics-filters select:focus-visible {
+  outline: 2px solid var(--stats-accent);
+  outline-offset: 2px;
+}
+
+/* ROADMAP LIST */
+
+.roadmap-statistics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.roadmap-statistics-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--stats-dark);
+  border: 1px solid var(--stats-border);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.roadmap-statistics-row:hover {
+  background: #29465c;
+  border-color: var(--stats-accent);
+}
+
+.roadmap-statistics-row:focus-visible {
+  outline: 2px solid var(--stats-accent);
+  outline-offset: 3px;
+}
+
+.roadmap-statistics-row-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.roadmap-statistics-row-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.roadmap-statistics-row-heading strong {
+  min-width: 0;
+  color: var(--stats-text);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.roadmap-statistics-row-heading > span {
+  color: var(--stats-accent);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.roadmap-statistics-row-heading
+.roadmap-statistics-completed {
+  color: var(--stats-success);
+}
+
+.roadmap-statistics-row-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--stats-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.roadmap-statistics-row
+.statistics-game-cover {
+  width: 90px;
+  height: 54px;
+}
+
+.roadmap-statistics-arrow {
+  flex-shrink: 0;
+  color: var(--stats-muted);
+}
+
+.roadmap-statistics-row:hover
+.roadmap-statistics-arrow {
+  color: var(--stats-accent);
+}
+
+/* UPCOMING STAGES */
+
+.roadmap-statistics-stage-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  background: var(--stats-background);
+  border: 1px solid var(--stats-border);
+  border-radius: 8px;
+}
+
+.roadmap-statistics-game-name {
+  color: var(--stats-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.roadmap-statistics-show-more {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* RESPONSIVE */
+
+.statistics-tabs {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .roadmap-statistics {
+    gap: 16px;
+  }
+
+  .roadmap-statistics-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .roadmap-statistics-search {
+    min-width: 0;
+  }
+
+  .roadmap-statistics-filters select {
+    width: 100%;
+  }
+
+  .roadmap-statistics-row {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .roadmap-statistics-row
+  .statistics-game-cover {
+    width: 58px;
+    height: 40px;
+  }
+
+  .roadmap-statistics-row-heading strong {
+    font-size: 12px;
+  }
+
+  .roadmap-statistics-row-heading > span {
+    font-size: 11px;
+  }
+
+  .roadmap-statistics-arrow {
+    display: none;
+  }
+
+  .roadmap-statistics-stage-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .roadmap-statistics-stage-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .roadmap-statistics-row-meta {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roadmap-statistics-row {
+    transition: none;
+  }
+}

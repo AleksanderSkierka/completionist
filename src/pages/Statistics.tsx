@@ -20,6 +20,7 @@ import {
   Filter,
   CalendarDays,
   LayoutDashboard,
+  Map,
 } from "lucide-react";
 
 import {
@@ -65,6 +66,8 @@ import {
 
 import AchievementActivity from
   "../components/AchievementActivity";
+
+import RoadmapStatistics from "../components/RoadmapStatistics";
 
 import "../styles/statistics.css";
 
@@ -281,7 +284,7 @@ export default function Statistics() {
     useState("all");
 
 const [activeTab, setActiveTab] =
-  useState<"overview" | "activity">(
+  useState<"overview" | "activity" | "roadmaps">(
     "overview"
   );
 
@@ -430,6 +433,16 @@ const [activeTab, setActiveTab] =
 
     Historia i aktywność
   </button>
+
+  <button
+    type="button"
+    aria-pressed={activeTab === "roadmaps"}
+    className={`statistics-tab ${activeTab === "roadmaps" ? "active" : ""}`}
+    onClick={() => setActiveTab("roadmaps")}
+  >
+    <Map size={18} />
+    Roadmapy
+  </button>
 </div>
 
       {error && (
@@ -486,6 +499,11 @@ const [activeTab, setActiveTab] =
     <AchievementActivity
       games={selectedGames}
     />
+  )}
+
+{selectedGames.length > 0 &&
+  activeTab === "roadmaps" && (
+    <RoadmapStatistics games={selectedGames} />
   )}
 
 {selectedGames.length > 0 &&
