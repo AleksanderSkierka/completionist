@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   Globe,
   Map,
+  MapPinned,
 } from "lucide-react";
 
 import { useGames } from "../context/GameContext";
@@ -37,12 +38,16 @@ import GameRoadmap from
 import GameProgressBar from
   "../components/GameProgressBar";
 
+import GameMaps from
+  "../components/GameMaps";
+
 import "../styles/achievements.css";
 import "../styles/roadmaps.css";
 
 type GameDetailsTab =
   | "achievements"
-  | "roadmap";
+  | "roadmap"
+  | "maps";
 
 export default function GameDetails() {
   const { gameId } = useParams();
@@ -245,6 +250,7 @@ export default function GameDetails() {
         aria-label="Widok szczegółów gry"
       >
         <button
+          type="button"
           className={
             "game-content-tab" +
             (activeTab === "achievements"
@@ -267,6 +273,7 @@ export default function GameDetails() {
         </button>
 
         <button
+          type="button"
           className={
             "game-content-tab" +
             (activeTab === "roadmap"
@@ -283,9 +290,28 @@ export default function GameDetails() {
           <Map size={19} />
           Roadmapa
         </button>
+
+        <button
+          type="button"
+          className={
+            "game-content-tab" +
+            (activeTab === "maps"
+              ? " active"
+              : "")
+          }
+          aria-pressed={
+            activeTab === "maps"
+          }
+          onClick={() =>
+            setActiveTab("maps")
+          }
+        >
+          <MapPinned size={19} />
+          Mapy
+        </button>
       </div>
 
-      {activeTab === "achievements" ? (
+      {activeTab === "achievements" && (
         <>
           {game.platform === "Steam" && (
             <SteamIntegration
@@ -305,9 +331,18 @@ export default function GameDetails() {
             allowAdd
           />
         </>
-      ) : (
+      )}
+
+      {activeTab === "roadmap" && (
         <GameRoadmap
           key={`roadmap-${game.id}`}
+          game={game}
+        />
+      )}
+
+      {activeTab === "maps" && (
+        <GameMaps
+          key={`maps-${game.id}`}
           game={game}
         />
       )}

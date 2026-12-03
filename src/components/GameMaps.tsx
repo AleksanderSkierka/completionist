@@ -1,0 +1,797 @@
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import type {
+  FormEvent,
+} from "react";
+
+import {
+  Map as MapIcon,
+  Plus,
+  Pencil,
+  Trash2,
+  ChevronUp,
+  ChevronDown,
+  ExternalLink,
+  RefreshCw,
+  Save,
+  X,
+} from "lucide-react";
+
+import {
+  useAuth,
+} from "../context/AuthContext";
+
+import type {
+  Game,
+} from "../types";
+
+import type {
+  GameMap,
+  GameMapInput,
+} from "../types/gameMap";
+
+import {
+  DEFAULT_MAP_INPUT,
+  MAP_HEIGHT_OPTIONS,
+} from "../types/gameMap";
+
+import {
+  subscribeToGameMaps,
+  createGameMap,
+  updateGameMap,
+  deleteGameMap,
+  moveGameMap,
+} from "../services/mapService";
+
+import {
+  groupGameMaps,
+  getSafeMapUrl,
+  getExternalMapUrl,
+} from "../utils/mapUtils";
+
+import {
+  getErrorMessage,
+} from "../utils/achievementUtils";
+
+import "../styles/maps.css";
+
+interface GameMapsProps {
+  game: Game;
+}
+
+interface MapFormState {
+  mapId?: string;
+  input: GameMapInput;
+}
+
+function readSelectedMap(
+  storageKey: string
+): string {
+  try {
+    return localStorage.getItem(storageKey) || "";
+  } catch {
+    return "";
+  }
+}
+
+function GameMapsContent({
+  game,
+  userId,
+}: GameMapsProps & {
+  userId: string;
+}) {
+  const storageKey =
+    `completionist:selected-map:${userId}:${game.id}`;
+
+  const [maps, setMaps] =
+    useState<GameMap[]>([]);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [busy, setBusy] =
+    useState(false);
+
+  const [error, setError] =
+    useState("");
+
+  const [subscriptionError, setSubscriptionError] =
+    useState("");
+
+  const [retryKey, setRetryKey] =
+    useState(0);
+
+  const [form, setForm] =
+    useState<MapFormState | null>(null);
+
+  const [selectedId, setSelectedId] =
+    useState(() => readSelectedMap(storageKey));
+
+  const [reloadKey, setReloadKey] =
+    useState(0);
+
+useEffect(() => {
+  let active = true;
+  let unsubscribe: (() => void) | undefined;
+
+  function handleSubscriptionError(error: unknown) {
+    if (!active) return;
+
+    setSubscriptionError(
+      getErrorMessage(error)
+    );
+
+    setLoading(false);
+  }
+
+  queueMicrotask(() => {
+    if (!active) return;
+
+    try {
+      unsubscribe = subscribeToGameMaps(
+        userId,
+        game.id,
+
+        (updatedMaps) => {
+          if (!active) return;
+
+          setMaps(updatedMaps);
+          setSubscriptionError("");
+          setLoading(false);
+        },
+
+        handleSubscriptionError
+      );
+    } catch (error) {
+      handleSubscriptionError(error);
+    }
+  });
+
+  return () => {
+    active = false;
+    unsubscribe?.();
+  };
+}, [userId, game.id, retryKey]);
+
+  const selectedMap =
+    maps.find(
+      (map) => map.id === selectedId
+    ) ?? maps[0];
+
+  const groups = groupGameMaps(maps);
+
+  const selectedUrl = selectedMap
+    ? getSafeMapUrl(selectedMap.url)
+    : null;
+
+  const externalUrl = selectedMap
+    ? getExternalMapUrl(selectedMap.url)
+    : null;
+
+  const actionsDisabled =
+    busy ||
+    loading ||
+    Boolean(subscriptionError);
+
+  function selectMap(mapId: string) {
+    setSelectedId(mapId);
+
+    try {
+      localStorage.setItem(
+        storageKey,
+        mapId
+      );
+    } catch {
+      // Aplikacja działa również bez localStorage.
+    }
+  }
+
+  function openCreateForm() {
+    setError("");
+
+    setForm({
+      input: {
+        ...DEFAULT_MAP_INPUT,
+      },
+    });
+  }
+
+  function openEditForm(map: GameMap) {
+    setError("");
+
+    setForm({
+      mapId: map.id,
+      input: {
+        name: map.name,
+        url: map.url,
+        group: map.group,
+        description: map.description,
+        height: map.height,
+      },
+    });
+  }
+
+  function updateForm<
+    K extends keyof GameMapInput
+  >(
+    field: K,
+    value: GameMapInput[K]
+  ) {
+    setForm((previous) =>
+      previous
+        ? {
+            ...previous,
+            input: {
+              ...previous.input,
+              [field]: value,
+            },
+          }
+        : null
+    );
+  }
+
+  async function handleSave(
+    event: FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    if (!form || actionsDisabled) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      if (form.mapId) {
+        await updateGameMap(
+          userId,
+          game.id,
+          form.mapId,
+          form.input
+        );
+
+        selectMap(form.mapId);
+      } else {
+        const mapId = await createGameMap(
+          userId,
+          game.id,
+          form.input
+        );
+
+        selectMap(mapId);
+      }
+
+      setForm(null);
+    } catch (saveError) {
+      setError(
+        getErrorMessage(saveError)
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDelete(
+    map: GameMap
+  ) {
+    if (actionsDisabled) return;
+
+    const confirmed = window.confirm(
+      `Czy na pewno chcesz usunąć mapę "${map.name}"?`
+    );
+
+    if (!confirmed) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      await deleteGameMap(
+        userId,
+        game.id,
+        map.id
+      );
+
+      if (selectedMap?.id === map.id) {
+        const nextMap = maps.find(
+          (item) => item.id !== map.id
+        );
+
+        selectMap(nextMap?.id || "");
+      }
+
+      if (form?.mapId === map.id) {
+        setForm(null);
+      }
+    } catch (deleteError) {
+      setError(
+        getErrorMessage(deleteError)
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleMove(
+    mapId: string,
+    targetMapId: string
+  ) {
+    if (actionsDisabled) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      await moveGameMap(
+        userId,
+        game.id,
+        mapId,
+        targetMapId
+      );
+    } catch (moveError) {
+      setError(
+        getErrorMessage(moveError)
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function retrySubscription() {
+    setLoading(true);
+    setSubscriptionError("");
+    setRetryKey((previous) => previous + 1);
+  }
+
+  return (
+    <section className="game-maps">
+      <header className="game-maps-heading">
+        <div>
+          <h2>
+            <MapIcon size={22} />
+            Mapy gry
+            <span className="game-maps-count">
+              {maps.length}
+            </span>
+          </h2>
+
+          <p>
+            Zarządzaj interaktywnymi mapami
+            przypisanymi do gry.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="game-map-button primary"
+          onClick={openCreateForm}
+          disabled={actionsDisabled || Boolean(form)}
+        >
+          <Plus size={18} />
+          Dodaj mapę
+        </button>
+      </header>
+
+      {subscriptionError && (
+        <div
+          className="game-map-error"
+          role="alert"
+        >
+          <p>{subscriptionError}</p>
+
+          <button
+            type="button"
+            className="game-map-button"
+            onClick={retrySubscription}
+          >
+            Ponów połączenie
+          </button>
+        </div>
+      )}
+
+      {error && (
+        <div
+          className="game-map-error"
+          role="alert"
+        >
+          <span>{error}</span>
+
+          <button
+            type="button"
+            className="game-map-icon-button"
+            aria-label="Zamknij komunikat"
+            onClick={() => setError("")}
+          >
+            <X size={17} />
+          </button>
+        </div>
+      )}
+
+      {form && (
+        <form
+          className="game-map-form"
+          onSubmit={handleSave}
+        >
+          <div className="game-map-form-heading">
+            <h3>
+              {form.mapId
+                ? "Edytuj mapę"
+                : "Dodaj nową mapę"}
+            </h3>
+
+            <button
+              type="button"
+              className="game-map-icon-button"
+              aria-label="Zamknij formularz"
+              disabled={busy}
+              onClick={() => setForm(null)}
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          <fieldset disabled={actionsDisabled}>
+            <label>
+              Nazwa mapy
+
+              <input
+                required
+                maxLength={100}
+                value={form.input.name}
+                placeholder="np. The Lands Between"
+                onChange={(event) =>
+                  updateForm(
+                    "name",
+                    event.target.value
+                  )
+                }
+              />
+            </label>
+
+            <label>
+              Adres URL lub kod iframe
+
+              <textarea
+                required
+                maxLength={10000}
+                rows={4}
+                value={form.input.url}
+                placeholder="https://mapgenie.io/..."
+                onChange={(event) =>
+                  updateForm(
+                    "url",
+                    event.target.value
+                  )
+                }
+              />
+
+              <small>
+                Wklej adres konkretnej mapy
+                lub kod osadzania z MapGenie.
+              </small>
+            </label>
+
+            <label>
+              Grupa / region / DLC
+
+              <input
+                maxLength={100}
+                value={form.input.group}
+                placeholder="np. Gra podstawowa"
+                onChange={(event) =>
+                  updateForm(
+                    "group",
+                    event.target.value
+                  )
+                }
+              />
+            </label>
+
+            <label>
+              Opis (opcjonalny)
+
+              <textarea
+                rows={3}
+                maxLength={2000}
+                value={form.input.description}
+                placeholder="Dodatkowe informacje..."
+                onChange={(event) =>
+                  updateForm(
+                    "description",
+                    event.target.value
+                  )
+                }
+              />
+            </label>
+
+            <label>
+              Wysokość mapy
+
+              <select
+                value={form.input.height}
+                onChange={(event) =>
+                  updateForm(
+                    "height",
+                    Number(event.target.value)
+                  )
+                }
+              >
+                {MAP_HEIGHT_OPTIONS.map(
+                  (option) => (
+                    <option
+                      key={option.value}
+                      value={option.value}
+                    >
+                      {option.label}
+                    </option>
+                  )
+                )}
+              </select>
+            </label>
+          </fieldset>
+
+          <div className="game-map-form-actions">
+            <button
+              type="button"
+              className="game-map-button"
+              disabled={busy}
+              onClick={() => setForm(null)}
+            >
+              Anuluj
+            </button>
+
+            <button
+              type="submit"
+              className="game-map-button primary"
+              disabled={actionsDisabled}
+            >
+              <Save size={17} />
+
+              {busy
+                ? "Zapisywanie..."
+                : "Zapisz mapę"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {loading ? (
+        <div className="game-maps-empty">
+          <div className="spinner" />
+          Ładowanie map...
+        </div>
+      ) : !subscriptionError &&
+        maps.length === 0 &&
+        !form ? (
+        <div className="game-maps-empty">
+          <MapIcon size={48} />
+
+          <h3>Brak zapisanych map</h3>
+
+          <p>
+            Dodaj pierwszą mapę MapGenie
+            do gry {game.title}.
+          </p>
+
+          <button
+            type="button"
+            className="game-map-button primary"
+            onClick={openCreateForm}
+            disabled={actionsDisabled}
+          >
+            <Plus size={18} />
+            Dodaj pierwszą mapę
+          </button>
+        </div>
+      ) : maps.length > 0 && (
+        <div className="game-maps-layout">
+          <aside className="game-maps-sidebar">
+            <h3>Dostępne mapy</h3>
+
+            {groups.map((group) => (
+              <div
+                className="game-map-group"
+                key={group.name}
+              >
+                <div className="game-map-group-title">
+                  {group.name}
+                </div>
+
+                {group.maps.map((map, index) => (
+                  <div
+                    className={
+                      "game-map-item" +
+                      (selectedMap?.id === map.id
+                        ? " active"
+                        : "")
+                    }
+                    key={map.id}
+                  >
+                    <button
+                      type="button"
+                      className="game-map-select"
+                      aria-pressed={
+                        selectedMap?.id === map.id
+                      }
+                      onClick={() =>
+                        selectMap(map.id)
+                      }
+                    >
+                      <MapIcon size={17} />
+                      <span>{map.name}</span>
+                    </button>
+
+                    <div className="game-map-item-actions">
+                      <button
+                        type="button"
+                        className="game-map-icon-button"
+                        title="Przenieś wyżej"
+                        aria-label={`Przenieś ${map.name} wyżej`}
+                        disabled={
+                          actionsDisabled ||
+                          index === 0
+                        }
+                        onClick={() =>
+                          handleMove(
+                            map.id,
+                            group.maps[index - 1].id
+                          )
+                        }
+                      >
+                        <ChevronUp size={15} />
+                      </button>
+
+                      <button
+                        type="button"
+                        className="game-map-icon-button"
+                        title="Przenieś niżej"
+                        aria-label={`Przenieś ${map.name} niżej`}
+                        disabled={
+                          actionsDisabled ||
+                          index === group.maps.length - 1
+                        }
+                        onClick={() =>
+                          handleMove(
+                            map.id,
+                            group.maps[index + 1].id
+                          )
+                        }
+                      >
+                        <ChevronDown size={15} />
+                      </button>
+
+                      <button
+                        type="button"
+                        className="game-map-icon-button"
+                        title="Edytuj mapę"
+                        aria-label={`Edytuj ${map.name}`}
+                        disabled={actionsDisabled}
+                        onClick={() =>
+                          openEditForm(map)
+                        }
+                      >
+                        <Pencil size={14} />
+                      </button>
+
+                      <button
+                        type="button"
+                        className="game-map-icon-button danger"
+                        title="Usuń mapę"
+                        aria-label={`Usuń ${map.name}`}
+                        disabled={actionsDisabled}
+                        onClick={() =>
+                          handleDelete(map)
+                        }
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </aside>
+
+          {selectedMap && (
+            <div className="game-map-viewer">
+              <div className="game-map-viewer-heading">
+                <div className="game-map-viewer-title">
+                  <MapIcon size={20} />
+
+                  <div>
+                    <h3>{selectedMap.name}</h3>
+                    <span>MapGenie</span>
+                  </div>
+                </div>
+
+                <div className="game-map-viewer-actions">
+                  <button
+                    type="button"
+                    className="game-map-icon-button"
+                    title="Odśwież mapę"
+                    aria-label="Odśwież mapę"
+                    onClick={() =>
+                      setReloadKey(
+                        (previous) => previous + 1
+                      )
+                    }
+                  >
+                    <RefreshCw size={17} />
+                  </button>
+
+                  {externalUrl && (
+                    <a
+                      className="game-map-icon-button"
+                      href={externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Otwórz w MapGenie"
+                      aria-label="Otwórz w MapGenie"
+                    >
+                      <ExternalLink size={17} />
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              {selectedMap.description && (
+                <div className="game-map-description">
+                  {selectedMap.description}
+                </div>
+              )}
+
+              {selectedUrl ? (
+                <iframe
+                  key={`${selectedMap.id}-${reloadKey}`}
+                  src={selectedUrl}
+                  title={selectedMap.name}
+                  className="game-map-iframe"
+                  style={{
+                    height: selectedMap.height,
+                  }}
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="game-map-error">
+                  Nieprawidłowy adres mapy.
+                  Edytuj mapę, aby go poprawić.
+                </div>
+              )}
+
+              <div className="game-map-viewer-footer">
+                Mapa dostarczana przez MapGenie.
+                Wymaga połączenia z internetem.
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default function GameMaps({
+  game,
+}: GameMapsProps) {
+  const { user } = useAuth();
+
+  if (!user) {
+    return (
+      <div className="game-maps-empty">
+        Zaloguj się, aby zarządzać mapami.
+      </div>
+    );
+  }
+
+  return (
+    <GameMapsContent
+      key={`${user.uid}-${game.id}`}
+      userId={user.uid}
+      game={game}
+    />
+  );
+}

@@ -1,5 +1,9 @@
 
 import {
+  deleteAllGameMaps,
+} from "./mapService";
+
+import {
   collection,
   doc,
   addDoc,
@@ -131,6 +135,8 @@ export async function updateGame(
 
 /* USUWANIE GRY */
 
+/* USUWANIE GRY */
+
 export async function deleteGame(
   userId: string,
   gameId: string
@@ -140,8 +146,7 @@ export async function deleteGame(
   const achievementsRef =
     achievementsCollection(userId, gameId);
 
-  // Firestore nie usuwa automatycznie podkolekcji.
-  // Usuwamy osiągnięcia partiami.
+  // Usuwamy wszystkie osiągnięcia gry.
 
   while (true) {
     const snapshot = await getDocs(
@@ -160,6 +165,15 @@ export async function deleteGame(
 
     await batch.commit();
   }
+
+  // Usuwamy wszystkie mapy gry.
+
+  await deleteAllGameMaps(
+    userId,
+    gameId
+  );
+
+  // Usuwamy dokument gry wraz z roadmapą.
 
   await deleteDoc(
     gameDocument(userId, gameId)
