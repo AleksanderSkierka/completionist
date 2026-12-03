@@ -431,3 +431,77 @@ export function getActivityChart(
 
   return points;
 }
+
+export interface ActivityGameGroup {
+  game: Game;
+  entries: ActivityEntry[];
+}
+
+export function getActivityEntriesByDay(
+  entries: readonly ActivityEntry[]
+): Map<string, ActivityEntry[]> {
+  const result = new Map<string, ActivityEntry[]>();
+
+  for (const entry of entries) {
+    const dayEntries = result.get(entry.dayKey);
+
+    if (dayEntries) {
+      dayEntries.push(entry);
+    } else {
+      result.set(entry.dayKey, [entry]);
+    }
+  }
+
+  for (const dayEntries of result.values()) {
+    dayEntries.sort(
+      (a, b) => b.timestamp - a.timestamp
+    );
+  }
+
+  return result;
+}
+
+export function groupActivityEntriesByGame(
+  entries: readonly ActivityEntry[]
+): ActivityGameGroup[] {
+  const groups = new Map<string, ActivityGameGroup>();
+
+  for (const entry of entries) {
+    const existing = groups.get(entry.game.id);
+
+    if (existing) {
+      existing.entries.push(entry);
+    } else {
+      groups.set(entry.game.id, {
+        game: entry.game,
+        entries: [entry],
+      });
+    }
+  }
+
+  return [...groups.values()]
+    .map((group) => ({
+      ...group,
+      entries: group.entries.sort(
+        (a, b) => b.timestamp - a.timestamp
+      ),
+    }))
+    .sort(
+      (a, b) =>
+        b.entries.length - a.entries.length ||
+        a.game.title.localeCompare(
+          b.game.title,
+          "pl"
+        )
+    );
+}
+
+export function formatActivityTime(
+  timestamp: number
+): string {
+  return new Intl.DateTimeFormat("pl-PL", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(timestamp));
+}

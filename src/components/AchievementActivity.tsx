@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import ActivityDayDetails from "./ActivityDayDetails";
 
 import { Link } from "react-router-dom";
 
@@ -34,6 +36,7 @@ import type { Game } from "../types";
 import {
   ACTIVITY_RANGES,
   getActivityEntries,
+  getActivityEntriesByDay,
   getActivityCalendar,
   getActivityRecords,
   getActivityChart,
@@ -45,6 +48,7 @@ import {
 import type {
   ActivityRange,
   ActivityDay,
+  ActivityEntry,
 } from "../utils/activityUtils";
 
 import {
@@ -105,13 +109,55 @@ function formatDays(value: number) {
   return `${value} ${value === 1 ? "dzień" : "dni"}`;
 }
 
+interface ActivityHoverState {
+  date: string;
+  x: number;
+  y: number;
+}
+
 function ActivityCalendar({
   days,
+  entries,
 }: {
   days: ActivityDay[];
+  entries: ActivityEntry[];
 }) {
   const [selectedDate, setSelectedDate] =
     useState<string | null>(null);
+
+  const [hoveredDay, setHoveredDay] =
+    useState<ActivityHoverState | null>(null);
+
+  const entriesByDay = useMemo(
+    () => getActivityEntriesByDay(entries),
+    [entries]
+  );
+
+  useEffect(() => {
+    if (!hoveredDay) return;
+
+    const hidePreview = () => setHoveredDay(null);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") hidePreview();
+    };
+
+    window.addEventListener("scroll", hidePreview, true);
+    window.addEventListener("resize", hidePreview);
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("scroll", hidePreview, true);
+      window.removeEventListener("resize", hidePreview);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [hoveredDay]);
+
+  function showPreview(date: string, element: HTMLButtonElement) {
+    const rect = element.getBoundingClientRect();
+    const tooltipWidth = Math.min(340, window.innerWidth - 24);
+    const x = Math.max(12, Math.min(rect.left, window.innerWidth - tooltipWidth - 12));
+    setHoveredDay({ date, x, y: rect.bottom + 12 });
+  }
 
   const firstDay = days[0];
 
@@ -251,18 +297,28 @@ function ActivityCalendar({
                       backgroundColor:
                         COLORS[day.level],
                     }}
-                    title={description}
                     aria-label={description}
                     aria-pressed={
                       selectedDate === day.date
                     }
-                    onClick={() =>
-                      setSelectedDate(
-                        selectedDate === day.date
-                          ? null
-                          : day.date
-                      )
-                    }
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === "mouse") {
+                        showPreview(day.date, event.currentTarget);
+                      }
+                    }}
+                    onPointerLeave={() => setHoveredDay(null)}
+                    onFocus={(event) => {
+                      if (event.currentTarget.matches(":focus-visible")) {
+                        showPreview(day.date, event.currentTarget);
+                      }
+                    }}
+                    onBlur={() => setHoveredDay(null)}
+                    onClick={() => {
+                      setHoveredDay(null);
+                      setSelectedDate((previous) =>
+                        previous === day.date ? null : day.date
+                      );
+                    }}
                   />
                 );
               })}
@@ -275,7 +331,7 @@ function ActivityCalendar({
         <span>
           {selected
             ? `${formatDay(selected.date)} · Zdobyte: ${selected.count}`
-            : "Wybierz dzień, aby zobaczyć szczegóły"}
+            : "Najedź lub wybierz dzień, aby zobaczyć szczegóły"}
         </span>
 
         <div className="activity-calendar-legend">
@@ -302,6 +358,33 @@ function ActivityCalendar({
           <span>Więcej</span>
         </div>
       </div>
+      {selected && (
+        <ActivityDayDetails
+          date={selected.date}
+          entries={entriesByDay.get(selected.date) ?? []}
+          onClose={() => setSelectedDate(null)}
+        />
+      )}
+
+      {hoveredDay &&
+        days.some((day) => day.date === hoveredDay.date) &&
+        createPortal(
+          <div
+            className="activity-calendar-tooltip"
+            role="tooltip"
+            style={{
+              left: hoveredDay.x,
+              top: Math.min(hoveredDay.y, Math.max(12, window.innerHeight - 420)),
+            }}
+          >
+            <ActivityDayDetails
+              date={hoveredDay.date}
+              entries={entriesByDay.get(hoveredDay.date) ?? []}
+              preview
+            />
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
@@ -548,7 +631,11 @@ export default function AchievementActivity({
         ))}
       </div>
 
-      <ActivityCalendar days={data.calendar} />
+      <ActivityCalendar
+        key={JSON.stringify([selectedGameId, selectedGames.map((game) => game.id)])}
+        days={data.calendar}
+        entries={data.entries}
+      />
 
       <section className="statistics-panel">
         <div className="statistics-panel-heading">

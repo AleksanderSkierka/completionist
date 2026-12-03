@@ -534,3 +534,488 @@
     transform: none;
   }
 }
+
+/* =========================================
+   COMPLETIONIST - ACTIVITY DAY DETAILS
+   STAGE 7.4C
+   ========================================= */
+
+/* CALENDAR INTERACTION */
+
+.activity-calendar-cell:focus-visible {
+  outline: 2px solid #66c0f4;
+  outline-offset: 2px;
+}
+
+.activity-calendar-cell.selected {
+  outline: 2px solid #66c0f4;
+  outline-offset: 2px;
+}
+
+/* TOOLTIP */
+
+.activity-calendar-tooltip {
+  position: fixed;
+  z-index: 9999;
+
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+  pointer-events: none;
+
+  border: 1px solid #42637f;
+  border-radius: 9px;
+
+  background: #172635;
+  color: #e4edf5;
+
+  box-shadow:
+    0 8px 30px #00000065;
+}
+
+/* DAY DETAILS */
+
+.activity-day-details {
+  min-width: 0;
+  margin-top: 20px;
+  padding: 18px;
+
+  border: 1px solid #354e65;
+  border-radius: 9px;
+
+  background: #192b3c;
+}
+
+.activity-day-details-preview {
+  margin: 0;
+  padding: 12px;
+
+  border: 0;
+  border-radius: 0;
+
+  background: transparent;
+}
+
+/* HEADING */
+
+.activity-day-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-width: 0;
+  padding-bottom: 14px;
+
+  border-bottom: 1px solid #354e65;
+}
+
+.activity-day-heading > svg {
+  flex-shrink: 0;
+  color: #66c0f4;
+}
+
+.activity-day-heading-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.activity-day-heading-info strong {
+  color: #e4edf5;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.activity-day-heading-info span {
+  color: #9ab3c9;
+  font-size: 12px;
+}
+
+.activity-day-details-preview
+.activity-day-heading-info strong {
+  font-size: 13px;
+}
+
+/* CLOSE BUTTON */
+
+.activity-day-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  flex-shrink: 0;
+
+  border: 1px solid #354e65;
+  border-radius: 6px;
+
+  background: #23374b;
+  color: #9ab3c9;
+
+  cursor: pointer;
+}
+
+.activity-day-close:hover {
+  background: #304d65;
+  color: #e4edf5;
+}
+
+/* GAME GROUPS */
+
+.activity-day-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  margin-top: 16px;
+}
+
+.activity-day-game-group {
+  min-width: 0;
+
+  border: 1px solid #354e65;
+  border-radius: 8px;
+
+  overflow: hidden;
+
+  background: #23374b;
+}
+
+.activity-day-game-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-width: 0;
+  padding: 13px;
+
+  border-bottom: 1px solid #354e65;
+
+  background: #263c51;
+  color: #e4edf5;
+
+  text-decoration: none;
+}
+
+.activity-day-game-heading > svg {
+  flex-shrink: 0;
+  color: #66c0f4;
+}
+
+.activity-day-game-heading strong {
+  flex: 1;
+  min-width: 0;
+
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.activity-day-game-heading > span {
+  flex-shrink: 0;
+
+  padding: 3px 8px;
+
+  border-radius: 5px;
+
+  background: #172635;
+  color: #91ba54;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.activity-day-game-heading:hover {
+  background: #304d65;
+}
+
+/* ACHIEVEMENT LIST */
+
+.activity-day-list {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.activity-day-achievement {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-width: 0;
+  padding: 12px 0;
+
+  border-bottom: 1px solid #354e65;
+
+  color: inherit;
+  text-decoration: none;
+}
+
+.activity-day-achievement:last-child {
+  border-bottom: 0;
+}
+
+.activity-day-achievement-link:hover
+.activity-day-achievement-info strong {
+  color: #66c0f4;
+}
+
+/* ACHIEVEMENT ICON */
+
+.activity-day-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+
+  flex-shrink: 0;
+  box-sizing: border-box;
+
+  overflow: hidden;
+
+  border: 2px solid #91ba54;
+  border-radius: 7px;
+
+  background: #172635;
+  color: #e8bd68;
+
+  box-shadow: 0 0 7px #91ba5425;
+}
+
+.activity-day-icon img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+/* ACHIEVEMENT INFORMATION */
+
+.activity-day-achievement-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.activity-day-achievement-info strong {
+  color: #e4edf5;
+  font-size: 13px;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.activity-day-achievement-info > span {
+  color: #9ab3c9;
+  font-size: 11px;
+
+  overflow-wrap: anywhere;
+}
+
+.activity-day-achievement-info small {
+  color: #7e9ab3;
+  font-size: 11px;
+}
+
+.activity-day-rarity {
+  flex-shrink: 0;
+
+  color: #e8bd68;
+
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* COMPACT TOOLTIP ROWS */
+
+.activity-day-details-preview
+.activity-day-list {
+  padding: 0;
+}
+
+.activity-day-details-preview
+.activity-day-achievement {
+  gap: 9px;
+  padding: 8px 0;
+}
+
+.activity-day-details-preview
+.activity-day-icon {
+  width: 34px;
+  height: 34px;
+
+  border-radius: 5px;
+}
+
+.activity-day-details-preview
+.activity-day-achievement-info {
+  gap: 3px;
+}
+
+.activity-day-details-preview
+.activity-day-achievement-info strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+
+  overflow: hidden;
+
+  font-size: 11px;
+}
+
+.activity-day-details-preview
+.activity-day-achievement-info > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-day-details-preview
+.activity-day-achievement-info small {
+  font-size: 10px;
+}
+
+.activity-day-details-preview
+.activity-day-rarity {
+  font-size: 11px;
+}
+
+/* ADDITIONAL INFORMATION */
+
+.activity-day-more {
+  margin-top: 6px;
+  padding: 8px;
+
+  border-radius: 5px;
+
+  background: #263c51;
+  color: #66c0f4;
+
+  font-size: 11px;
+  text-align: center;
+}
+
+.activity-day-preview-hint {
+  padding-top: 10px;
+
+  color: #7e9ab3;
+
+  font-size: 10px;
+  text-align: center;
+}
+
+/* EMPTY STATE */
+
+.activity-day-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 24px 12px;
+
+  color: #9ab3c9;
+
+  text-align: center;
+}
+
+.activity-day-empty svg {
+  color: #42637f;
+}
+
+.activity-day-empty p {
+  margin: 0;
+  font-size: 12px;
+}
+
+/* HISTORY ICON IMPROVEMENT */
+
+.activity-history-icon {
+  border: 2px solid #91ba54;
+  box-sizing: border-box;
+
+  box-shadow: 0 0 7px #91ba5425;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .activity-day-details {
+    padding: 12px;
+  }
+
+  .activity-day-heading {
+    gap: 8px;
+  }
+
+  .activity-day-heading-info strong {
+    font-size: 13px;
+  }
+
+  .activity-day-heading-info span {
+    font-size: 11px;
+  }
+
+  .activity-day-game-heading {
+    padding: 10px;
+  }
+
+  .activity-day-list {
+    padding: 0 9px;
+  }
+
+  .activity-day-achievement {
+    gap: 8px;
+  }
+
+  .activity-day-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .activity-day-achievement-info strong {
+    font-size: 12px;
+  }
+
+  .activity-day-rarity {
+    font-size: 11px;
+  }
+}
+
+/* TOUCH DEVICES */
+
+@media (hover: none) and (pointer: coarse) {
+  .activity-calendar-scroll {
+    --activity-cell: 20px;
+    --activity-gap: 4px;
+  }
+
+  .activity-calendar-cell:hover {
+    transform: none;
+  }
+
+  .activity-day-close {
+    width: 40px;
+    height: 40px;
+  }
+}
