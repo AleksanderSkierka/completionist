@@ -1,3 +1,6 @@
+
+import { lazy, Suspense } from "react";
+
 import {
   Routes,
   Route,
@@ -12,14 +15,61 @@ import {
 
 import Layout from "./components/Layout";
 
-import Dashboard from "./pages/Dashboard";
-import Library from "./pages/Library";
-import GameDetails from "./pages/GameDetails";
-import Achievements from "./pages/Achievements";
-import Roadmaps from "./pages/Roadmaps";
-import Statistics from "./pages/Statistics";
-import Login from "./pages/Login";
-import Placeholder from "./pages/Placeholder";
+/* LAZY LOADING STRON */
+
+const Dashboard = lazy(
+  () => import("./pages/Dashboard")
+);
+
+const Library = lazy(
+  () => import("./pages/Library")
+);
+
+const GameDetails = lazy(
+  () => import("./pages/GameDetails")
+);
+
+const Achievements = lazy(
+  () => import("./pages/Achievements")
+);
+
+const Roadmaps = lazy(
+  () => import("./pages/Roadmaps")
+);
+
+const Statistics = lazy(
+  () => import("./pages/Statistics")
+);
+
+const Login = lazy(
+  () => import("./pages/Login")
+);
+
+const Placeholder = lazy(
+  () => import("./pages/Placeholder")
+);
+
+/* EKRAN ŁADOWANIA */
+
+function PageLoading({
+  message = "Ładowanie strony...",
+}: {
+  message?: string;
+}) {
+  return (
+    <div
+      className="loading-screen"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="spinner" />
+
+      <p>{message}</p>
+    </div>
+  );
+}
+
+/* APLIKACJA */
 
 export default function App() {
   const {
@@ -45,16 +95,24 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="loading-screen">
-        <div className="spinner" />
-
-        <p>Ładowanie Completionist...</p>
-      </div>
+      <PageLoading
+        message="Ładowanie Completionist..."
+      />
     );
   }
 
   if (!user) {
-    return <Login />;
+    return (
+      <Suspense
+        fallback={
+          <PageLoading
+            message="Ładowanie logowania..."
+          />
+        }
+      >
+        <Login />
+      </Suspense>
+    );
   }
 
   return (
@@ -63,41 +121,67 @@ export default function App() {
         <Route element={<Layout />}>
           <Route
             index
-            element={<Dashboard />}
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Dashboard />
+              </Suspense>
+            }
           />
 
           <Route
             path="library"
-            element={<Library />}
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Library />
+              </Suspense>
+            }
           />
 
           <Route
             path="library/:gameId"
-            element={<GameDetails />}
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <GameDetails />
+              </Suspense>
+            }
           />
 
           <Route
             path="achievements"
-            element={<Achievements />}
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Achievements />
+              </Suspense>
+            }
           />
 
           <Route
             path="roadmaps"
-            element={<Roadmaps />}
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Roadmaps />
+              </Suspense>
+            }
           />
 
           <Route
             path="statistics"
-            element={<Statistics />}
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Statistics />
+              </Suspense>
+            }
           />
 
           <Route
             path="settings"
             element={
-              <Placeholder
-                title="Ustawienia"
-                description="Dostosuj aplikację do swoich potrzeb."
-              />
+              <Suspense fallback={<PageLoading />}>
+                <Placeholder
+                  title="Ustawienia"
+                  description="Dostosuj aplikację do swoich potrzeb."
+                />
+              </Suspense>
             }
           />
 
