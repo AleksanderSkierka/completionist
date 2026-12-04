@@ -7,9 +7,36 @@ będą dokumentowane w tym pliku.
 Format bazuje na Keep a Changelog.
 Projekt wykorzystuje Semantic Versioning.
 
-## [Unreleased]
+## [1.0.1] – Steam Multi-User Update
 
-Brak zmian.
+### Zmieniono
+
+- Udostępniono integrację Steam wszystkim zalogowanym użytkownikom Completionist.
+- Usunięto ograniczenie dostępu do integracji Steam na podstawie pojedynczego identyfikatora UID Firebase.
+- Zachowano niezależność bibliotek gier i osiągnięć poszczególnych użytkowników.
+
+### Bezpieczeństwo
+
+- Zachowano obowiązkową weryfikację tokenów Firebase dla wszystkich endpointów integracji Steam.
+- Zachowano limit 30 zapytań na minutę dla adresu IP.
+- Wprowadzono limit 15 zapytań na minutę dla użytkownika Firebase.
+- Wprowadzono wspólny limit 120 zapytań na minutę dla pojedynczej instancji backendu.
+- Usunięto zależność backendu od zmiennej środowiskowej `ALLOWED_FIREBASE_UID`.
+
+### Testy
+
+- Wstępna weryfikacja: 11/11 pozycji zaliczonych.
+- Testy bezpieczeństwa i testy regresyjne: 24/24 pozycji zaliczonych.
+- Potwierdzono poprawne działanie integracji Steam na dwóch niezależnych kontach.
+- Nie zgłoszono błędów podczas przeprowadzonych testów.
+
+### Znane ograniczenia
+
+- Liczniki limitów zapytań są przechowywane w pamięci poszczególnych instancji backendu.
+- Wspólny limit 120 zapytań na minutę nie został zweryfikowany testem obciążeniowym.
+- Integracja Steam nie weryfikuje własności wskazanego profilu Steam.
+
+---
 
 ## [1.0.0] - 2026-12-03
 

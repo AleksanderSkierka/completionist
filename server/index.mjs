@@ -1,33 +1,18 @@
-
 import "dotenv/config";
 
 import express from "express";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 
-import {
-  initializeApp,
-  getApps,
-  getApp,
-  cert,
-} from "firebase-admin/app";
+import { initializeApp, getApps, getApp, cert } from "firebase-admin/app";
 
-import {
-  getAuth,
-} from "firebase-admin/auth";
+import { getAuth } from "firebase-admin/auth";
 
-import {
-  readFileSync,
-} from "node:fs";
+import { readFileSync } from "node:fs";
 
-import {
-  resolve,
-  dirname,
-} from "node:path";
+import { resolve, dirname } from "node:path";
 
-import {
-  fileURLToPath,
-} from "node:url";
+import { fileURLToPath } from "node:url";
 
 import {
   SteamError,
@@ -41,34 +26,18 @@ import {
 
 const isVercel = process.env.VERCEL === "1";
 
-const PORT = Number(
-  process.env.PORT || 3001
-);
+const PORT = Number(process.env.PORT || 3001);
 
-const currentDirectory = dirname(
-  fileURLToPath(import.meta.url)
-);
-
-const allowedUid =
-  process.env.ALLOWED_FIREBASE_UID?.trim();
+const currentDirectory = dirname(fileURLToPath(import.meta.url));
 
 if (!process.env.STEAM_API_KEY?.trim()) {
-  throw new Error(
-    "Brak zmiennej STEAM_API_KEY."
-  );
-}
-
-if (!allowedUid) {
-  throw new Error(
-    "Brak zmiennej ALLOWED_FIREBASE_UID."
-  );
+  throw new Error("Brak zmiennej STEAM_API_KEY.");
 }
 
 /* FIREBASE ADMIN SDK */
 
 function loadServiceAccount() {
-  const serviceAccountJson =
-    process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
 
   // Środowisko produkcyjne – Vercel
 
@@ -76,39 +45,27 @@ function loadServiceAccount() {
     try {
       return JSON.parse(serviceAccountJson);
     } catch {
-      throw new Error(
-        "Nieprawidłowy FIREBASE_SERVICE_ACCOUNT_JSON."
-      );
+      throw new Error("Nieprawidłowy FIREBASE_SERVICE_ACCOUNT_JSON.");
     }
   }
 
   // Na Vercelu nie korzystamy z lokalnego pliku.
 
   if (isVercel) {
-    throw new Error(
-      "Brak FIREBASE_SERVICE_ACCOUNT_JSON na Vercelu."
-    );
+    throw new Error("Brak FIREBASE_SERVICE_ACCOUNT_JSON na Vercelu.");
   }
 
   // Środowisko lokalne
 
   const serviceAccountPath = resolve(
     currentDirectory,
-    process.env.FIREBASE_SERVICE_ACCOUNT_PATH ||
-      "./serviceAccountKey.json"
+    process.env.FIREBASE_SERVICE_ACCOUNT_PATH || "./serviceAccountKey.json",
   );
 
   try {
-    return JSON.parse(
-      readFileSync(
-        serviceAccountPath,
-        "utf8"
-      )
-    );
+    return JSON.parse(readFileSync(serviceAccountPath, "utf8"));
   } catch {
-    throw new Error(
-      "Nie można odczytać lokalnego klucza Firebase Admin SDK."
-    );
+    throw new Error("Nie można odczytać lokalnego klucza Firebase Admin SDK.");
   }
 }
 
@@ -116,9 +73,7 @@ const firebaseApp =
   getApps().length > 0
     ? getApp()
     : initializeApp({
-        credential: cert(
-          loadServiceAccount()
-        ),
+        credential: cert(loadServiceAccount()),
       });
 
 const firebaseAuth = getAuth(firebaseApp);
@@ -138,16 +93,13 @@ app.use(helmet());
 app.use(
   express.json({
     limit: "16kb",
-  })
+  }),
 );
 
 /* ZABEZPIECZENIE CACHE */
 
 app.use("/api", (_req, res, next) => {
-  res.set(
-    "Cache-Control",
-    "private, no-store"
-  );
+  res.set("Cache-Control", "private, no-store");
 
   next();
 });
@@ -167,56 +119,76 @@ app.use(
     legacyHeaders: false,
 
     message: {
-      error:
-        "Zbyt wiele zapytań. Spróbuj ponownie za minutę.",
+      error: "Zbyt wiele zapytań. Spróbuj ponownie za minutę.",
     },
-  })
+  }),
 );
 
 /* AUTORYZACJA FIREBASE */
 
-async function requireAuth(
-  req,
-  res,
-  next
-) {
-  const authorization =
-    req.headers.authorization || "";
+async function requireAuth(req, res, next) {
+  const authorization = req.headers.authorization || "";
 
   if (!authorization.startsWith("Bearer ")) {
     return res.status(401).json({
-      error:
-        "Musisz zalogować się do Completionist.",
+      error: "Musisz zalogować się do Completionist.",
     });
   }
 
-  const token =
-    authorization.slice(7).trim();
+  const token = authorization.slice(7).trim();
 
   try {
-    const decoded =
-      await firebaseAuth.verifyIdToken(
-        token,
-        true
-      );
-
-    if (decoded.uid !== allowedUid) {
-      return res.status(403).json({
-        error:
-          "Nie masz dostępu do integracji Steam.",
-      });
-    }
+    const decoded = await firebaseAuth.verifyIdToken(token, true);
 
     req.firebaseUser = decoded;
 
     next();
   } catch {
     return res.status(401).json({
-      error:
-        "Sesja jest nieprawidłowa lub wygasła.",
+      error: "Sesja jest nieprawidłowa lub wygasła.",
     });
   }
 }
+
+/* LIMITY DLA UWIERZYTELNIONYCH UŻYTKOWNIKÓW */
+
+app.use(
+  "/api/steam",
+
+  requireAuth,
+
+  rateLimit({
+    windowMs: 60 * 1000,
+
+    limit: 15,
+
+    keyGenerator: (req) => req.firebaseUser.uid,
+
+    standardHeaders: "draft-7",
+
+    legacyHeaders: false,
+
+    message: {
+      error: "Przekroczono limit zapytań konta. Spróbuj ponownie za minutę.",
+    },
+  }),
+
+  rateLimit({
+    windowMs: 60 * 1000,
+
+    limit: 120,
+
+    keyGenerator: () => "steam-global",
+
+    standardHeaders: "draft-7",
+
+    legacyHeaders: false,
+
+    message: {
+      error: "API Steam jest chwilowo obciążone. Spróbuj ponownie za minutę.",
+    },
+  }),
+);
 
 /* HEALTH CHECK */
 
@@ -229,11 +201,9 @@ app.get(
 
       service: "completionist-server",
 
-      environment: isVercel
-        ? "production"
-        : "local",
+      environment: isVercel ? "production" : "local",
     });
-  }
+  },
 );
 
 /* POBIERANIE OSIĄGNIĘĆ */
@@ -241,21 +211,13 @@ app.get(
 app.get(
   "/api/steam/games/:appId/achievements",
 
-  requireAuth,
-
   async (req, res, next) => {
     try {
-      const appId = validateAppId(
-        req.params.appId
-      );
+      const appId = validateAppId(req.params.appId);
 
-      const language =
-        req.query.language === "english"
-          ? "english"
-          : "polish";
+      const language = req.query.language === "english" ? "english" : "polish";
 
-      const includeProgress =
-        req.query.includeProgress === "true";
+      const includeProgress = req.query.includeProgress === "true";
 
       const steamId = includeProgress
         ? validateSteamId(req.query.steamId)
@@ -272,7 +234,7 @@ app.get(
     } catch (error) {
       next(error);
     }
-  }
+  },
 );
 
 /* ROZPOZNAWANIE PROFILU STEAM */
@@ -280,30 +242,21 @@ app.get(
 app.post(
   "/api/steam/resolve-profile",
 
-  requireAuth,
-
   async (req, res, next) => {
     try {
       const profile = req.body?.profile;
 
-      if (
-        typeof profile !== "string" ||
-        profile.length > 500
-      ) {
-        throw new SteamError(
-          "Nieprawidłowy profil Steam.",
-          400
-        );
+      if (typeof profile !== "string" || profile.length > 500) {
+        throw new SteamError("Nieprawidłowy profil Steam.", 400);
       }
 
-      const result =
-        await resolveSteamProfile(profile);
+      const result = await resolveSteamProfile(profile);
 
       res.json(result);
     } catch (error) {
       next(error);
     }
-  }
+  },
 );
 
 /* NIEISTNIEJĄCY ENDPOINT */
@@ -316,52 +269,38 @@ app.use((_req, res) => {
 
 /* OBSŁUGA BŁĘDÓW */
 
-app.use(
-  (error, _req, res, next) => {
-    if (res.headersSent) {
-      return next(error);
-    }
+app.use((error, _req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
 
-    if (error instanceof SteamError) {
-      return res.status(
-        error.status
-      ).json({
-        error: error.message,
-      });
-    }
-
-    if (
-      error.type === "entity.parse.failed"
-    ) {
-      return res.status(400).json({
-        error:
-          "Nieprawidłowa zawartość JSON.",
-      });
-    }
-
-    if (
-      error.type === "entity.too.large"
-    ) {
-      return res.status(413).json({
-        error:
-          "Zapytanie jest zbyt duże.",
-      });
-    }
-
-    // Nie logujemy kluczy ani pełnych
-    // zapytań do Steam API.
-
-    console.error(
-      "Błąd backendu:",
-      error.name || "UnknownError"
-    );
-
-    res.status(500).json({
-      error:
-        "Wystąpił wewnętrzny błąd serwera.",
+  if (error instanceof SteamError) {
+    return res.status(error.status).json({
+      error: error.message,
     });
   }
-);
+
+  if (error.type === "entity.parse.failed") {
+    return res.status(400).json({
+      error: "Nieprawidłowa zawartość JSON.",
+    });
+  }
+
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({
+      error: "Zapytanie jest zbyt duże.",
+    });
+  }
+
+  // Nie logujemy kluczy ani pełnych
+  // zapytań do Steam API.
+
+  console.error("Błąd backendu:", error.name || "UnknownError");
+
+  res.status(500).json({
+    error: "Wystąpił wewnętrzny błąd serwera.",
+  });
+});
 
 /* URUCHAMIANIE LOKALNE */
 
@@ -372,22 +311,14 @@ if (!isVercel) {
     "127.0.0.1",
 
     () => {
-      console.log(
-        `Completionist API: http://localhost:${PORT}`
-      );
+      console.log(`Completionist API: http://localhost:${PORT}`);
 
-      console.log(
-        "Steam API skonfigurowane."
-      );
+      console.log("Steam API skonfigurowane.");
 
-      console.log(
-        "Firebase Admin SDK gotowe."
-      );
+      console.log("Firebase Admin SDK gotowe.");
 
-      console.log(
-        "Środowisko: lokalne."
-      );
-    }
+      console.log("Środowisko: lokalne.");
+    },
   );
 }
 

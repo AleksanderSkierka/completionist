@@ -1,4 +1,3 @@
-
 # Completionist
 
 **Your Road to 100%**
@@ -11,7 +10,7 @@ Aplikacja łączy zarządzanie osiągnięciami, integrację ze Steam,
 interaktywne mapy, roadmapy oraz szczegółowe statystyki
 w jednym miejscu.
 
-![Version](https://img.shields.io/badge/version-1.0.0-brightgreen)
+![Version](https://img.shields.io/badge/version-1.0.1-brightgreen)
 ![React](https://img.shields.io/badge/React-TypeScript-61DAFB)
 ![Firebase](https://img.shields.io/badge/Database-Firebase-FFCA28)
 ![Deployment](https://img.shields.io/badge/Deployment-Vercel-black)
@@ -22,6 +21,9 @@ w jednym miejscu.
 https://completionist-nine.vercel.app/
 
 Dostęp do aplikacji wymaga autoryzacji.
+
+Każdy zalogowany użytkownik posiada niezależną bibliotekę
+gier, osiągnięć, roadmap oraz map.
 
 ## Funkcjonalności
 
@@ -76,8 +78,21 @@ Dostęp do aplikacji wymaga autoryzacji.
 - Automatyczna klasyfikacja rzadkości.
 - Ochrona ręcznie wprowadzonych danych podczas synchronizacji.
 - Zabezpieczenie przed powstawaniem duplikatów.
+- Obsługa wszystkich zalogowanych użytkowników.
+- Niezależna synchronizacja danych każdego użytkownika.
+
+Od wersji 1.0.1 integracja Steam jest dostępna dla wszystkich
+zalogowanych użytkowników Completionist.
+
+Dostęp do integracji nie wymaga przypisywania identyfikatora
+Firebase UID do konfiguracji backendu.
 
 Synchronizacja postępu Steam jest uruchamiana przez użytkownika.
+
+Dostępność danych zależy od ustawień prywatności profilu Steam,
+dostępności Steam Web API oraz obsługi osiągnięć przez daną grę.
+
+Integracja nie weryfikuje własności wskazanego profilu Steam.
 
 ### Roadmapy
 
@@ -139,7 +154,7 @@ ukończonych osiągnięć i zapisanych dat ich zdobycia.
 | Routing | React Router |
 | Backend | Node.js, Express |
 | Baza danych | Cloud Firestore |
-| Autoryzacja | Firebase Authentication |
+| Uwierzytelnianie | Firebase Authentication |
 | Administracja Firebase | Firebase Admin SDK |
 | Integracja gamingowa | Steam Web API |
 | Mapy | MapGenie |
@@ -165,12 +180,37 @@ flowchart TD
 Frontend odpowiada za interfejs użytkownika i zarządzanie
 danymi aplikacji.
 
-Firebase Authentication zapewnia autoryzację, natomiast
+Firebase Authentication zapewnia uwierzytelnianie, natomiast
 Cloud Firestore odpowiada za przechowywanie i synchronizację
 danych pomiędzy urządzeniami.
 
 Backend Express obsługuje integrację Steam i zabezpiecza
 dostęp do klucza Steam Web API.
+
+### Architektura dostępu do Steam API
+
+```mermaid
+flowchart TD
+    U[Zalogowany użytkownik] --> F[Frontend Completionist]
+    F --> T[Żądanie z tokenem Firebase]
+    T --> I[Limit adresu IP]
+    I --> A[Weryfikacja tokenu Firebase]
+    A --> L[Limit użytkownika Firebase UID]
+    L --> G[Wspólny limit instancji backendu]
+    G --> E[Endpoint Steam]
+    E --> S[Steam Web API]
+    S --> E
+    E --> F
+```
+
+Każde żądanie do chronionych endpointów Steam wymaga
+prawidłowego tokenu Firebase.
+
+Identyfikator użytkownika jest pobierany ze zweryfikowanego
+tokenu po stronie backendu.
+
+Dostęp do integracji Steam nie jest ograniczony do jednego
+konta Firebase.
 
 ## Wymagania
 
@@ -216,7 +256,6 @@ Utwórz plik `server/.env`.
 
 ```env
 STEAM_API_KEY=
-ALLOWED_FIREBASE_UID=
 FIREBASE_SERVICE_ACCOUNT_PATH=./serviceAccountKey.json
 ```
 
@@ -228,6 +267,22 @@ server/serviceAccountKey.json
 
 Pliki zawierające dane dostępowe nie mogą być publikowane
 w repozytorium Git.
+
+### Migracja z wersji 1.0.0
+
+Od wersji 1.0.1 zmienna środowiskowa `ALLOWED_FIREBASE_UID`
+nie jest wymagana.
+
+Można ją usunąć z lokalnego pliku `server/.env`.
+
+W środowisku produkcyjnym zmienną należy usunąć dopiero
+po pomyślnym wdrożeniu i zweryfikowaniu wersji 1.0.1.
+
+Przed usunięciem zmiennej należy zabezpieczyć jej poprzednią
+wartość na potrzeby ewentualnego powrotu do wersji 1.0.0.
+
+Aktualizacja nie wymaga migracji danych Cloud Firestore
+ani zmiany istniejących reguł bezpieczeństwa.
 
 ## Uruchamianie lokalne
 
@@ -283,23 +338,74 @@ W konfiguracji projektu Vercel należy ustawić:
 - VITE_FIREBASE_MESSAGING_SENDER_ID
 - VITE_FIREBASE_APP_ID
 - STEAM_API_KEY
-- ALLOWED_FIREBASE_UID
 - FIREBASE_SERVICE_ACCOUNT_JSON
 
 Domena produkcyjna musi być dodana do autoryzowanych
 domen Firebase Authentication.
 
+W przypadku testowania wdrożeń Preview należy również
+zapewnić odpowiednią konfigurację zmiennych środowiskowych
+oraz autoryzowanych domen Firebase.
+
 ## Bezpieczeństwo
 
-- Autoryzacja przez Firebase Authentication.
+- Uwierzytelnianie przez Firebase Authentication.
 - Izolacja danych poszczególnych użytkowników.
 - Reguły bezpieczeństwa Cloud Firestore.
 - Weryfikacja tokenów Firebase po stronie backendu.
-- Kontrola dostępu do Steam API na podstawie Firebase UID.
-- Ograniczanie liczby żądań do Steam API.
+- Sprawdzanie unieważnienia tokenów Firebase.
+- Obowiązkowe uwierzytelnianie dla endpointów Steam.
+- Dostęp do integracji Steam dla zalogowanych użytkowników.
+- Ograniczanie liczby żądań według adresu IP.
+- Ograniczanie liczby żądań według Firebase UID.
+- Wspólny limit żądań dla instancji backendu.
 - Nagłówki bezpieczeństwa HTTP.
+- Wyłączenie przechowywania odpowiedzi API w pamięci cache.
 - Przechowywanie kluczy serwerowych poza frontendem.
 - Wykluczenie plików z sekretami z repozytorium Git.
+
+### Ograniczenia liczby zapytań
+
+Od wersji 1.0.1 backend wykorzystuje trzy mechanizmy
+ograniczania liczby żądań do endpointów integracji Steam.
+
+| Rodzaj limitu | Liczba żądań | Okno czasowe |
+| --- | --- | --- |
+| Adres IP | 30 | 60 sekund |
+| Użytkownik Firebase UID | 15 | 60 sekund |
+| Wspólny limit instancji backendu | 120 | 60 sekund |
+
+Limit adresu IP jest sprawdzany przed uwierzytelnieniem.
+
+Limit użytkownika jest sprawdzany na podstawie UID
+pobranego ze zweryfikowanego tokenu Firebase.
+
+Wspólny limit ogranicza liczbę żądań dopuszczonych
+przez wcześniejsze mechanizmy zabezpieczeń.
+
+Po przekroczeniu odpowiedniego limitu backend zwraca
+kod HTTP 429 Too Many Requests.
+
+Liczniki są przechowywane w pamięci poszczególnych
+instancji backendu.
+
+W środowisku wieloinstancyjnym, takim jak Vercel,
+limity nie są współdzielone pomiędzy instancjami.
+
+Limity dotyczą żądań do backendu Completionist,
+a nie bezpośrednio liczby wywołań Steam Web API.
+
+### Kody odpowiedzi API
+
+| Kod HTTP | Znaczenie |
+| --- | --- |
+| 200 | Prawidłowo obsłużone żądanie |
+| 400 | Nieprawidłowe dane wejściowe |
+| 401 | Brak uwierzytelnienia lub nieprawidłowy token |
+| 429 | Przekroczony limit zapytań |
+| 500 | Wewnętrzny błąd serwera |
+
+Tabela przedstawia wybrane kody odpowiedzi API.
 
 ## Optymalizacja
 
@@ -316,6 +422,8 @@ domen Firebase Authentication.
 
 ## Testy
 
+### Completionist 1.0.0
+
 Przed wydaniem wersji 1.0.0 przeprowadzono manualne
 testy funkcjonalne, regresyjne i integracyjne.
 
@@ -329,12 +437,70 @@ testy funkcjonalne, regresyjne i integracyjne.
 | Automatyczne wersjonowanie | 10/10 |
 | Łącznie | 374/374 |
 
+### Completionist 1.0.1 – Steam Multi-User Update
+
+W ramach aktualizacji przeprowadzono dodatkowe testy
+funkcjonalne, techniczne, regresyjne oraz testy bezpieczeństwa.
+
+| Obszar | Wynik |
+| --- | --- |
+| Wstępna weryfikacja | 11/11 |
+| Testy bezpieczeństwa i regresyjne | 24/24 |
+| Łącznie | 35/35 |
+
+Zweryfikowano między innymi:
+
+- Uruchamianie frontendu i backendu.
+- Poprawność kompilacji produkcyjnej.
+- Poprawność kodu według ESLint.
+- Dostęp do integracji Steam z dwóch niezależnych kont.
+- Odrzucanie żądań bez tokenu Firebase.
+- Odrzucanie nieprawidłowych tokenów Firebase.
+- Działanie limitu zapytań dla adresu IP.
+- Działanie limitu zapytań dla użytkownika Firebase.
+- Odnawianie limitów zapytań.
+- Import i synchronizację osiągnięć Steam.
+- Zachowywanie ręcznie wprowadzonych danych.
+- Ochronę przed powstawaniem duplikatów.
+- Niezależność bibliotek poszczególnych użytkowników.
+- Brak ujawniania klucza Steam Web API we frontendzie.
+
+### Wyniki testów limitów zapytań
+
+| Scenariusz | Oczekiwany wynik | Status |
+| --- | --- | --- |
+| Brak tokenu Firebase | HTTP 401 | Zaliczony |
+| Nieprawidłowy token Firebase | HTTP 401 | Zaliczony |
+| Przekroczenie limitu IP | HTTP 429 | Zaliczony |
+| Przekroczenie limitu UID | HTTP 429 | Zaliczony |
+| Przekroczenie wspólnego limitu | HTTP 429 | Nie testowano |
+
+Testy limitów zapytań przeprowadzono w środowisku lokalnym.
+
 W ramach przeprowadzonych testów nie zgłoszono
 nierozwiązanych błędów.
 
 Wyniki dotyczą sprawdzonych scenariuszy manualnych
 i nie stanowią pełnego audytu bezpieczeństwa ani
 automatycznych testów obciążeniowych.
+
+Część pozycji testowych pokrywa się pomiędzy
+poszczególnymi etapami weryfikacji.
+
+## Znane ograniczenia
+
+- Limity zapytań są przechowywane w pamięci poszczególnych
+  instancji backendu.
+- Brak współdzielonego magazynu liczników zapytań.
+- Wspólny limit 120 żądań na minutę nie został zweryfikowany
+  testem obciążeniowym.
+- Integracja Steam nie weryfikuje własności profilu Steam.
+- Dostępność danych Steam zależy od ustawień prywatności
+  profilu oraz dostępności zewnętrznego API.
+- Synchronizacja Steam jest uruchamiana ręcznie.
+- Historia aktywności jest obliczana na podstawie aktualnego
+  stanu osiągnięć.
+- Znaczniki map są przechowywane niezależnie przez MapGenie.
 
 ## Wersjonowanie
 
@@ -350,20 +516,43 @@ Numer wersji wyświetlany w interfejsie aplikacji
 jest automatycznie pobierany z package.json
 podczas budowania projektu.
 
+### Historia wydań
+
+| Wersja | Nazwa | Opis |
+| --- | --- | --- |
+| 1.0.0 | Initial Release | Pierwsze stabilne wydanie aplikacji |
+| 1.0.1 | Steam Multi-User Update | Usunięcie ograniczenia dostępu do integracji Steam i dodatkowe zabezpieczenia |
+
+Szczegółowa historia zmian znajduje się w pliku
+[CHANGELOG.md](CHANGELOG.md).
+
 ## Dalszy rozwój
 
 Potencjalne kierunki rozwoju:
 
+- Eksperymentalna integracja Epic Games.
 - Integracja PlayStation Network.
+- Wielojęzyczny interfejs aplikacji.
 - Rozbudowany system kopii zapasowych.
+- Współdzielony mechanizm ograniczania liczby zapytań.
 - Dalsze rozszerzanie funkcjonalności aplikacji.
+
+Realizacja integracji z dodatkowymi platformami gamingowymi
+zależy od dostępności odpowiednich interfejsów API,
+możliwości technicznych oraz warunków korzystania z usług.
 
 ## Status projektu
 
-Wersja 1.0.0 została przygotowana do wydania.
+Wersja 1.0.0 została wydana jako pierwsza stabilna
+wersja aplikacji.
+
+Wersja 1.0.1 – Steam Multi-User Update została przygotowana
+do wydania i przeszła lokalne testy funkcjonalne,
+regresyjne oraz testy bezpieczeństwa.
 
 Completionist jest projektem prywatnym,
-przeznaczonym do użytku osobistego.
+przeznaczonym do użytku osobistego, z obsługą
+wielu niezależnych kont użytkowników.
 
 ## Autor
 
