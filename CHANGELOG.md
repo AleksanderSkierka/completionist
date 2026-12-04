@@ -7,7 +7,7 @@ będą dokumentowane w tym pliku.
 Format bazuje na Keep a Changelog.
 Projekt wykorzystuje Semantic Versioning.
 
-## [1.0.1] – Steam Multi-User Update
+## [1.0.1] – Steam Multi-User Update - 04.12.2026
 
 ### Zmieniono
 
