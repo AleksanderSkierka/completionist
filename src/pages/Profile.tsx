@@ -1,10 +1,10 @@
+
 import {
   UserCircle,
   AlertTriangle,
   Gamepad2,
   ArrowRight,
   Info,
-  Medal,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
@@ -26,6 +26,9 @@ import ProfileStatistics from
 
 import RankRoadmap from
   "../components/score/RankRoadmap";
+
+import BadgeGallery from
+  "../components/score/BadgeGallery";
 
 import "../styles/score.css";
 
@@ -138,47 +141,7 @@ export default function Profile() {
 
           <ProfileStatistics score={score} />
 
-          <section className="score-panel score-badge-preview">
-            <div className="score-badge-preview-icon">
-              <Medal size={34} />
-            </div>
-
-            <div className="score-badge-preview-content">
-              <h2>Odznaki gracza</h2>
-
-              <p>
-                Zdobywaj odznaki za osiągnięcia,
-                ukończone gry i kolejne rekordy.
-              </p>
-
-              <div
-                className="score-progress-track"
-                role="progressbar"
-                aria-label="Postęp zdobywania odznak"
-                aria-valuemin={0}
-                aria-valuemax={score.badges.total}
-                aria-valuenow={score.badges.unlocked}
-              >
-                <div
-                  className="score-progress-fill"
-                  style={{
-                    width: `${score.badges.percentage}%`,
-                    backgroundColor: "#b49ae8",
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="score-badge-preview-value">
-              <strong>
-                {score.badges.unlocked}
-                {" / "}
-                {score.badges.total}
-              </strong>
-
-              <span>Zdobyte odznaki</span>
-            </div>
-          </section>
+          <BadgeGallery summary={score.badges} />
 
           <div className="score-profile-columns">
             <ScoreBreakdown
