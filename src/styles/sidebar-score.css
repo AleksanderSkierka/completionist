@@ -1,0 +1,405 @@
+
+/* =========================================
+   SIDEBAR LAYOUT
+   ========================================= */
+
+.sidebar.sidebar-with-score {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #40576d transparent;
+}
+
+.sidebar-with-score > * {
+  flex-shrink: 0;
+}
+
+.sidebar-with-score .brand {
+  margin-bottom: 22px;
+}
+
+.sidebar-with-score .navigation-label {
+  margin-bottom: 10px;
+}
+
+.sidebar-with-score .navigation {
+  gap: 4px;
+}
+
+.sidebar-with-score .nav-item {
+  padding: 11px 12px;
+}
+
+.sidebar-with-score .sidebar-bottom {
+  padding-top: 12px;
+}
+
+.sidebar-with-score .user-panel > svg,
+.sidebar-with-score .user-panel > button {
+  flex-shrink: 0;
+}
+
+
+/* =========================================
+   SIDEBAR SCORE PANEL
+   ========================================= */
+
+.sidebar-score {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 13px;
+  margin-bottom: 24px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #23374b,
+      #1b2c3d
+    );
+
+  border: 1px solid #344b60;
+  border-radius: 9px;
+}
+
+.sidebar-score-heading {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+
+/* =========================================
+   PLAYER LEVEL AND XP
+   ========================================= */
+
+.sidebar-score-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sidebar-score-player
+.score-level-badge--small
+.score-level-badge-emblem {
+  width: 52px;
+}
+
+.sidebar-score-player-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sidebar-score-rank {
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-score-xp {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sidebar-score-xp > strong {
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-score-xp > span {
+  font-size: 11px;
+  font-weight: 650;
+}
+
+
+/* =========================================
+   LEVEL PROGRESS
+   ========================================= */
+
+.sidebar-score
+.score-level-progress--compact {
+  gap: 6px;
+}
+
+.sidebar-score
+.score-level-progress-heading,
+.sidebar-score
+.score-level-progress-footer {
+  font-size: 10px;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-score
+.score-level-progress-heading > span {
+  overflow-wrap: anywhere;
+}
+
+.sidebar-score
+.score-level-progress-footer > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-score
+.score-level-progress--compact
+.score-progress-track {
+  height: 6px;
+}
+
+.sidebar-score-remaining {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   BADGE COLLECTION
+   ========================================= */
+
+.sidebar-score-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-score-badges-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sidebar-score-badges-heading > svg {
+  color: #b49ae8;
+  flex-shrink: 0;
+}
+
+.sidebar-score-badges-heading > span {
+  flex: 1;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sidebar-score-badges-heading > strong {
+  color: #b49ae8;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.sidebar-score-badges
+.score-progress-track {
+  height: 5px;
+}
+
+
+/* =========================================
+   PROFILE LINK
+   ========================================= */
+
+.sidebar-score-profile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+
+  background: #66c0f40a;
+  border: 1px solid #66c0f420;
+  border-radius: 6px;
+
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sidebar-score-profile-link > svg {
+  flex-shrink: 0;
+}
+
+.sidebar-score-profile-link:hover {
+  background: #66c0f415;
+  border-color: #66c0f450;
+  color: #b7e5ff;
+}
+
+.sidebar-score-profile-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+
+/* =========================================
+   LOADING AND ERROR STATES
+   ========================================= */
+
+.sidebar-score--loading,
+.sidebar-score--error {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  min-height: 70px;
+  gap: 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.sidebar-score-spinner {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: sidebar-score-spin 0.8s linear infinite;
+}
+
+@keyframes sidebar-score-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sidebar-score--error {
+  justify-content: flex-start;
+  background: #e58b8b0b;
+  border-color: #e58b8b40;
+  color: #e58b8b;
+}
+
+.sidebar-score--error > svg {
+  flex-shrink: 0;
+}
+
+
+/* =========================================
+   SHORT VIEWPORTS
+   ========================================= */
+
+@media (max-height: 850px) {
+  .sidebar.sidebar-with-score {
+    padding-top: 18px;
+  }
+
+  .sidebar-with-score .brand {
+    margin-bottom: 16px;
+  }
+
+  .sidebar-score {
+    margin-bottom: 18px;
+    padding: 11px;
+    gap: 10px;
+  }
+
+  .sidebar-with-score .navigation {
+    gap: 3px;
+  }
+
+  .sidebar-with-score .nav-item {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+
+@media (max-height: 700px) {
+  .sidebar.sidebar-with-score {
+    padding-top: 14px;
+  }
+
+  .sidebar-with-score .brand {
+    margin-bottom: 14px;
+  }
+
+  .sidebar-with-score .nav-item {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  .sidebar-with-score .version-label {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+
+
+/* =========================================
+   MOBILE SIDEBAR
+   ========================================= */
+
+@media (max-width: 900px) {
+  .sidebar.sidebar-with-score {
+    width: min(290px, 100vw);
+    visibility: hidden;
+  }
+
+  .sidebar.sidebar-with-score.sidebar-open {
+    visibility: visible;
+  }
+
+  .sidebar-with-score .brand {
+    gap: 8px;
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  .sidebar-with-score .brand > div:nth-child(2) {
+    min-width: 0;
+  }
+
+  .sidebar-with-score .brand-name {
+    font-size: 13px;
+  }
+
+  .sidebar-with-score .brand-subtitle {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .sidebar-with-score .mobile-close {
+    flex-shrink: 0;
+  }
+
+  .sidebar-score {
+    margin-bottom: 20px;
+  }
+
+  .sidebar-score-xp > strong {
+    font-size: 24px;
+  }
+}
+
+
+/* =========================================
+   ACCESSIBILITY
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-score-spinner {
+    animation: none;
+  }
+
+  .sidebar-score-profile-link {
+    transition: none;
+  }
+}

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 
@@ -15,6 +16,8 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
+
+import SidebarScore from "./score/SidebarScore";
 
 const navigation = [
   {
@@ -79,7 +82,9 @@ export default function Layout() {
 
       <aside
         className={
-          `sidebar ${menuOpen ? "sidebar-open" : ""}`
+          `sidebar sidebar-with-score ${
+            menuOpen ? "sidebar-open" : ""
+          }`
         }
       >
         <div className="brand">
@@ -105,6 +110,10 @@ export default function Layout() {
             <X size={20} />
           </button>
         </div>
+
+        <SidebarScore
+          onNavigate={() => setMenuOpen(false)}
+        />
 
         <div className="navigation-label">
           MENU GŁÓWNE
@@ -172,6 +181,7 @@ export default function Layout() {
             className="icon-button mobile-menu"
             onClick={() => setMenuOpen(true)}
             aria-label="Otwórz menu"
+            aria-expanded={menuOpen}
           >
             <Menu size={24} />
           </button>
