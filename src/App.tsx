@@ -13,6 +13,10 @@ import {
   GameProvider,
 } from "./context/GameProvider";
 
+import {
+  ScoreProvider,
+} from "./context/ScoreProvider";
+
 import Layout from "./components/Layout";
 
 /* LAZY LOADING STRON */
@@ -117,85 +121,87 @@ export default function App() {
 
   return (
     <GameProvider>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route
-            index
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <Dashboard />
-              </Suspense>
-            }
-          />
+      <ScoreProvider>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route
+              index
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <Dashboard />
+                </Suspense>
+              }
+            />
 
-          <Route
-            path="library"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <Library />
-              </Suspense>
-            }
-          />
+            <Route
+              path="library"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <Library />
+                </Suspense>
+              }
+            />
 
-          <Route
-            path="library/:gameId"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <GameDetails />
-              </Suspense>
-            }
-          />
+            <Route
+              path="library/:gameId"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <GameDetails />
+                </Suspense>
+              }
+            />
 
-          <Route
-            path="achievements"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <Achievements />
-              </Suspense>
-            }
-          />
+            <Route
+              path="achievements"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <Achievements />
+                </Suspense>
+              }
+            />
 
-          <Route
-            path="roadmaps"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <Roadmaps />
-              </Suspense>
-            }
-          />
+            <Route
+              path="roadmaps"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <Roadmaps />
+                </Suspense>
+              }
+            />
 
-          <Route
-            path="statistics"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <Statistics />
-              </Suspense>
-            }
-          />
+            <Route
+              path="statistics"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <Statistics />
+                </Suspense>
+              }
+            />
 
-          <Route
-            path="settings"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <Placeholder
-                  title="Ustawienia"
-                  description="Dostosuj aplikację do swoich potrzeb."
+            <Route
+              path="settings"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <Placeholder
+                    title="Ustawienia"
+                    description="Dostosuj aplikację do swoich potrzeb."
+                  />
+                </Suspense>
+              }
+            />
+
+            <Route
+              path="*"
+              element={
+                <Navigate
+                  to="/"
+                  replace
                 />
-              </Suspense>
-            }
-          />
-
-          <Route
-            path="*"
-            element={
-              <Navigate
-                to="/"
-                replace
-              />
-            }
-          />
-        </Route>
-      </Routes>
+              }
+            />
+          </Route>
+        </Routes>
+      </ScoreProvider>
     </GameProvider>
   );
 }
