@@ -1,3 +1,4 @@
+
 import { memo, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -16,6 +17,7 @@ import {
 } from "../utils/gameProgress";
 
 import GameProgressBar from "./GameProgressBar";
+import GameXP from "./score/GameXP";
 
 interface GameCardProps {
   game: Game;
@@ -124,6 +126,8 @@ function GameCard({
               </span>
             )}
           </div>
+
+          <GameXP gameId={game.id} />
         </div>
       </Link>
 
@@ -153,4 +157,5 @@ function GameCard({
     </article>
   );
 }
+
 export default memo(GameCard);

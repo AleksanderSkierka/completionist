@@ -1,14 +1,29 @@
-import { Trophy } from "lucide-react";
+
+import { Trophy, Zap } from "lucide-react";
 
 import { useGames } from "../context/GameContext";
+
+import {
+  useCompletionistScore,
+} from "../hooks/useCompletionistScore";
 
 import AchievementList from
   "../components/AchievementList";
 
 import "../styles/achievements.css";
+import "../styles/card-score.css";
+
+const formatter = new Intl.NumberFormat("pl-PL");
 
 export default function Achievements() {
   const { games } = useGames();
+
+  const {
+    score,
+    isReady,
+    loading,
+    error,
+  } = useCompletionistScore();
 
   const achievements = games.flatMap(
     (game) => game.achievements
@@ -68,6 +83,42 @@ export default function Achievements() {
           {percentage}%
         </strong>
       </div>
+
+      <section
+        className="achievement-overview-xp"
+        aria-label="XP za osiągnięcia"
+      >
+        <div className="achievement-overview-xp-icon">
+          <Zap size={25} aria-hidden="true" />
+        </div>
+
+        <div className="achievement-overview-xp-content">
+          <span>Doświadczenie zdobyte za osiągnięcia</span>
+
+          {isReady && score ? (
+            <>
+              <strong>
+                {formatter.format(
+                  score.breakdown.achievementXP
+                )} XP
+              </strong>
+
+              <small>
+                Punkty za wszystkie zdobyte osiągnięcia
+                w bibliotece, bez bonusów za ukończenie.
+              </small>
+            </>
+          ) : (
+            <small role="status">
+              {loading
+                ? "Obliczanie punktacji..."
+                : error
+                  ? "Punktacja niedostępna."
+                  : "Brak dostępnych danych punktacji."}
+            </small>
+          )}
+        </div>
+      </section>
 
       <AchievementList
         games={games}

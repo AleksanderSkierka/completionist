@@ -20,6 +20,8 @@ import { Link } from "react-router-dom";
 
 import type { Achievement } from "../types";
 
+import AchievementXP from "./score/AchievementXP";
+
 import { useGameActions } from "../context/GameContext";
 
 import {
@@ -279,6 +281,8 @@ function AchievementCard({
               </span>
             )}
           </div>
+
+          <AchievementXP achievement={achievement} />
 
           {/* GLOBALNA RZADKOŚĆ STEAM */}
 

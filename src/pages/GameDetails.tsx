@@ -41,6 +41,9 @@ import GameProgressBar from
 import GameMaps from
   "../components/GameMaps";
 
+import GameScoreDetails from
+  "../components/score/GameScoreDetails";
+
 import "../styles/achievements.css";
 import "../styles/roadmaps.css";
 
@@ -244,6 +247,8 @@ export default function GameDetails() {
           )}
         </div>
       </div>
+
+      <GameScoreDetails gameId={game.id} />
 
       <div
         className="game-content-tabs"
