@@ -23,6 +23,11 @@ const navigation = [
     icon: LayoutDashboard,
   },
   {
+    label: "Mój profil",
+    path: "/profile",
+    icon: UserCircle,
+  },
+  {
     label: "Biblioteka",
     path: "/library",
     icon: Library,
@@ -51,7 +56,9 @@ const navigation = [
 
 export default function Layout() {
   const { user, demoMode, logout } = useAuth();
-  const [menuOpen, setMenuOpen] = useState(false);
+
+  const [menuOpen, setMenuOpen] =
+    useState(false);
 
   async function handleLogout() {
     try {
@@ -64,18 +71,30 @@ export default function Layout() {
   return (
     <div className="app-layout">
       {menuOpen && (
-        <div className="mobile-overlay" onClick={() => setMenuOpen(false)} />
+        <div
+          className="mobile-overlay"
+          onClick={() => setMenuOpen(false)}
+        />
       )}
 
-      <aside className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}>
+      <aside
+        className={
+          `sidebar ${menuOpen ? "sidebar-open" : ""}`
+        }
+      >
         <div className="brand">
           <div className="brand-icon">
             <Trophy size={25} />
           </div>
 
           <div>
-            <span className="brand-name">COMPLETIONIST</span>
-            <span className="brand-subtitle">YOUR ROAD TO 100%</span>
+            <span className="brand-name">
+              COMPLETIONIST
+            </span>
+
+            <span className="brand-subtitle">
+              YOUR ROAD TO 100%
+            </span>
           </div>
 
           <button
@@ -87,7 +106,9 @@ export default function Layout() {
           </button>
         </div>
 
-        <div className="navigation-label">MENU GŁÓWNE</div>
+        <div className="navigation-label">
+          MENU GŁÓWNE
+        </div>
 
         <nav className="navigation">
           {navigation.map((item) => {
@@ -104,6 +125,7 @@ export default function Layout() {
                 }
               >
                 <Icon size={19} />
+
                 <span>{item.label}</span>
               </NavLink>
             );
@@ -111,14 +133,23 @@ export default function Layout() {
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="version-label">COMPLETIONIST v{__APP_VERSION__}</div>
+          <div className="version-label">
+            COMPLETIONIST v{__APP_VERSION__}
+          </div>
 
           <div className="user-panel">
             <UserCircle size={32} />
 
             <div className="user-info">
-              <strong>{demoMode ? "Tryb demonstracyjny" : "Gracz"}</strong>
-              <span>{user?.email ?? "Dane lokalne"}</span>
+              <strong>
+                {demoMode
+                  ? "Tryb demonstracyjny"
+                  : "Gracz"}
+              </strong>
+
+              <span>
+                {user?.email ?? "Dane lokalne"}
+              </span>
             </div>
 
             {!demoMode && (
@@ -145,11 +176,16 @@ export default function Layout() {
             <Menu size={24} />
           </button>
 
-          <span className="topbar-title">Twoje centrum osiągnięć</span>
+          <span className="topbar-title">
+            Twoje centrum osiągnięć
+          </span>
 
           <div className="connection-status">
             <span className="status-dot" />
-            {demoMode ? "Tryb lokalny" : "Zalogowano"}
+
+            {demoMode
+              ? "Tryb lokalny"
+              : "Zalogowano"}
           </div>
         </header>
 

@@ -25,6 +25,10 @@ const Dashboard = lazy(
   () => import("./pages/Dashboard")
 );
 
+const Profile = lazy(
+  () => import("./pages/Profile")
+);
+
 const Library = lazy(
   () => import("./pages/Library")
 );
@@ -129,6 +133,15 @@ export default function App() {
               element={
                 <Suspense fallback={<PageLoading />}>
                   <Dashboard />
+                </Suspense>
+              }
+            />
+
+            <Route
+              path="profile"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <Profile />
                 </Suspense>
               }
             />
