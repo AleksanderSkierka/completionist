@@ -19,6 +19,9 @@ import {
 
 import Layout from "./components/Layout";
 
+import ScoreNotification from
+  "./components/score/ScoreNotification";
+
 /* LAZY LOADING STRON */
 
 const Dashboard = lazy(
@@ -214,6 +217,8 @@ export default function App() {
             />
           </Route>
         </Routes>
+
+        <ScoreNotification />
       </ScoreProvider>
     </GameProvider>
   );
