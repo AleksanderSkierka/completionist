@@ -357,7 +357,7 @@ danych nie zwiększa punktacji.
 | Backend | Node.js, Express |
 | Baza danych | Cloud Firestore |
 | Uwierzytelnianie | Firebase Authentication |
-| Administracja Firebase | Firebase Admin SDK |
+| Administracja Firebase | Firebase Admin SDK 14.5.1 |
 | Integracja gamingowa | Steam Web API |
 | Mapy | MapGenie |
 | Wykresy | Recharts |
@@ -608,6 +608,41 @@ oraz autoryzowanych domen Firebase.
 - Przechowywanie kluczy serwerowych poza frontendem.
 - Wykluczenie plików z sekretami z repozytorium Git.
 
+### Aktualizacje bezpieczeństwa w wersji 1.1.0
+
+Podczas przygotowywania Release Candidate zaktualizowano
+zależności bezpośrednie i przechodnie projektu.
+
+| Pakiet | Wersja końcowa |
+| --- | --- |
+| firebase | 13.4.0 |
+| firebase-admin | 14.5.1 |
+| cross-spawn | 7.1.2 |
+| minimatch | 11.0.10 |
+| websocket-driver | 0.8.3 |
+| @grpc/grpc-js | 1.14.7 |
+
+Firebase Admin SDK został zaktualizowany zarówno
+w głównym projekcie, jak i w lokalnym backendzie.
+
+W głównym package.json zastosowano ograniczony override
+pakietu @grpc/grpc-js dla @firebase/firestore.
+
+Override wymusza wersję 1.14.7, która wykracza poza
+zakres wersji deklarowany przez aktualny pakiet Firestore.
+
+Rozwiązanie zostało zweryfikowane podczas lokalnych
+testów regresji, jednak wymaga ponownego przeglądu
+przy kolejnych aktualizacjach Firebase.
+
+Końcowy wynik npm audit:
+
+- Główny projekt: 0 wykrytych podatności.
+- Backend: 0 wykrytych podatności.
+
+Wyniki odnoszą się do audytu wykonanego 07.12.2026
+i nie stanowią gwarancji braku przyszłych podatności.
+
 ### Ograniczenia liczby zapytań
 
 Od wersji 1.0.1 backend wykorzystuje trzy mechanizmy
@@ -814,6 +849,38 @@ Testy nie stanowią formalnego audytu bezpieczeństwa,
 certyfikacji dostępności ani dowodu całkowitego
 braku błędów.
 
+### Końcowa weryfikacja Release Candidate
+
+Końcową weryfikację przeprowadzono w środowisku:
+
+| Parametr | Wartość |
+| --- | --- |
+| System | macOS |
+| Architektura | ARM64 |
+| Node.js | 24.23.0 |
+| npm | 11.21.3 |
+| NVM | 0.41.0 |
+
+| Obszar | Wynik |
+| --- | --- |
+| Funkcjonalne zestawy testowe | 5/5 |
+| Benchmarki na Node.js 24 | 2/2 |
+| Końcowa regresja po aktualizacji zależności | 10/10 |
+| ESLint | PASS |
+| TypeScript | PASS |
+| Production Build | PASS |
+| npm audit – główny projekt | 0 podatności |
+| npm audit – backend | 0 podatności |
+
+Historyczne wyniki benchmarków na Node.js 22.14.0
+pozostają zachowane.
+
+Końcowy build po aktualizacji zależności przetworzył
+2874 moduły i zakończył się powodzeniem.
+
+Weryfikacja wdrożenia produkcyjnego pozostaje
+częścią procesu publikacji wydania.
+
 ## Znane ograniczenia
 
 - Limity zapytań są przechowywane w pamięci poszczególnych
@@ -902,11 +969,15 @@ produkcyjnego.
 
 - Feature Complete: zakończono.
 - Quality Assurance: zakończono.
-- Documentation and Versioning: w trakcie.
+- Documentation and Versioning: finalizacja.
+- Release Candidate: zweryfikowano lokalnie.
 - Production Release: oczekuje.
 
-Aktualizacja nie wymaga migracji bazy danych
-ani instalowania nowych zależności npm.
+System gamifikacji nie wymaga migracji bazy danych
+ani dodatkowych bezpośrednich zależności npm.
+
+Przygotowanie wydania obejmuje jednak aktualizację
+istniejących zależności ze względów bezpieczeństwa.
 
 Completionist jest projektem prywatnym,
 przeznaczonym do użytku osobistego, z obsługą

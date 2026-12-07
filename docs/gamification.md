@@ -9,7 +9,7 @@
 | Nazwa aktualizacji | Gamification Update |
 | Wersja konfiguracji punktacji | 1 |
 | Rodzaj dokumentu | Dokumentacja techniczna |
-| Status | Feature Complete / QA Passed |
+| Status | Feature Complete / QA Passed / RC Validated |
 
 ## 1. Wprowadzenie
 
@@ -1471,6 +1471,58 @@ Nie należy dodawać trwałego salda XP bez
 ustalenia relacji pomiędzy tym saldem a
 dynamicznym wynikiem biblioteki.
 
+## 19.1. Końcowa weryfikacja Release Candidate
+
+Przed wydaniem wersji 1.1.0 przeprowadzono dodatkową
+weryfikację systemu na docelowej głównej wersji Node.js.
+
+Środowisko:
+
+- macOS ARM64.
+- Node.js 24.23.0.
+- npm 11.21.3.
+- NVM 0.41.0.
+
+Wyniki:
+
+| Obszar | Wynik |
+| --- | --- |
+| Funkcjonalne zestawy testowe | 5/5 PASS |
+| Benchmarki XP i odznak | 2/2 PASS |
+| Końcowa regresja po aktualizacji zależności | 10/10 PASS |
+| ESLint | PASS |
+| TypeScript | PASS |
+| Production Build | PASS |
+
+Historyczne pomiary przedstawione w rozdziale
+dotyczącym wydajności wykonano na Node.js 22.14.0.
+
+Ponowna weryfikacja benchmarków na Node.js 24
+nie wykazała zgłoszonych regresji blokujących wydanie.
+
+### Aktualizacje zależności
+
+Podczas przygotowania wydania zaktualizowano
+Firebase Admin SDK do wersji 14.5.1.
+
+Zaktualizowano również wybrane zależności przechodnie
+ze względów bezpieczeństwa.
+
+Firebase SDK pozostał w wersji 13.4.0.
+
+W głównym package.json zastosowano override
+@grpc/grpc-js do wersji 1.14.7 dla @firebase/firestore.
+
+Override wykracza poza deklarowany zakres kompatybilności
+pakietu Firestore i powinien zostać ponownie oceniony
+przy kolejnych aktualizacjach Firebase.
+
+Końcowe audyty npm głównego projektu oraz backendu
+wykazały 0 podatności w dniu 07.12.2026.
+
+Aktualizacje zależności nie zmieniły założeń systemu
+punktacji, konfiguracji XP ani modelu danych gamifikacji.
+
 ## 20. Znane ograniczenia
 
 1. XP jest wyprowadzane z aktualnej biblioteki.
@@ -1490,6 +1542,8 @@ dynamicznym wynikiem biblioteki.
 15. Nie wykonano produkcyjnych testów obciążeniowych globalnego limitu Steam.
 16. Testy nie stanowią formalnego audytu bezpieczeństwa.
 17. Testy nie stanowią formalnej certyfikacji dostępności.
+18. Override gRPC wykracza poza deklarowany zakres wersji Firestore.
+19. Zerowy wynik npm audit nie gwarantuje braku przyszłych podatności.
 
 ## 21. Podsumowanie
 
@@ -1502,9 +1556,12 @@ obliczeniowej od interfejsu oraz współdzielenie
 wyników przez ScoreProvider umożliwiają dalszą
 rozbudowę systemu.
 
-Aktualizacja nie wymaga nowych zależności,
-migracji bazy danych ani osobnych zapisów
-punktacji w Firebase.
+System gamifikacji nie wymaga nowych bezpośrednich
+zależności npm, migracji bazy danych ani osobnych
+zapisów punktacji w Firebase.
+
+Aktualizacje istniejących zależności związane
+z bezpieczeństwem są niezależne od silnika gamifikacji.
 
 ## 22. Powiązana dokumentacja
 

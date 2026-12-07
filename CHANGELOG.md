@@ -154,7 +154,7 @@ Planowana wersja: **1.1.0 – Gamification Update**
 - Nie wprowadzono nowych kolekcji Firestore na potrzeby gamifikacji.
 - Nie wprowadzono dodatkowych dokumentów XP, poziomów, rang ani odznak.
 - Nie wprowadzono wymaganej migracji bazy danych.
-- Nie wprowadzono nowych zależności npm.
+- System gamifikacji nie wymaga nowych bezpośrednich zależności npm.
 - Nie wprowadzono dodatkowych wymaganych płatnych usług.
 
 ### Wydajność
@@ -197,6 +197,36 @@ Wyniki benchmarku silnika XP:
 - Ponowna synchronizacja Steam przy niezmienionych danych nie zwiększa punktacji.
 - Powiadomienia gamifikacji są izolowane pomiędzy sesjami użytkowników.
 
+### Aktualizacje bezpieczeństwa i zależności
+
+- Zaktualizowano Firebase Admin SDK z 13.10.0 do 14.5.1
+  w głównym projekcie oraz lokalnym backendzie.
+- Zaktualizowano cross-spawn z 7.0.6 do 7.1.2.
+- Zaktualizowano minimatch z 11.0.9 do 11.0.10.
+- Zaktualizowano websocket-driver z 0.8.1 do 0.8.3
+  w głównym projekcie i backendzie.
+- Zachowano Firebase SDK w wersji 13.4.0.
+- Zastosowano ograniczony override @grpc/grpc-js
+  do wersji 1.14.7 dla @firebase/firestore.
+- Zaktualizowano przechodnie zależności Firebase Admin SDK.
+- Usunięto podatności zgłoszone przez końcowy npm audit.
+- Uzyskano wynik 0 wykrytych podatności dla głównego
+  projektu i backendu w dniu 07.12.2026.
+
+Override gRPC wykracza poza zakres wersji deklarowany
+przez aktualny pakiet Firestore i wymaga ponownego
+przeglądu przy kolejnych aktualizacjach Firebase.
+
+### Środowisko deweloperskie
+
+- Przeprowadzono migrację lokalnego środowiska do Node.js 24.
+- Zweryfikowano projekt na Node.js 24.23.0 i npm 11.21.3.
+- Skonfigurowano NVM 0.41.0.
+- Zachowano architekturę ARM64.
+- Dodano konfigurację .gitattributes.
+- Ujednolicono zakończenia linii plików tekstowych do LF.
+- Zachowano niezależne wersjonowanie lokalnego backendu.
+
 ### Testy i weryfikacja
 
 | Obszar | Wynik |
@@ -236,6 +266,21 @@ Szczegółowy raport:
 
 [Completionist 1.1.0 – QA Report](docs/qa/v1.1.0-qa-report.md)
 
+### Końcowa weryfikacja Release Candidate
+
+- Ponownie wykonano pięć funkcjonalnych zestawów testowych
+  na Node.js 24.23.0: 5/5 PASS.
+- Ponownie wykonano dwa zestawy benchmarków: 2/2 PASS.
+- Nie zgłoszono regresji wydajności blokujących wydanie.
+- Po aktualizacji zależności wykonano końcową regresję: 10/10 PASS.
+- Potwierdzono poprawne działanie uwierzytelniania,
+  biblioteki, osiągnięć, gamifikacji i integracji Steam.
+- ESLint, TypeScript i Production Build: PASS.
+- Końcowy npm audit: 0 wykrytych podatności w obu projektach.
+
+Wyniki końcowej weryfikacji są odrębne od historycznego
+wyniku 812/812 kryteriów etapu Quality Assurance.
+
 ### Dokumentacja
 
 - Rozszerzono README o opis systemu gamifikacji.
@@ -267,8 +312,8 @@ Szczegółowy raport:
 
 - Feature Complete: zakończono.
 - Quality Assurance: zakończono.
-- Documentation and Versioning: w trakcie.
-- Release Candidate: oczekuje.
+- Documentation and Versioning: finalizacja.
+- Release Candidate: zweryfikowano lokalnie.
 - Production Release: oczekuje.
 
 Wersja 1.1.0 nie została jeszcze wydana produkcyjnie.
