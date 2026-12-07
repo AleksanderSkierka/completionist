@@ -318,12 +318,10 @@ export default function GameDetails() {
 
       {activeTab === "achievements" && (
         <>
-          {game.platform === "Steam" && (
-            <SteamIntegration
-              key={`steam-${game.id}`}
-              game={game}
-            />
-          )}
+          <SteamIntegration
+            key={`steam-${game.id}-${game.platform}`}
+            game={game}
+          />
 
           <AchievementPackManager
             key={`packs-${game.id}`}

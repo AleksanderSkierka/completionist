@@ -86,6 +86,7 @@ export default function SteamIntegration({ game }: Props) {
   const { user } = useAuth();
 
   const userId = user?.uid;
+  const isSteamGame = game.platform === "Steam";
 
   const [expanded, setExpanded] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -138,7 +139,7 @@ export default function SteamIntegration({ game }: Props) {
         setSteamId(profile.steamId);
         setLanguage(profile.language);
 
-        setSyncProgress(Boolean(profile.steamId));
+        setSyncProgress(isSteamGame && Boolean(profile.steamId));
 
         setAppId(settings.appId);
         setSavedAppId(settings.appId);
@@ -159,7 +160,7 @@ export default function SteamIntegration({ game }: Props) {
     return () => {
       active = false;
     };
-  }, [userId, game.id]);
+  }, [userId, game.id, isSteamGame]);
 
   /* CZYSZCZENIE KOMUNIKATÓW */
 
@@ -280,7 +281,7 @@ export default function SteamIntegration({ game }: Props) {
       return;
     }
 
-    if (syncProgress && !isValidSteamId(steamId)) {
+    if (isSteamGame && syncProgress && !isValidSteamId(steamId)) {
       setError("Podaj prawidłowy Steam ID64.");
       return;
     }
@@ -292,7 +293,7 @@ export default function SteamIntegration({ game }: Props) {
         appId: appId.trim(),
         steamId: steamId.trim(),
         language,
-        includeProgress: syncProgress,
+        includeProgress: isSteamGame && syncProgress,
       });
 
       setData(response);
@@ -335,7 +336,7 @@ export default function SteamIntegration({ game }: Props) {
         game.id,
         data,
         {
-          syncProgress: data.progressIncluded,
+          syncProgress: isSteamGame && data.progressIncluded,
         }
       );
 
@@ -369,10 +370,16 @@ export default function SteamIntegration({ game }: Props) {
         </div>
 
         <div className="steam-panel-title">
-          <h2>Integracja Steam</h2>
+          <h2>
+            {isSteamGame
+              ? "Integracja Steam"
+              : "Import osiągnięć ze Steam"}
+          </h2>
 
           <p>
-            Importuj osiągnięcia, ikony i postęp gracza.
+            {isSteamGame
+              ? "Importuj osiągnięcia, ikony i postęp gracza."
+              : "Importuj osiągnięcia, ikony i globalną rzadkość."}
           </p>
         </div>
 
@@ -413,6 +420,34 @@ export default function SteamIntegration({ game }: Props) {
                 </div>
               )}
 
+              {!isSteamGame && (
+                <div className="steam-info">
+                  <Gamepad2 size={20} />
+
+                  <div>
+                    <strong>
+                      Import międzyplatformowy
+                    </strong>
+
+                    <p>
+                      Platforma gry: {game.platform}.
+                    </p>
+
+                    <p>
+                      Nie musisz posiadać tej gry na Steam.
+                      Możesz pobrać listę osiągnięć, ich opisy,
+                      ikony oraz globalną rzadkość.
+                    </p>
+
+                    <p>
+                      Postęp aktualizujesz ręcznie.
+                      Lista osiągnięć może różnić się
+                      między platformami.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {/* KONFIGURACJA GRY */}
 
               <div className="steam-section">
@@ -437,6 +472,16 @@ export default function SteamIntegration({ game }: Props) {
                   Identyfikator znajdziesz w adresie strony
                   gry w sklepie Steam.
                 </p>
+
+                <a
+                  className="steam-link"
+                  href={`https://store.steampowered.com/search/?term=${encodeURIComponent(game.title)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Znajdź grę w katalogu Steam
+                  <ExternalLink size={14} />
+                </a>
 
                 {isValidAppId(appId) && (
                   <a
@@ -479,6 +524,7 @@ export default function SteamIntegration({ game }: Props) {
 
               {/* PROFIL STEAM */}
 
+              {isSteamGame && (
               <div className="steam-section">
                 <h3>Twój profil Steam</h3>
 
@@ -588,6 +634,8 @@ export default function SteamIntegration({ game }: Props) {
                 )}
               </div>
 
+              )}
+
               {/* PRZYCISK POBIERANIA */}
 
               <button
@@ -596,7 +644,7 @@ export default function SteamIntegration({ game }: Props) {
                 disabled={
                   busy ||
                   !isValidAppId(appId) ||
-                  (syncProgress && !isValidSteamId(steamId))
+                  (isSteamGame && syncProgress && !isValidSteamId(steamId))
                 }
                 onClick={() => void handleFetch()}
               >
@@ -872,8 +920,10 @@ export default function SteamIntegration({ game }: Props) {
                     <Download size={18} />
 
                     {busy
-                      ? "Synchronizowanie..."
-                      : "Zapisz i synchronizuj"}
+                      ? "Zapisywanie..."
+                      : data.progressIncluded
+                        ? "Zapisz i synchronizuj"
+                        : "Importuj osiągnięcia"}
                   </button>
                 </div>
               )}
@@ -903,7 +953,11 @@ export default function SteamIntegration({ game }: Props) {
                   <CheckCircle2 size={24} />
 
                   <div>
-                    <h3>Synchronizacja zakończona</h3>
+                    <h3>
+                      {isSteamGame && syncProgress
+                        ? "Synchronizacja zakończona"
+                        : "Import zakończony"}
+                    </h3>
 
                     <p>Dodano: {result.created}</p>
 
@@ -912,7 +966,7 @@ export default function SteamIntegration({ game }: Props) {
                     </p>
 
                     <p>
-                      Zdobyte w synchronizowanym zestawie:{" "}
+                      Zdobyte w zestawie osiągnięć:{" "}
                       {result.completed} / {result.total}
                     </p>
                   </div>
