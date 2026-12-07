@@ -9,7 +9,7 @@
 | Nazwa aktualizacji | Gamification Update |
 | Wersja konfiguracji punktacji | 1 |
 | Rodzaj dokumentu | Dokumentacja techniczna |
-| Status | Feature Complete / QA Passed / RC Validated |
+| Status | Feature Complete / QA Passed / Ready for Release |
 
 ## 1. Wprowadzenie
 

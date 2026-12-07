@@ -9,7 +9,7 @@ Projekt wykorzystuje Semantic Versioning.
 
 ## [Unreleased]
 
-Planowana wersja: **1.1.0 – Gamification Update**
+## [1.1.0] – Gamification Update - 07.12.2026
 
 ### Dodano
 
@@ -312,11 +312,11 @@ wyniku 812/812 kryteriów etapu Quality Assurance.
 
 - Feature Complete: zakończono.
 - Quality Assurance: zakończono.
-- Documentation and Versioning: finalizacja.
+- Documentation and Versioning: zakończono.
 - Release Candidate: zweryfikowano lokalnie.
-- Production Release: oczekuje.
+- Production Release: przygotowano do wdrożenia.
 
-Wersja 1.1.0 nie została jeszcze wydana produkcyjnie.
+Wersja 1.1.0 została przygotowana do publikacji.
 
 ---
 

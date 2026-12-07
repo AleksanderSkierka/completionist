@@ -15,12 +15,11 @@ System gamifikacji pozwala zdobywać punkty doświadczenia
 oraz monitorować własny rozwój na drodze do ukończenia
 gier w 100%.
 
-![Version](https://img.shields.io/badge/version-1.0.1-brightgreen)
+![Version](https://img.shields.io/badge/version-1.1.0-brightgreen)
 ![React](https://img.shields.io/badge/React-TypeScript-61DAFB)
 ![Firebase](https://img.shields.io/badge/Database-Firebase-FFCA28)
 ![Deployment](https://img.shields.io/badge/Deployment-Vercel-black)
 ![Status](https://img.shields.io/badge/status-stable-brightgreen)
-![Upcoming Release](https://img.shields.io/badge/upcoming-1.1.0-blue)
 ![QA](https://img.shields.io/badge/QA-812%2F812-brightgreen)
 
 ## Wersja produkcyjna
@@ -928,7 +927,7 @@ podczas budowania projektu.
 | --- | --- | --- |
 | 1.0.0 | Initial Release | Pierwsze stabilne wydanie aplikacji |
 | 1.0.1 | Steam Multi-User Update | Usunięcie ograniczenia dostępu do integracji Steam i dodatkowe zabezpieczenia |
-| 1.1.0 | Gamification Update | XP, poziomy, rangi, odznaki, profil użytkownika i powiadomienia – w przygotowaniu do wydania |
+| 1.1.0 | Gamification Update | XP, poziomy, rangi, odznaki, profil użytkownika i powiadomienia |
 
 Szczegółowa historia zmian znajduje się w pliku
 [CHANGELOG.md](CHANGELOG.md).
@@ -969,9 +968,9 @@ produkcyjnego.
 
 - Feature Complete: zakończono.
 - Quality Assurance: zakończono.
-- Documentation and Versioning: finalizacja.
+- Documentation and Versioning: zakończono.
 - Release Candidate: zweryfikowano lokalnie.
-- Production Release: oczekuje.
+- Production Release: przygotowano do wdrożenia.
 
 System gamifikacji nie wymaga migracji bazy danych
 ani dodatkowych bezpośrednich zależności npm.
