@@ -7,6 +7,274 @@ będą dokumentowane w tym pliku.
 Format bazuje na Keep a Changelog.
 Projekt wykorzystuje Semantic Versioning.
 
+## [Unreleased]
+
+Planowana wersja: **1.1.0 – Gamification Update**
+
+### Dodano
+
+#### System punktów doświadczenia (XP)
+
+- Dynamiczny system punktów doświadczenia oparty na ukończonych osiągnięciach.
+- Sześć kategorii rzadkości osiągnięć:
+  - Common – 10 XP.
+  - Uncommon – 25 XP.
+  - Rare – 50 XP.
+  - Very Rare – 100 XP.
+  - Legendary – 250 XP.
+  - Unknown – 10 XP.
+- Automatyczne przeliczanie punktacji na podstawie globalnej rzadkości osiągnięć Steam.
+- Obsługę osiągnięć bez informacji o globalnej rzadkości.
+- Rozróżnienie zdobytych oraz potencjalnych punktów doświadczenia.
+- Szczegółowe podsumowanie punktacji poszczególnych gier.
+- Podział punktacji na XP za osiągnięcia oraz bonusy.
+
+#### Bonusy za ukończenie
+
+- Bonus 250 XP za ukończenie podstawowej gry.
+- Bonus 100 XP za ukończenie pojedynczego DLC.
+- Bonus 250 XP za ukończenie całej gry wraz z DLC.
+- Bonus 100 XP za ukończenie roadmapy.
+- Automatyczne przeliczanie bonusów po zmianie postępu.
+- Obsługę gier bez DLC oraz gier bez osiągnięć.
+- Weryfikację poprawności roadmap przed przyznaniem bonusu.
+
+#### Poziomy i rangi gracza
+
+- System poziomów rozpoczynający się od poziomu 1.
+- Rosnące wymagania XP dla kolejnych poziomów.
+- Automatyczne obliczanie aktualnego poziomu.
+- Informacje o postępie do następnego poziomu.
+- Informacje o liczbie punktów wymaganych do kolejnego poziomu.
+- Informacje o następnej randze.
+- Osiem rang gracza:
+  - Rookie.
+  - Explorer.
+  - Collector.
+  - Achievement Hunter.
+  - Elite Hunter.
+  - Completion Master.
+  - Grandmaster.
+  - Completionist Legend.
+- Graficzne oznaczenia poziomów i rang.
+
+#### System odznak
+
+- 40 automatycznie przyznawanych odznak.
+- Osiem kategorii odznak:
+  - Achievement Collector.
+  - Perfectionist.
+  - Legend Hunter.
+  - On Fire.
+  - Roadmap Master.
+  - DLC Conqueror.
+  - Game Explorer.
+  - Veteran.
+- Pięć poziomów odznak: Bronze, Silver, Gold, Platinum i Diamond.
+- Automatyczne obliczanie postępu każdej odznaki.
+- Informacje o wymaganiach odblokowania.
+- Wykrywanie nowo odblokowanych odznak.
+- Wykrywanie utraconych odznak.
+- Podsumowanie odblokowanych i zablokowanych odznak.
+- Informacje o kolejnej odznace możliwej do zdobycia.
+
+#### Profil użytkownika
+
+- Nową stronę profilu użytkownika.
+- Podsumowanie punktów doświadczenia.
+- Aktualny poziom i rangę gracza.
+- Pasek postępu do następnego poziomu.
+- Podział XP według rzadkości osiągnięć.
+- Podział XP według rodzaju bonusów.
+- Statystyki ukończonych gier, DLC i roadmap.
+- Statystyki legendarnych osiągnięć.
+- Statystyki aktywności i serii aktywności.
+- Statystyki osiągnięć potwierdzonych przez Steam.
+- Podsumowanie kolekcji odznak.
+
+#### Galeria odznak
+
+- Galerię wszystkich 40 odznak.
+- Rozróżnienie odznak odblokowanych i zablokowanych.
+- Filtrowanie odznak.
+- Graficzne oznaczenia poziomów odznak.
+- Szczegółowe informacje o wymaganiach.
+- Wizualizację postępu zdobywania odznak.
+- Responsywny układ galerii.
+
+#### Dashboard i nawigacja
+
+- Widget aktualnego poziomu i rangi gracza.
+- Widget łącznej punktacji XP.
+- Pasek postępu do kolejnego poziomu.
+- Podsumowanie odznak na Dashboardzie.
+- Informacje o kolejnych odznakach.
+- Widget punktacji w bocznym panelu nawigacyjnym.
+- Dostęp do profilu użytkownika z nawigacji.
+
+#### Powiadomienia i animacje
+
+- Powiadomienia o zdobyciu punktów XP.
+- Powiadomienia o osiągnięciu nowego poziomu.
+- Powiadomienia o osiągnięciu nowej rangi.
+- Powiadomienia o odblokowaniu odznak.
+- Mechanizm grupowania zmian punktacji.
+- Kolejkę powiadomień.
+- Limit trzech jednocześnie widocznych powiadomień.
+- Limit dwunastu oczekujących powiadomień.
+- Automatyczne zamykanie powiadomień.
+- Możliwość ręcznego zamknięcia powiadomienia.
+- Obsługę preferencji ograniczonego ruchu.
+- Pomijanie powiadomień podczas pierwszego odczytu istniejącego stanu biblioteki.
+
+### Zmieniono
+
+- Rozszerzono karty gier o informacje dotyczące zdobytych punktów XP.
+- Rozszerzono karty osiągnięć o wartość punktową.
+- Rozszerzono szczegóły gry o podsumowanie punktacji i bonusów.
+- Rozszerzono Dashboard o statystyki systemu gamifikacji.
+- Rozszerzono panel nawigacyjny o informacje dotyczące poziomu gracza.
+- Zintegrowano istniejące dane Steam z systemem punktacji.
+- Zintegrowano postęp DLC i roadmap z systemem bonusów.
+- Rozszerzono obsługę stanów ładowania i błędów o elementy gamifikacji.
+
+### Architektura
+
+- Dodano centralną konfigurację systemu punktacji.
+- Dodano niezależny silnik obliczania XP.
+- Dodano silnik obliczania poziomów i rang.
+- Dodano silnik obliczania postępu odznak.
+- Dodano wspólny model danych CompletionistScore.
+- Dodano ScoreProvider oraz ScoreContext.
+- Dodano hook useCompletionistScore.
+- Dodano mechanizm indeksowania punktacji gier według identyfikatora.
+- Dodano mechanizm aktualizacji statystyk aktywności po zmianie dnia.
+- Zachowano obliczanie punktacji po stronie klienta.
+- Zachowano istniejący model danych użytkownika.
+- Nie wprowadzono nowych kolekcji Firestore na potrzeby gamifikacji.
+- Nie wprowadzono dodatkowych dokumentów XP, poziomów, rang ani odznak.
+- Nie wprowadzono wymaganej migracji bazy danych.
+- Nie wprowadzono nowych zależności npm.
+- Nie wprowadzono dodatkowych wymaganych płatnych usług.
+
+### Wydajność
+
+- Zastosowano memoizację obliczeń punktacji.
+- Scentralizowano obliczenia systemu gamifikacji.
+- Ograniczono zbędne przeliczanie punktacji podczas nawigacji.
+- Udostępniono wspólny wynik obliczeń komponentom aplikacji.
+- Zachowano brak dodatkowych zapisów Firestore na potrzeby punktacji.
+- Dodano benchmarki silnika XP.
+- Dodano benchmarki silnika odznak.
+
+Wyniki benchmarku silnika XP:
+
+| Gry | Osiągnięcia | Średni czas | Mediana | P95 |
+| ---: | ---: | ---: | ---: | ---: |
+| 5 | 100 | 0.20 ms | 0.15 ms | 0.47 ms |
+| 25 | 1000 | 0.85 ms | 0.70 ms | 1.78 ms |
+| 100 | 10000 | 5.14 ms | 5.01 ms | 6.56 ms |
+| 500 | 50000 | 33.35 ms | 34.72 ms | 42.17 ms |
+| 1000 | 100000 | 74.36 ms | 72.43 ms | 107.69 ms |
+
+- Wszystkie pięć scenariuszy benchmarku XP spełniło skonfigurowane wymagania.
+- Wszystkie dziesięć scenariuszy benchmarku odznak zakończyło się powodzeniem.
+- Benchmark silnika odznak obejmował 100000 zmierzonych operacji.
+- Testy wykonano na macOS ARM64 z Node.js 22.14.0.
+- Wyniki dotyczą obliczeń na danych syntetycznych, a nie renderowania interfejsu lub opóźnień Firebase.
+
+### Bezpieczeństwo i integralność danych
+
+- Zachowano izolację bibliotek, punktacji i odznak poszczególnych użytkowników.
+- Zachowano istniejące mechanizmy autoryzacji Firebase.
+- Zachowano istniejące reguły dostępu do danych.
+- Zachowano mechanizmy zabezpieczeń integracji Steam.
+- Zachowano istniejące limity zapytań Steam API.
+- Punktacja jest wyznaczana na podstawie aktualnego stanu biblioteki.
+- Wielokrotna zmiana statusu osiągnięcia nie kumuluje dodatkowych punktów XP.
+- Cofnięcie ukończenia osiągnięcia powoduje ponowne przeliczenie punktacji.
+- Usunięcie gry powoduje usunięcie jej wkładu do punktacji.
+- Ponowna synchronizacja Steam przy niezmienionych danych nie zwiększa punktacji.
+- Powiadomienia gamifikacji są izolowane pomiędzy sesjami użytkowników.
+
+### Testy i weryfikacja
+
+| Obszar | Wynik |
+| --- | ---: |
+| Audyt repozytorium | 14/14 |
+| Testy automatyczne | 13/13 |
+| Wydajność silnika XP | 5/5 |
+| Wydajność silnika odznak | 10/10 |
+| Wydajność ScoreProvider | 30/30 |
+| Przypadki skrajne | 42/42 |
+| Audyt operacji Firebase | 30/30 |
+| Autoryzacja i izolacja użytkowników | 56/56 |
+| Regresja biblioteki gier | 70/70 |
+| Regresja osiągnięć | 104/104 |
+| Regresja roadmap | 75/75 |
+| Regresja integracji Steam | 106/106 |
+| Regresja interfejsu | 135/135 |
+| Audyt produkcyjnego buildu | 82/82 |
+| Suma kryteriów testowych i audytowych | 772/772 |
+| Raport końcowy i zamknięcie QA | 40/40 |
+| Łącznie | 812/812 |
+
+- Wszystkie zgłoszone kryteria zostały zaliczone.
+- Nie zgłoszono nierozwiązanych błędów.
+- Zgłoszony wynik weryfikacji TypeScript: PASS.
+- Zgłoszony wynik weryfikacji ESLint: PASS.
+- Zgłoszony wynik produkcyjnego buildu Vite: PASS.
+- Przeprowadzono regresję istniejących funkcjonalności.
+- Przeprowadzono testy responsywności i nawigacji klawiaturą.
+- Przeprowadzono weryfikację Production Preview.
+- Przeprowadzono przegląd Lighthouse oraz npm audit.
+
+Wynik 812/812 obejmuje kryteria testowe, audytowe i organizacyjne,
+a nie całkowitą liczbę automatycznych asercji.
+
+Szczegółowy raport:
+
+[Completionist 1.1.0 – QA Report](docs/qa/v1.1.0-qa-report.md)
+
+### Dokumentacja
+
+- Rozszerzono README o opis systemu gamifikacji.
+- Dodano tabele punktacji, bonusów, poziomów i rang.
+- Dodano diagram architektury systemu gamifikacji.
+- Udokumentowano wyniki testów i benchmarków.
+- Udokumentowano ograniczenia systemu punktacji.
+- Dodano szczegółowy raport Quality Assurance.
+- Dodano szczegółową dokumentację techniczną systemu gamifikacji.
+- [Gamification System](docs/gamification.md).
+
+### Znane ograniczenia
+
+- Punkty XP są obliczane dynamicznie na podstawie aktualnej biblioteki.
+- Zmiana rzadkości osiągnięcia może zwiększyć lub zmniejszyć punktację.
+- Poziomy, rangi i odznaki mogą zostać utracone.
+- Historia zdobywania XP nie jest trwale przechowywana.
+- Historia powiadomień nie jest trwale przechowywana.
+- Ponowne odblokowanie utraconej odznaki może wygenerować kolejne powiadomienie.
+- Kolejka powiadomień ma ograniczoną pojemność.
+- Grupowanie zmian nie gwarantuje pojedynczego powiadomienia dla całej synchronizacji Steam.
+- Limity Steam API pozostają zależne od instancji backendu.
+- Własność profilu Steam nie jest niezależnie weryfikowana.
+- Benchmarki nie obejmują pełnego środowiska przeglądarkowego.
+- Globalny limit Steam API nie został zweryfikowany produkcyjnymi testami obciążeniowymi.
+- Testy nie stanowią formalnego audytu bezpieczeństwa ani certyfikacji dostępności.
+
+### Status wydania
+
+- Feature Complete: zakończono.
+- Quality Assurance: zakończono.
+- Documentation and Versioning: w trakcie.
+- Release Candidate: oczekuje.
+- Production Release: oczekuje.
+
+Wersja 1.1.0 nie została jeszcze wydana produkcyjnie.
+
+---
+
 ## [1.0.1] – Steam Multi-User Update - 04.12.2026
 
 ### Zmieniono
