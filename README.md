@@ -877,8 +877,11 @@ pozostają zachowane.
 Końcowy build po aktualizacji zależności przetworzył
 2874 moduły i zakończył się powodzeniem.
 
-Weryfikacja wdrożenia produkcyjnego pozostaje
-częścią procesu publikacji wydania.
+Wdrożenie produkcyjne zakończono 07.12.2026.
+
+Production Smoke Test: 6/6 PASS.
+
+Wersja 1.1.0 działa poprawnie w środowisku Vercel.
 
 ## Znane ograniczenia
 
@@ -959,9 +962,8 @@ wersja aplikacji.
 Wersja 1.0.1 – Steam Multi-User Update została wydana
 4 grudnia 2026 roku.
 
-Wersja 1.1.0 – Gamification Update posiada kompletny
-zakres zaplanowanych funkcjonalności i zakończony
-etap Quality Assurance.
+Wersja 1.1.0 – Gamification Update została wydana
+07.12.2026 i działa w środowisku produkcyjnym.
 
 Aktualizacja jest przygotowywana do wydania
 produkcyjnego.
@@ -970,7 +972,7 @@ produkcyjnego.
 - Quality Assurance: zakończono.
 - Documentation and Versioning: zakończono.
 - Release Candidate: zweryfikowano lokalnie.
-- Production Release: przygotowano do wdrożenia.
+- Production Release: zakończono 07.12.2026.
 
 System gamifikacji nie wymaga migracji bazy danych
 ani dodatkowych bezpośrednich zależności npm.
