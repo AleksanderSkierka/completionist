@@ -39,6 +39,10 @@ const Library = lazy(
   () => import("./pages/Library")
 );
 
+const GameTracker = lazy(
+  () => import("./pages/GameTracker")
+);
+
 const GameDetails = lazy(
   () => import("./pages/GameDetails")
 );
@@ -167,6 +171,15 @@ export default function App() {
                 element={
                   <Suspense fallback={<PageLoading />}>
                     <GameDetails />
+                  </Suspense>
+                }
+              />
+
+              <Route
+                path="tracker"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <GameTracker />
                   </Suspense>
                 }
               />

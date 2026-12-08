@@ -1,3 +1,5 @@
+import TrackerColumnSettings from "../components/tracker/TrackerColumnSettings";
+import "../styles/tracker.css";
 import { useState } from "react";
 
 import {
@@ -476,6 +478,116 @@ export default function Settings() {
                 bezpośrednio w bibliotece.
               </p>
             </div>
+          ) : section === "tracker" ? (
+            <div className="tracker-settings-content">
+              <h2>Game Tracker</h2>
+
+              <p>
+                Dostosuj sposób zarządzania swoją kolekcją gier.
+              </p>
+
+              <div className="tracker-settings-block">
+                <h3>Widok Game Trackera</h3>
+
+                <div className="tracker-view-switch">
+                  <button
+                    className={
+                      settings.tracker.view === "board"
+                        ? "active"
+                        : ""
+                    }
+                    disabled={loading || saving}
+                    onClick={() =>
+                      void updateSettings("tracker", {
+                        view: "board",
+                      }).catch(() => undefined)
+                    }
+                  >
+                    Tablica Kanban
+                  </button>
+
+                  <button
+                    className={
+                      settings.tracker.view === "table"
+                        ? "active"
+                        : ""
+                    }
+                    disabled={loading || saving}
+                    onClick={() =>
+                      void updateSettings("tracker", {
+                        view: "table",
+                      }).catch(() => undefined)
+                    }
+                  >
+                    Tabela
+                  </button>
+                </div>
+              </div>
+
+              <div className="tracker-settings-block">
+                <h3>Widoczność gier</h3>
+
+                <label className="tracker-setting-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={settings.tracker.showCompleted}
+                    disabled={loading || saving}
+                    onChange={event =>
+                      void updateSettings("tracker", {
+                        showCompleted: event.target.checked,
+                      }).catch(() => undefined)
+                    }
+                  />
+
+                  Pokazuj ukończone gry
+                </label>
+
+                <p>
+                  Dotyczy statusu ukończenia rozgrywki,
+                  niezależnie od procentu osiągnięć.
+                </p>
+              </div>
+
+              <div className="tracker-settings-block">
+                <h3>Kolumny tabeli</h3>
+
+                <TrackerColumnSettings />
+              </div>
+
+              <div className="tracker-settings-block">
+                <h3>Zapisane filtry</h3>
+
+                <p>
+                  Liczba zapisanych filtrów:
+                  {" "}{settings.tracker.savedFilters.length}/20
+                </p>
+
+                {settings.tracker.savedFilters.map(filter => (
+                  <div
+                    className="tracker-settings-filter"
+                    key={filter.id}
+                  >
+                    <span>{filter.name}</span>
+
+                    <button
+                      className="tracker-delete"
+                      disabled={saving || loading}
+                      onClick={() =>
+                        void updateSettings("tracker", {
+                          savedFilters:
+                            settings.tracker.savedFilters.filter(
+                              item => item.id !== filter.id
+                            ),
+                        }).catch(() => undefined)
+                      }
+                    >
+                      Usuń
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
           ) : section === "activity" ? (
             <div className="settings-card">
               <h3>Kalendarz aktywności</h3>

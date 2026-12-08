@@ -6,6 +6,8 @@ import {
 import type {
   Game,
   GameInput,
+  TrackerStatus,
+  GamePriority,
 } from "../types";
 
 import type {
@@ -17,6 +19,13 @@ export {
 } from "../utils/gameProgress";
 
 export interface GameActionsContextType {
+  updateTracker: (
+    gameId: string,
+    patch: {
+      trackerStatus?: TrackerStatus;
+      priority?: GamePriority;
+    }
+  ) => Promise<void>;
   addGame: (
     input: GameInput
   ) => Promise<string>;
@@ -74,6 +83,8 @@ export interface GameActionsContextType {
 
 export interface GameContextType extends GameActionsContextType {
   games: Game[];
+  wishlistGames: Game[];
+  trackerGames: Game[];
   loading: boolean;
   error: string | null;
 }

@@ -100,6 +100,14 @@ export async function createGame(
     data.steamAppId = input.steamAppId;
   }
 
+  if (input.trackerStatus !== undefined) {
+    data.trackerStatus = input.trackerStatus;
+  }
+
+  if (input.priority !== undefined) {
+    data.priority = input.priority;
+  }
+
   const reference = await addDoc(
     gamesCollection(userId),
     data
@@ -323,6 +331,24 @@ export async function toggleAchievement(
           ? new Date().toISOString()
           : deleteField(),
       });
+    }
+  );
+}
+
+
+export async function updateGameTracker(
+  userId: string,
+  gameId: string,
+  patch: {
+    trackerStatus?: import("../types").TrackerStatus;
+    priority?: import("../types").GamePriority;
+  }
+): Promise<void> {
+  await updateDoc(
+    gameDocument(userId, gameId),
+    {
+      ...patch,
+      updatedAt: new Date().toISOString(),
     }
   );
 }

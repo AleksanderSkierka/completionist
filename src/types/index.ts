@@ -63,7 +63,21 @@ export interface Achievement extends SteamAchievementFields {
   links?: string[];
 }
 
+export type TrackerStatus =
+  | "wishlist"
+  | "backlog"
+  | "playing"
+  | "paused"
+  | "finished";
+
+export type GamePriority =
+  | "low"
+  | "medium"
+  | "high";
+
 export interface GameInput {
+  trackerStatus?: TrackerStatus;
+  priority?: GamePriority;
   title: string;
   platform: Platform;
   coverUrl: string;

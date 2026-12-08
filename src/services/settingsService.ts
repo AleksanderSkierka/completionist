@@ -114,6 +114,46 @@ export function normalizeSettings(
     )) {
       const value = incoming[key];
 
+      if (category === "tracker" && key === "columns") {
+        if (isRecord(value)) {
+          target[key] = Object.fromEntries(
+            Object.entries(DEFAULT_SETTINGS.tracker.columns)
+              .map(([column, fallback]) => [
+                column,
+                typeof value[column] === "boolean"
+                  ? value[column]
+                  : fallback,
+              ])
+          );
+        }
+        continue;
+      }
+
+      if (category === "tracker" && key === "savedFilters") {
+        if (Array.isArray(value)) {
+          target[key] = value.filter(item =>
+            isRecord(item) &&
+            typeof item.id === "string" &&
+            typeof item.name === "string" &&
+            item.name.trim().length > 0 &&
+            item.name.length <= 60 &&
+            typeof item.search === "string" &&
+            item.search.length <= 200 &&
+            ["all", "wishlist", "backlog", "playing",
+             "paused", "finished"].includes(item.status as string) &&
+            ["all", "low", "medium", "high"]
+              .includes(item.priority as string)
+          ).slice(0, 20).map(item => ({
+            id: item.id,
+            name: item.name,
+            search: item.search,
+            status: item.status,
+            priority: item.priority,
+          }));
+        }
+        continue;
+      }
+
       if (typeof value !== typeof defaultValue) {
         continue;
       }

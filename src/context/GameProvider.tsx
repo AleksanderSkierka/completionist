@@ -17,6 +17,7 @@ import type { Game } from "../types";
 
 import {
   createGame,
+  updateGameTracker,
   updateGame,
   deleteGame,
   subscribeToGames,
@@ -71,6 +72,9 @@ function GameStore({
   }, [userId, retryKey]);
 
   const actions = useMemo<GameActionsContextType>(() => ({
+    updateTracker: (gameId, patch) =>
+      updateGameTracker(userId, gameId, patch),
+
     addGame: (input) =>
       createGame(userId, input),
 
@@ -159,7 +163,13 @@ function GameStore({
   }), [userId]);
 
   const value = useMemo<GameContextType>(() => ({
-    games,
+    games: games.filter(
+      game => game.trackerStatus !== "wishlist"
+    ),
+    wishlistGames: games.filter(
+      game => game.trackerStatus === "wishlist"
+    ),
+    trackerGames: games,
     loading,
     error,
     ...actions,

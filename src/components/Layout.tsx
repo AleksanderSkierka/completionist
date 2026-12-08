@@ -5,6 +5,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import {
   Trophy,
   LayoutDashboard,
+  Columns3,
   Library,
   ListChecks,
   ChartNoAxesColumn,
@@ -34,6 +35,11 @@ const navigation = [
     label: "Biblioteka",
     path: "/library",
     icon: Library,
+  },
+  {
+    label: "Game Tracker",
+    path: "/tracker",
+    icon: Columns3,
   },
   {
     label: "Osiągnięcia",

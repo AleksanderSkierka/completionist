@@ -29,8 +29,16 @@ export const DEFAULT_SETTINGS: UserSettings = {
   },
 
   tracker: {
-    view: "table",
+    view: "board",
     showCompleted: true,
+    columns: {
+      platform: true,
+      status: true,
+      priority: true,
+      progress: true,
+      xp: true,
+    },
+    savedFilters: [],
   },
 
   activity: {

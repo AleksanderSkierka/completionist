@@ -42,9 +42,26 @@ export interface LibrarySettings {
   showXP: boolean;
 }
 
+export type TrackerTableColumn =
+  | "platform"
+  | "status"
+  | "priority"
+  | "progress"
+  | "xp";
+
+export interface TrackerSavedFilter {
+  id: string;
+  name: string;
+  search: string;
+  status: string;
+  priority: string;
+}
+
 export interface TrackerSettings {
   view: TrackerView;
   showCompleted: boolean;
+  columns: Record<TrackerTableColumn, boolean>;
+  savedFilters: TrackerSavedFilter[];
 }
 
 export interface ActivitySettings {
