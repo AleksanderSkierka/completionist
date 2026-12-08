@@ -356,11 +356,21 @@ export default function Dashboard() {
                 )}%
               </div>
             </div>
-
-            <GameProgressBar
-              games={games}
-              large
-            />
+<div
+  className="overview-progress-track"
+  role="progressbar"
+  aria-label="Ogólny postęp osiągnięć"
+  aria-valuemin={0}
+  aria-valuemax={100}
+  aria-valuenow={stats.overallProgress}
+>
+  <div
+    className="overview-progress-fill"
+    style={{
+      width: `${stats.overallProgress}%`,
+    }}
+  />
+</div>
           </section>
 
           <DashboardScore />

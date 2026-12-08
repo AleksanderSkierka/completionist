@@ -10,13 +10,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 13px;
   align-self: flex-start;
 }
 
 .game-details-back:hover {
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .game-details-hero {
@@ -25,7 +25,7 @@
   overflow: hidden;
   border-radius: 12px;
   background: #203448;
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   display: flex;
   align-items: flex-end;
 }
@@ -59,7 +59,7 @@
 }
 
 .game-details-platform {
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 13px;
   font-weight: 600;
   margin-bottom: 10px;
@@ -102,8 +102,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  background: #23374b;
-  border: 1px solid #354e65;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 9px;
   padding: 20px;
 }
@@ -115,23 +115,23 @@
 }
 
 .game-details-stat span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
 }
 
 .game-details-stat strong {
   font-size: 27px;
-  color: #e4edf5;
+  color: var(--text);
 }
 
 .game-details-stat svg {
-  color: #66c0f4;
+  color: var(--accent);
   flex-shrink: 0;
 }
 
 .game-details-progress {
-  background: #23374b;
-  border: 1px solid #354e65;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 9px;
   padding: 22px;
   display: flex;
@@ -175,7 +175,7 @@
 .achievement-tabs {
   display: flex;
   gap: 5px;
-  border-bottom: 1px solid #354e65;
+  border-bottom: 1px solid var(--border);
   overflow-x: auto;
 }
 
@@ -196,8 +196,8 @@
 }
 
 .achievement-tab.active {
-  color: #66c0f4;
-  border-bottom-color: #66c0f4;
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 .achievement-filters {
@@ -214,17 +214,17 @@
 .achievement-filters select {
   flex: 1 1 145px;
   min-width: 0;
-  background: #1d2e40;
-  border: 1px solid #3b5267;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  color: #c3d3e2;
+  color: var(--text);
   padding: 11px 12px;
   font-size: 12px;
   outline: none;
 }
 
 .achievement-filters select:focus {
-  border-color: #66c0f4;
+  border-color: var(--accent);
 }
 
 .achievement-cards {
@@ -238,14 +238,14 @@
 }
 
 .achievement-empty > svg {
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 /* ACHIEVEMENT CARD */
 
 .achievement-card {
-  background: #23374b;
-  border: 1px solid #354e65;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 9px;
   overflow: hidden;
   transition: border-color 0.2s;
@@ -260,7 +260,7 @@
   background: linear-gradient(
     90deg,
     #91ba5409,
-    #23374b 30%
+    var(--surface) 30%
   );
 }
 
@@ -275,13 +275,13 @@
   width: 64px;
   height: 64px;
   flex-shrink: 0;
-  background: #142333;
-  border: 1px solid #3b5267;
+  background: var(--input-background);
+  border: 1px solid var(--border);
   border-radius: 7px;
   overflow: hidden;
   display: grid;
   place-items: center;
-  color: #7898b3;
+  color: var(--muted);
 }
 
 .achievement-icon img {
@@ -304,21 +304,21 @@
 
 .achievement-summary h3 {
   font-size: 16px;
-  color: #e4edf5;
+  color: var(--text);
   margin: 0 0 6px;
   overflow-wrap: anywhere;
 }
 
 .achievement-summary p {
   font-size: 13px;
-  color: #a4bbcf;
+  color: var(--muted);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
 .achievement-game-link {
   display: inline-block;
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 11px;
   margin-bottom: 7px;
 }
@@ -347,8 +347,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #14233380;
-  color: #9ab3c9;
+  background: color-mix(in srgb, var(--input-background) 50.20%, transparent);
+  color: var(--muted);
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 10px;
@@ -360,8 +360,8 @@
 }
 
 .tag-online {
-  color: #66c0f4;
-  background: #66c0f415;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8.24%, transparent);
 }
 
 .tag-dlc {
@@ -382,12 +382,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #a4bbcf;
+  color: var(--muted);
   font-size: 12px;
 }
 
 .achievement-counter-label strong {
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 14px;
 }
 
@@ -405,7 +405,7 @@
   border-radius: 5px;
   border: 1px solid #405b73;
   background: #1a2b3d;
-  color: #66c0f4;
+  color: var(--accent);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -424,7 +424,7 @@
   width: 100%;
   height: 8px;
   border-radius: 20px;
-  background: #12202e;
+  background: var(--progress-background);
   overflow: hidden;
 }
 
@@ -433,7 +433,7 @@
   background: linear-gradient(
     90deg,
     #318bc5,
-    #66c0f4
+    var(--accent)
   );
   border-radius: 20px;
   transition: width 0.25s ease;
@@ -446,7 +446,7 @@
 .achievement-mini-info {
   padding: 0 18px 14px;
   font-size: 12px;
-  color: #819ab0;
+  color: var(--muted);
 }
 
 /* EXPANDED ACHIEVEMENT */
@@ -456,8 +456,8 @@
   flex-direction: column;
   gap: 20px;
   padding: 20px;
-  background: #1c2e40;
-  border-top: 1px solid #354e65;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
 }
 
 .achievement-metadata {
@@ -465,7 +465,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -495,14 +495,14 @@
 }
 
 .achievement-section-heading span {
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 12px;
 }
 
 .achievement-guide {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #b7c9da;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.8;
 }
@@ -519,8 +519,8 @@
   gap: 12px;
   padding: 11px 12px;
   border-radius: 6px;
-  background: #14233380;
-  color: #c3d3e2;
+  background: color-mix(in srgb, var(--input-background) 50.20%, transparent);
+  color: var(--text);
   font-size: 13px;
   cursor: pointer;
 }
@@ -553,7 +553,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -571,7 +571,7 @@
   justify-content: flex-end;
   gap: 10px;
   padding-top: 15px;
-  border-top: 1px solid #354e65;
+  border-top: 1px solid var(--border);
 }
 
 .achievement-action-error {
@@ -602,7 +602,7 @@
   flex-direction: column;
   gap: 16px;
   padding-bottom: 20px;
-  border-bottom: 1px solid #354e65;
+  border-bottom: 1px solid var(--border);
 }
 
 .achievement-form-section:last-child {
@@ -614,7 +614,7 @@
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.7px;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .achievement-form-grid {
@@ -627,7 +627,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #b7c9da;
+  color: var(--muted);
   font-size: 13px;
   cursor: pointer;
 }
@@ -637,15 +637,15 @@
 .subtask-editor input[type="checkbox"] {
   width: 17px;
   height: 17px;
-  accent-color: #66c0f4;
+  accent-color: var(--accent);
 }
 
 .achievement-input {
   width: 100%;
   min-width: 0;
-  background: #142333;
-  color: #e5edf5;
-  border: 1px solid #3b5267;
+  background: var(--input-background);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 11px 13px;
   font-size: 13px;
@@ -653,7 +653,7 @@
 }
 
 .achievement-input:focus {
-  border-color: #66c0f4;
+  border-color: var(--accent);
 }
 
 .achievement-input::placeholder {
@@ -690,8 +690,8 @@
   gap: 22px;
   padding: 25px;
   margin-bottom: 25px;
-  background: #23374b;
-  border: 1px solid #354e65;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
@@ -703,7 +703,7 @@
   flex-shrink: 0;
   border-radius: 12px;
   background: #2c4b65;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .achievement-overview-content {
@@ -719,13 +719,13 @@
 }
 
 .achievement-overview-content p {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 13px;
 }
 
 .achievement-overview-percentage {
   font-size: 28px;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 /* RESPONSIVE */
@@ -881,7 +881,7 @@
 }
 
 .steam-rarity-percent {
-  color: #a4bbcf;
+  color: var(--muted);
   font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -894,7 +894,7 @@
   height: 5px;
   overflow: hidden;
   border-radius: 20px;
-  background: #12202e;
+  background: var(--progress-background);
 }
 
 .steam-rarity-fill {
@@ -975,10 +975,10 @@
   gap: 8px;
   min-height: 36px;
   padding: 9px 13px;
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #1d2e40;
-  color: #a4bbcf;
+  background: var(--surface);
+  color: var(--muted);
   font-size: 12px;
   cursor: pointer;
   transition:
@@ -991,13 +991,13 @@
 .achievement-filter-reset:hover {
   background: #29445b;
   border-color: #4a6882;
-  color: #e4edf5;
+  color: var(--text);
 }
 
 .achievement-filter-toggle.active {
-  background: #66c0f412;
-  border-color: #66c0f460;
-  color: #66c0f4;
+  background: color-mix(in srgb, var(--accent) 7.06%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 37.65%, transparent);
+  color: var(--accent);
 }
 
 .achievement-filter-reset {
@@ -1010,8 +1010,8 @@
     repeat(2, minmax(0, 1fr));
   gap: 18px;
   padding: 20px;
-  background: #1c2e40;
-  border: 1px solid #354e65;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 9px;
 }
 
@@ -1023,7 +1023,7 @@
 }
 
 .achievement-advanced-filters label > span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 500;
 }
@@ -1032,17 +1032,17 @@
   width: 100%;
   min-height: 42px;
   padding: 11px 12px;
-  background: #172635;
-  border: 1px solid #3b5267;
+  background: var(--input-background);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  color: #c3d3e2;
+  color: var(--text);
   font-size: 13px;
   outline: none;
   cursor: pointer;
 }
 
 .achievement-advanced-filters select:focus {
-  border-color: #66c0f4;
+  border-color: var(--accent);
 }
 
 .achievement-advanced-filters select:disabled {
@@ -1066,10 +1066,10 @@
   display: inline-flex;
   align-items: center;
   padding: 5px 10px;
-  border: 1px solid #66c0f430;
+  border: 1px solid color-mix(in srgb, var(--accent) 18.82%, transparent);
   border-radius: 5px;
-  background: #66c0f410;
-  color: #66c0f4;
+  background: color-mix(in srgb, var(--accent) 6.27%, transparent);
+  color: var(--accent);
   font-size: 11px;
 }
 
@@ -1078,7 +1078,7 @@
   align-items: center;
   gap: 8px;
   grid-column: 1 / -1;
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -1097,7 +1097,7 @@
 
 .achievement-filter-toggle:focus-visible,
 .achievement-filter-reset:focus-visible {
-  outline: 2px solid #66c0f4;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -1151,8 +1151,8 @@
 
 .bulk-mode-button.active {
   background: #304d65;
-  border-color: #66c0f4;
-  color: #66c0f4;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* SELECTION TOOLBAR */
@@ -1162,7 +1162,7 @@
   flex-direction: column;
   gap: 15px;
   padding: 18px;
-  background: #23374b;
+  background: var(--surface);
   border: 1px solid #42637f;
   border-radius: 9px;
   min-width: 0;
@@ -1180,7 +1180,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .bulk-toolbar-title > div {
@@ -1190,12 +1190,12 @@
 }
 
 .bulk-toolbar-title strong {
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 15px;
 }
 
 .bulk-toolbar-title span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -1211,10 +1211,10 @@
   justify-content: center;
   gap: 7px;
   padding: 9px 12px;
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #192b3c;
-  color: #c3d3e2;
+  background: var(--surface);
+  color: var(--text);
   font-size: 12px;
   cursor: pointer;
   transition: background 0.2s;
@@ -1222,7 +1222,7 @@
 
 .bulk-toolbar-button:hover:not(:disabled) {
   background: #304d65;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .bulk-toolbar-button:disabled,
@@ -1263,12 +1263,12 @@
 
 .achievement-is-selected {
   background: #29465c;
-  border-color: #66c0f4;
-  box-shadow: inset 0 0 0 1px #66c0f430;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18.82%, transparent);
 }
 
 .achievement-is-selected:hover {
-  border-color: #66c0f4;
+  border-color: var(--accent);
 }
 
 .achievement-selection-control {
@@ -1284,7 +1284,7 @@
   width: 23px;
   height: 23px;
   margin: 0;
-  accent-color: #66c0f4;
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
@@ -1330,26 +1330,26 @@
   justify-content: center;
   gap: 8px;
   padding: 15px 8px;
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   border-radius: 7px;
-  background: #172635;
+  background: var(--input-background);
 }
 
 .bulk-edit-summary strong {
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 26px;
   font-variant-numeric: tabular-nums;
 }
 
 .bulk-edit-summary span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 11px;
   text-align: center;
 }
 
 .bulk-edit-description {
   margin: 0;
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -1365,7 +1365,7 @@
 
 .bulk-boolean-field legend {
   margin-bottom: 10px;
-  color: #e4edf5;
+  color: var(--text);
   font-size: 13px;
   font-weight: 500;
 }
@@ -1376,8 +1376,8 @@
     repeat(3, minmax(0, 1fr));
   gap: 6px;
   padding: 5px;
-  background: #172635;
-  border: 1px solid #354e65;
+  background: var(--input-background);
+  border: 1px solid var(--border);
   border-radius: 7px;
 }
 
@@ -1387,20 +1387,20 @@
   border: 1px solid transparent;
   border-radius: 5px;
   background: transparent;
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
   cursor: pointer;
 }
 
 .bulk-choice:hover:not(:disabled) {
-  background: #263c51;
-  color: #e4edf5;
+  background: var(--surface-raised);
+  color: var(--text);
 }
 
 .bulk-choice.active {
   background: #304d65;
   border-color: #42637f;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .bulk-choice:disabled {
@@ -1418,7 +1418,7 @@
 }
 
 .bulk-edit-field > span {
-  color: #e4edf5;
+  color: var(--text);
   font-size: 13px;
   font-weight: 500;
 }
@@ -1430,21 +1430,21 @@
   min-height: 43px;
   box-sizing: border-box;
   padding: 11px 12px;
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #172635;
-  color: #e4edf5;
+  background: var(--input-background);
+  color: var(--text);
   font-size: 13px;
   outline: none;
 }
 
 .bulk-edit-field select:focus,
 .bulk-edit-field input:focus {
-  border-color: #66c0f4;
+  border-color: var(--accent);
 }
 
 .bulk-edit-field input::placeholder {
-  color: #7898b3;
+  color: var(--muted);
 }
 
 /* CONFIRMATION */
@@ -1473,7 +1473,7 @@
 
 .bulk-confirmation p {
   margin: 0;
-  color: #c3d3e2;
+  color: var(--text);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -1484,7 +1484,7 @@
   gap: 10px;
   margin: 0;
   padding-left: 20px;
-  color: #e4edf5;
+  color: var(--text);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -1495,7 +1495,7 @@
   justify-content: flex-end;
   gap: 10px;
   padding-top: 16px;
-  border-top: 1px solid #354e65;
+  border-top: 1px solid var(--border);
 }
 
 /* SUCCESS MESSAGE */
@@ -1525,7 +1525,7 @@
 .bulk-choice:focus-visible,
 .bulk-toolbar-button:focus-visible,
 .achievement-selection-checkbox:focus-visible {
-  outline: 2px solid #66c0f4;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -1635,13 +1635,13 @@
   height: 24px !important;
   min-width: 24px;
   margin: 0;
-  accent-color: #66c0f4;
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
 .achievement-is-selected {
   background: #29465c !important;
-  border-color: #66c0f4 !important;
+  border-color: var(--accent) !important;
 }
 
 .achievement-selection-mode

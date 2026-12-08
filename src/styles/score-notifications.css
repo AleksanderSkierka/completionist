@@ -52,30 +52,28 @@
 
   overflow: hidden;
 
-  background:
-    linear-gradient(
+  background: linear-gradient(
       120deg,
       color-mix(
         in srgb,
         var(--toast-color) 9%,
-        #1b2b3b
+        var(--surface)
       ),
-      #1b2b3b
+      var(--surface)
     );
 
   border: 1px solid
     color-mix(
       in srgb,
       var(--toast-color) 55%,
-      #34495e
+      var(--border)
     );
 
   border-left: 3px solid var(--toast-color);
 
   border-radius: 9px;
 
-  box-shadow:
-    0 8px 24px #00000045;
+  box-shadow: 0 8px 24px #00000045;
 
   pointer-events: auto;
 
@@ -99,8 +97,7 @@
 
   color: var(--toast-color);
 
-  background:
-    color-mix(
+  background: color-mix(
       in srgb,
       var(--toast-color) 9%,
       transparent
@@ -247,7 +244,7 @@
 
   padding: 10px 14px;
 
-  background: #172635;
+  background: var(--input-background);
   border: 1px solid var(--border);
   border-radius: 7px;
 

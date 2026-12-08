@@ -14,7 +14,7 @@
   width: 100%;
   height: 100%;
   padding: 18px 12px;
-  background: #1b2c3d;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   color: var(--text);
@@ -23,8 +23,7 @@
 }
 
 .score-badge-card--unlocked {
-  background:
-    radial-gradient(
+  background: radial-gradient(
       ellipse at top,
       color-mix(
         in srgb,
@@ -35,8 +34,7 @@
     ),
     #203345;
 
-  border-color:
-    color-mix(
+  border-color: color-mix(
       in srgb,
       var(--badge-color) 45%,
       var(--border)
@@ -181,7 +179,7 @@
   height: 5px;
   overflow: hidden;
   border-radius: 20px;
-  background: #12202e;
+  background: var(--progress-background);
 }
 
 .score-badge-card-fill {
@@ -362,7 +360,7 @@
   flex-direction: column;
   gap: 15px;
   padding: 18px;
-  background: #192b3c;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 9px;
 }
@@ -399,7 +397,7 @@
 
 .score-badge-filter-button {
   padding: 9px 13px;
-  background: #223447;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
   color: var(--muted);
@@ -415,7 +413,7 @@
 .score-badge-filter-button--active {
   color: var(--accent);
   border-color: var(--accent);
-  background: #66c0f414;
+  background: color-mix(in srgb, var(--accent) 7.84%, transparent);
 }
 
 .score-badge-selects {
@@ -442,7 +440,7 @@
   min-width: 0;
   padding: 10px;
   color: var(--text);
-  background: #223447;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 12px;
@@ -470,7 +468,7 @@
   gap: 16px;
   min-width: 0;
   padding: 16px;
-  background: #192b3c;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 9px;
 }
@@ -536,7 +534,7 @@
   padding: 0;
   overflow: auto;
   color: var(--text);
-  background: #223447;
+  background: var(--surface);
   border: 1px solid #45617a;
   border-radius: 12px;
   box-shadow: 0 15px 70px #00000070;

@@ -9,8 +9,8 @@
   align-items: center;
   gap: 8px;
   padding: 6px;
-  background: #192b3c;
-  border: 1px solid #354e65;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 9px;
 }
 
@@ -25,7 +25,7 @@
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -33,14 +33,14 @@
 }
 
 .statistics-tab:hover {
-  background: #263c51;
-  color: #e4edf5;
+  background: var(--surface-raised);
+  color: var(--text);
 }
 
 .statistics-tab.active {
-  background: #2b435a;
+  background: var(--surface-hover);
   border-color: #42637f;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 /* ACTIVITY PAGE */
@@ -62,13 +62,13 @@
 
 .activity-section-label h2 {
   margin: 0;
-  color: #e4edf5;
+  color: var(--text);
   font-size: 17px;
   font-weight: 600;
 }
 
 .activity-section-label > span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -81,16 +81,16 @@
   flex-wrap: wrap;
   gap: 18px;
   padding: 20px;
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   border-radius: 9px;
-  background: #23374b;
+  background: var(--surface);
 }
 
 .activity-controls-heading {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .activity-controls-heading > div {
@@ -100,12 +100,12 @@
 }
 
 .activity-controls-heading strong {
-  color: #e4edf5;
+  color: var(--text);
   font-size: 13px;
 }
 
 .activity-controls-heading span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -121,10 +121,10 @@
   max-width: 240px;
   min-height: 42px;
   padding: 10px 12px;
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #172635;
-  color: #e4edf5;
+  background: var(--input-background);
+  color: var(--text);
   font-size: 12px;
   cursor: pointer;
 }
@@ -135,8 +135,8 @@
   flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
-  background: #172635;
-  border: 1px solid #354e65;
+  background: var(--input-background);
+  border: 1px solid var(--border);
   border-radius: 7px;
 }
 
@@ -146,20 +146,20 @@
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .activity-range-selector button:hover {
-  color: #e4edf5;
-  background: #263c51;
+  color: var(--text);
+  background: var(--surface-raised);
 }
 
 .activity-range-selector button.active {
   background: #304d65;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 /* RECORDS */
@@ -198,7 +198,7 @@
     repeat(7, var(--activity-cell));
   gap: var(--activity-gap);
   padding-top: 25px;
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 10px;
 }
 
@@ -217,7 +217,7 @@
   display: grid;
   gap: var(--activity-gap);
   height: 17px;
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 10px;
 }
 
@@ -251,12 +251,12 @@
 
 .activity-calendar-cell:hover {
   transform: scale(1.2);
-  outline: 1px solid #9ab3c9;
+  outline: 1px solid var(--muted);
   z-index: 1;
 }
 
 .activity-calendar-cell.selected {
-  outline: 2px solid #e4edf5;
+  outline: 2px solid var(--text);
   outline-offset: 1px;
 }
 
@@ -267,7 +267,7 @@
   flex-wrap: wrap;
   gap: 14px;
   margin-top: 16px;
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -306,7 +306,7 @@
   gap: 15px;
   min-width: 0;
   padding: 16px 0;
-  border-bottom: 1px solid #354e65;
+  border-bottom: 1px solid var(--border);
   color: inherit;
   text-decoration: none;
 }
@@ -327,9 +327,9 @@
   height: 52px;
   flex-shrink: 0;
   overflow: hidden;
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   border-radius: 7px;
-  background: #172635;
+  background: var(--input-background);
   color: #e8bd68;
 }
 
@@ -348,25 +348,25 @@
 }
 
 .activity-history-info strong {
-  color: #e4edf5;
+  color: var(--text);
   font-size: 14px;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .activity-history-info > span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
 }
 
 .activity-history-info small {
-  color: #7e9ab3;
+  color: var(--muted);
   font-size: 11px;
 }
 
 .activity-history-item:hover
 .activity-history-info strong {
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .activity-history-rarity {
@@ -384,8 +384,8 @@
   flex-wrap: wrap;
   gap: 14px;
   padding-top: 18px;
-  border-top: 1px solid #354e65;
-  color: #9ab3c9;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -397,8 +397,8 @@
   padding: 10px 16px;
   border: 1px solid #42637f;
   border-radius: 6px;
-  background: #2b435a;
-  color: #66c0f4;
+  background: var(--surface-hover);
+  color: var(--accent);
   font-size: 12px;
   cursor: pointer;
 }
@@ -416,13 +416,13 @@
   padding: 16px;
   border: 1px solid #42637f;
   border-radius: 8px;
-  background: #66c0f40a;
-  color: #9ab3c9;
+  background: color-mix(in srgb, var(--accent) 3.92%, transparent);
+  color: var(--muted);
 }
 
 .activity-notice svg {
   flex-shrink: 0;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .activity-notice p {
@@ -543,12 +543,12 @@
 /* CALENDAR INTERACTION */
 
 .activity-calendar-cell:focus-visible {
-  outline: 2px solid #66c0f4;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .activity-calendar-cell.selected {
-  outline: 2px solid #66c0f4;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -570,11 +570,10 @@
   border: 1px solid #42637f;
   border-radius: 9px;
 
-  background: #172635;
-  color: #e4edf5;
+  background: var(--input-background);
+  color: var(--text);
 
-  box-shadow:
-    0 8px 30px #00000065;
+  box-shadow: 0 8px 30px #00000065;
 }
 
 /* DAY DETAILS */
@@ -584,10 +583,10 @@
   margin-top: 20px;
   padding: 18px;
 
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   border-radius: 9px;
 
-  background: #192b3c;
+  background: var(--surface);
 }
 
 .activity-day-details-preview {
@@ -610,12 +609,12 @@
   min-width: 0;
   padding-bottom: 14px;
 
-  border-bottom: 1px solid #354e65;
+  border-bottom: 1px solid var(--border);
 }
 
 .activity-day-heading > svg {
   flex-shrink: 0;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .activity-day-heading-info {
@@ -628,14 +627,14 @@
 }
 
 .activity-day-heading-info strong {
-  color: #e4edf5;
+  color: var(--text);
   font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .activity-day-heading-info span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -656,18 +655,18 @@
 
   flex-shrink: 0;
 
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   border-radius: 6px;
 
-  background: #23374b;
-  color: #9ab3c9;
+  background: var(--surface);
+  color: var(--muted);
 
   cursor: pointer;
 }
 
 .activity-day-close:hover {
   background: #304d65;
-  color: #e4edf5;
+  color: var(--text);
 }
 
 /* GAME GROUPS */
@@ -683,12 +682,12 @@
 .activity-day-game-group {
   min-width: 0;
 
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   border-radius: 8px;
 
   overflow: hidden;
 
-  background: #23374b;
+  background: var(--surface);
 }
 
 .activity-day-game-heading {
@@ -699,17 +698,17 @@
   min-width: 0;
   padding: 13px;
 
-  border-bottom: 1px solid #354e65;
+  border-bottom: 1px solid var(--border);
 
-  background: #263c51;
-  color: #e4edf5;
+  background: var(--surface-raised);
+  color: var(--text);
 
   text-decoration: none;
 }
 
 .activity-day-game-heading > svg {
   flex-shrink: 0;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .activity-day-game-heading strong {
@@ -727,7 +726,7 @@
 
   border-radius: 5px;
 
-  background: #172635;
+  background: var(--input-background);
   color: #91ba54;
 
   font-size: 12px;
@@ -756,7 +755,7 @@
   min-width: 0;
   padding: 12px 0;
 
-  border-bottom: 1px solid #354e65;
+  border-bottom: 1px solid var(--border);
 
   color: inherit;
   text-decoration: none;
@@ -768,7 +767,7 @@
 
 .activity-day-achievement-link:hover
 .activity-day-achievement-info strong {
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 /* ACHIEVEMENT ICON */
@@ -789,7 +788,7 @@
   border: 2px solid #91ba54;
   border-radius: 7px;
 
-  background: #172635;
+  background: var(--input-background);
   color: #e8bd68;
 
   box-shadow: 0 0 7px #91ba5425;
@@ -816,7 +815,7 @@
 }
 
 .activity-day-achievement-info strong {
-  color: #e4edf5;
+  color: var(--text);
   font-size: 13px;
   line-height: 1.4;
 
@@ -824,14 +823,14 @@
 }
 
 .activity-day-achievement-info > span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 11px;
 
   overflow-wrap: anywhere;
 }
 
 .activity-day-achievement-info small {
-  color: #7e9ab3;
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -907,8 +906,8 @@
 
   border-radius: 5px;
 
-  background: #263c51;
-  color: #66c0f4;
+  background: var(--surface-raised);
+  color: var(--accent);
 
   font-size: 11px;
   text-align: center;
@@ -917,7 +916,7 @@
 .activity-day-preview-hint {
   padding-top: 10px;
 
-  color: #7e9ab3;
+  color: var(--muted);
 
   font-size: 10px;
   text-align: center;
@@ -934,7 +933,7 @@
 
   padding: 24px 12px;
 
-  color: #9ab3c9;
+  color: var(--muted);
 
   text-align: center;
 }
@@ -1047,14 +1046,14 @@
   padding: 0;
   border: 1px solid #42637f;
   border-radius: 6px;
-  background: #23374b;
-  color: #66c0f4;
+  background: var(--surface);
+  color: var(--accent);
   cursor: pointer;
 }
 
 .activity-calendar-period button:hover:not(:disabled) {
   background: #304d65;
-  border-color: #66c0f4;
+  border-color: var(--accent);
 }
 
 .activity-calendar-period button:disabled {
@@ -1068,8 +1067,8 @@
   padding: 8px 12px;
   border: 1px solid #42637f;
   border-radius: 6px;
-  background: #23374b;
-  color: #e4edf5;
+  background: var(--surface);
+  color: var(--text);
   font-size: 13px;
   cursor: pointer;
 }
@@ -1084,7 +1083,7 @@
 }
 
 .activity-calendar-period-label {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -1101,14 +1100,14 @@
   gap: 12px;
   padding: 14px;
   min-width: 0;
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #192b3c;
+  background: var(--surface);
 }
 
 .activity-calendar-summary-item > svg {
   flex-shrink: 0;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .activity-calendar-summary-item:nth-child(2) > svg {
@@ -1127,19 +1126,19 @@
 }
 
 .activity-calendar-summary-item span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 11px;
 }
 
 .activity-calendar-summary-item strong {
-  color: #e4edf5;
+  color: var(--text);
   font-size: 21px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .activity-calendar-future {
-  border: 1px solid #354e6540;
+  border: 1px solid color-mix(in srgb, var(--border) 25.10%, transparent);
   border-radius: 3px;
   background: transparent;
 }

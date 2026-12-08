@@ -1,6 +1,7 @@
 import TrackerColumnSettings from "../components/tracker/TrackerColumnSettings";
 import "../styles/tracker.css";
 import { useState } from "react";
+import AppearanceSettings from "../components/AppearanceSettings";
 
 import {
   Settings as SettingsIcon,
@@ -386,6 +387,9 @@ export default function Settings() {
                 </button>
               </div>
             </>
+          ) : section === "appearance" ? (
+            <AppearanceSettings />
+
           ) : section === "library" ? (
             <div className="settings-card">
               <h3>Widok biblioteki</h3>

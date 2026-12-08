@@ -59,7 +59,7 @@
   flex-direction: column;
   gap: 13px;
   padding: 14px;
-  background: #192b3c;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 9px;
 }
@@ -97,7 +97,7 @@
   gap: 12px;
   min-width: 0;
   padding: 14px;
-  background: #223447;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
 }
@@ -155,14 +155,13 @@
   min-width: 0;
   padding: 16px;
 
-  background:
-    linear-gradient(
+  background: linear-gradient(
       145deg,
-      #263d52,
-      #223447
+      var(--surface-raised),
+      var(--surface)
     );
 
-  border: 1px solid #344b60;
+  border: 1px solid var(--border);
   border-radius: 9px;
 }
 

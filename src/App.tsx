@@ -21,6 +21,7 @@ import {
 } from "./context/SettingsProvider";
 
 import Layout from "./components/Layout";
+import AppearanceController from "./components/AppearanceController";
 
 import ScoreNotification from
   "./components/score/ScoreNotification";
@@ -135,6 +136,8 @@ export default function App() {
 
   return (
     <SettingsProvider>
+      <AppearanceController />
+
       <GameProvider>
         <ScoreProvider>
           <Routes>

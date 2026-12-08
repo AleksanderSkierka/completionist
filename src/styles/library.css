@@ -63,9 +63,9 @@
   background: linear-gradient(
     135deg,
     #253e54,
-    #13202e
+    var(--input-background)
   );
-  color: #7898b3;
+  color: var(--muted);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -85,7 +85,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  border-top: 1px solid #354b60;
+  border-top: 1px solid var(--border);
   padding: 10px 15px;
   background: #203244;
 }
@@ -105,7 +105,7 @@
 
 .card-action:hover {
   background: #ffffff0b;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .card-action-danger {
@@ -135,7 +135,7 @@
 }
 
 .empty-library-icon svg {
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .library-empty p {
@@ -163,7 +163,7 @@
   max-width: 620px;
   max-height: calc(100dvh - 48px);
   overflow-y: auto;
-  background: #1d2e40;
+  background: var(--surface);
   border: 1px solid #405a72;
   border-radius: 12px;
   box-shadow: 0 24px 80px #00000070;
@@ -177,7 +177,7 @@
   gap: 15px;
   padding: 22px 25px;
   background: #22374b;
-  border-bottom: 1px solid #354e65;
+  border-bottom: 1px solid var(--border);
 }
 
 .modal-heading {
@@ -201,7 +201,7 @@
   flex-shrink: 0;
   border-radius: 9px;
   background: #2c4b65;
-  color: #66c0f4;
+  color: var(--accent);
   display: grid;
   place-items: center;
 }
@@ -232,9 +232,9 @@
 .form-field textarea {
   width: 100%;
   min-width: 0;
-  background: #142333;
-  color: #e5edf5;
-  border: 1px solid #3b5267;
+  background: var(--input-background);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 12px 14px;
   outline: none;
@@ -244,8 +244,8 @@
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {
-  border-color: #66c0f4;
-  box-shadow: 0 0 0 2px #66c0f415;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 8.24%, transparent);
 }
 
 .form-field input::placeholder,
@@ -270,7 +270,7 @@
 }
 
 .field-hint {
-  color: #819ab0;
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -285,7 +285,7 @@
   max-height: 240px;
   overflow: hidden;
   border-radius: 8px;
-  background: #142333;
+  background: var(--input-background);
   border: 1px dashed #3c566d;
 }
 
@@ -313,7 +313,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  border-top: 1px solid #354b60;
+  border-top: 1px solid var(--border);
   padding-top: 20px;
   margin-top: 4px;
 }
@@ -342,7 +342,7 @@
 }
 
 .delete-modal-content strong {
-  color: #e5edf5;
+  color: var(--text);
 }
 
 .delete-warning {
@@ -648,7 +648,7 @@
 
 .game-list-status-badge.in-progress {
   color: var(--accent);
-  background: #66c0f418;
+  background: color-mix(in srgb, var(--accent) 9.41%, transparent);
 }
 
 .game-list-status-badge.not-started {

@@ -78,7 +78,7 @@
 }
 
 .game-map-button.primary {
-  background: #29455c;
+  background: var(--surface-hover);
   border-color: #3b6b8c;
   color: var(--map-accent);
 }
@@ -231,22 +231,22 @@
   min-height: 250px;
   padding: 30px 20px;
 
-  border: 1px dashed #354e65;
+  border: 1px dashed var(--border);
   border-radius: 8px;
 
-  background: #192b3c;
-  color: #9ab3c9;
+  background: var(--surface);
+  color: var(--muted);
 
   text-align: center;
 }
 
 .game-maps-empty > svg {
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .game-maps-empty h3 {
   margin: 0;
-  color: #e4edf5;
+  color: var(--text);
 }
 
 .game-maps-empty p {
@@ -326,7 +326,7 @@
 
 .game-map-item.active {
   border-color: var(--map-accent);
-  background: #29455c;
+  background: var(--surface-hover);
 }
 
 .game-map-select {
@@ -500,7 +500,7 @@
 
 .game-maps button:focus-visible,
 .game-maps a:focus-visible {
-  outline: 2px solid #66c0f4;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -657,7 +657,7 @@
 }
 
 .game-map-icon-button.is-active {
-  background: #29455c;
+  background: var(--surface-hover);
   border-color: var(--map-accent);
   color: var(--map-accent);
 }

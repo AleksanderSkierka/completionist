@@ -31,7 +31,7 @@
   height: 44px;
   border-radius: 50%;
   color: var(--accent);
-  background: #172635;
+  background: var(--input-background);
 }
 
 .score-profile-user-info {
@@ -148,8 +148,7 @@
   flex-direction: column;
   gap: 24px;
 
-  background:
-    radial-gradient(
+  background: radial-gradient(
       ellipse at top left,
       color-mix(
         in srgb,
@@ -160,8 +159,8 @@
     ),
     linear-gradient(
       135deg,
-      #263d52,
-      #1d2e40
+      var(--surface-raised),
+      var(--surface)
     );
 
   border: 1px solid
@@ -284,7 +283,7 @@
   height: 10px;
   overflow: hidden;
   border-radius: 20px;
-  background: #12202e;
+  background: var(--progress-background);
 }
 
 .score-progress-track--small {
@@ -436,13 +435,12 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background:
-    linear-gradient(
+  background: linear-gradient(
       145deg,
-      #263d52,
-      #223447
+      var(--surface-raised),
+      var(--surface)
     );
-  border: 1px solid #344b60;
+  border: 1px solid var(--border);
   border-radius: 9px;
 }
 
@@ -510,14 +508,14 @@
   display: flex;
   width: 100%;
   height: 13px;
-  background: #12202e;
+  background: var(--progress-background);
   overflow: hidden;
   border-radius: 20px;
 }
 
 .score-breakdown-achievements {
   height: 100%;
-  background: #66c0f4;
+  background: var(--accent);
 }
 
 .score-breakdown-bonuses {
@@ -559,7 +557,7 @@
 }
 
 .score-dot-blue {
-  background: #66c0f4;
+  background: var(--accent);
 }
 
 .score-dot-gold {
@@ -627,7 +625,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px;
-  background: #192b3c;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 7px;
 }
@@ -679,7 +677,7 @@
   gap: 12px;
   min-width: 0;
   padding: 12px;
-  background: #192b3c;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
 }
@@ -871,7 +869,7 @@
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #192b3c;
+  background: var(--surface);
   color: var(--muted);
 }
 

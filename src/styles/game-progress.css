@@ -15,7 +15,7 @@
   height: 9px;
   overflow: hidden;
   border-radius: 6px;
-  background: #354e65;
+  background: var(--border);
 }
 
 .dlc-progress-large .dlc-progress-track {
@@ -33,7 +33,7 @@
 }
 
 .dlc-progress-segment + .dlc-progress-segment {
-  box-shadow: inset 1px 0 #172635;
+  box-shadow: inset 1px 0 var(--input-background);
 }
 
 .dlc-progress-fill {
@@ -44,7 +44,7 @@
 .dlc-progress-segment
   + .dlc-progress-segment
   .dlc-progress-fill {
-  box-shadow: inset 1px 0 #172635;
+  box-shadow: inset 1px 0 var(--input-background);
 }
 
 /* LEGEND */
@@ -59,7 +59,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.4;
   min-width: 0;

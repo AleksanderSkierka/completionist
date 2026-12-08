@@ -53,14 +53,13 @@
   padding: 13px;
   margin-bottom: 24px;
 
-  background:
-    linear-gradient(
+  background: linear-gradient(
       145deg,
-      #23374b,
-      #1b2c3d
+      var(--surface),
+      var(--surface)
     );
 
-  border: 1px solid #344b60;
+  border: 1px solid var(--border);
   border-radius: 9px;
 }
 
@@ -224,8 +223,8 @@
   gap: 8px;
   padding: 9px 10px;
 
-  background: #66c0f40a;
-  border: 1px solid #66c0f420;
+  background: color-mix(in srgb, var(--accent) 3.92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 12.55%, transparent);
   border-radius: 6px;
 
   color: var(--accent);
@@ -238,9 +237,9 @@
 }
 
 .sidebar-score-profile-link:hover {
-  background: #66c0f415;
-  border-color: #66c0f450;
-  color: #b7e5ff;
+  background: color-mix(in srgb, var(--accent) 8.24%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 31.37%, transparent);
+  color: var(--accent-hover);
 }
 
 .sidebar-score-profile-link:focus-visible {

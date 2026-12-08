@@ -11,9 +11,9 @@
   max-width: 100%;
   margin-top: 12px;
   padding: 6px 9px;
-  border: 1px solid #40576d;
+  border: 1px solid var(--border);
   border-radius: 5px;
-  background: #14233380;
+  background: color-mix(in srgb, var(--input-background) 50.20%, transparent);
   color: var(--achievement-xp-color);
   font-size: 11px;
   line-height: 1.4;
@@ -35,13 +35,13 @@
 }
 
 .achievement-xp--available {
-  background: #14233380;
+  background: color-mix(in srgb, var(--input-background) 50.20%, transparent);
 }
 
 .achievement-xp-status {
   padding-left: 6px;
-  border-left: 1px solid #40576d;
-  color: #a4bbcf;
+  border-left: 1px solid var(--border);
+  color: var(--muted);
   font-size: 10px;
 }
 
@@ -62,14 +62,14 @@
   min-width: 0;
   padding-top: 14px;
   margin-top: 3px;
-  border-top: 1px solid #354e65;
+  border-top: 1px solid var(--border);
 }
 
 .game-card-xp-main {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .game-card-xp-main > svg {
@@ -84,12 +84,12 @@
 }
 
 .game-card-xp-main span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 10px;
 }
 
 .game-card-xp-main strong {
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 21px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -115,11 +115,11 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #9ab3c9;
+  color: var(--muted);
 }
 
 .game-card-xp-breakdown strong {
-  color: #c3d3e2;
+  color: var(--text);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -130,7 +130,7 @@
 }
 
 .game-card-xp--pending {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -145,8 +145,8 @@
   gap: 22px;
   min-width: 0;
   padding: 24px;
-  background: #23374b;
-  border: 1px solid #354e65;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
@@ -164,7 +164,7 @@
 .game-score-eyebrow {
   display: block;
   margin-bottom: 7px;
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -172,12 +172,12 @@
 
 .game-score-details-heading h2 {
   margin-bottom: 6px;
-  color: #e4edf5;
+  color: var(--text);
   font-size: 21px;
 }
 
 .game-score-details-heading p {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -188,10 +188,10 @@
   width: 52px;
   height: 52px;
   flex-shrink: 0;
-  border: 1px solid #66c0f430;
+  border: 1px solid color-mix(in srgb, var(--accent) 18.82%, transparent);
   border-radius: 10px;
-  background: #66c0f410;
-  color: #66c0f4;
+  background: color-mix(in srgb, var(--accent) 6.27%, transparent);
+  color: var(--accent);
 }
 
 .game-score-total {
@@ -201,12 +201,12 @@
 }
 
 .game-score-total > span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
 }
 
 .game-score-total > strong {
-  color: #66c0f4;
+  color: var(--accent);
   font-size: clamp(26px, 4vw, 40px);
   font-weight: 750;
   font-variant-numeric: tabular-nums;
@@ -224,7 +224,7 @@
   height: 12px;
   overflow: hidden;
   border-radius: 20px;
-  background: #12202e;
+  background: var(--progress-background);
 }
 
 .game-score-stacked-track > div {
@@ -234,7 +234,7 @@
 }
 
 .game-score-stacked-achievements {
-  background: #66c0f4;
+  background: var(--accent);
 }
 
 .game-score-stacked-bonuses {
@@ -253,10 +253,10 @@
   gap: 13px;
   min-width: 0;
   padding: 16px;
-  background: #192b3c;
-  border: 1px solid #354e65;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .game-score-total-card > svg {
@@ -271,7 +271,7 @@
 }
 
 .game-score-total-card span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -302,13 +302,13 @@
   gap: 16px;
   min-width: 0;
   padding: 18px;
-  background: #1c2e40;
-  border: 1px solid #354e65;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 
 .game-score-subsection h3 {
-  color: #e4edf5;
+  color: var(--text);
   font-size: 15px;
 }
 
@@ -353,7 +353,7 @@
 }
 
 .game-score-rarity-heading > strong {
-  color: #e4edf5;
+  color: var(--text);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -362,7 +362,7 @@
   height: 6px;
   overflow: hidden;
   border-radius: 20px;
-  background: #12202e;
+  background: var(--progress-background);
 }
 
 .game-score-rarity-track > div {
@@ -372,7 +372,7 @@
 }
 
 .game-score-rarity-caption {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 10px;
 }
 
@@ -393,8 +393,8 @@
   gap: 10px;
   min-width: 0;
   padding: 12px;
-  background: #172635;
-  border: 1px solid #354e65;
+  background: var(--input-background);
+  border: 1px solid var(--border);
   border-radius: 7px;
 }
 
@@ -410,7 +410,7 @@
   height: 36px;
   flex-shrink: 0;
   border-radius: 6px;
-  background: #142333;
+  background: var(--input-background);
 }
 
 .game-score-bonus-info {
@@ -422,20 +422,20 @@
 }
 
 .game-score-bonus-info > strong {
-  color: #e4edf5;
+  color: var(--text);
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .game-score-bonus-info > span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 10px;
   line-height: 1.5;
 }
 
 .game-score-bonus-info > small {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 10px;
 }
 
@@ -449,7 +449,7 @@
 }
 
 .game-score-bonus-value > strong {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -457,7 +457,7 @@
 
 .game-score-bonus-value > small {
   max-width: 85px;
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 9px;
   line-height: 1.5;
 }
@@ -474,13 +474,13 @@
 
 .game-score-status-locked {
   flex-shrink: 0;
-  color: #7898b3;
+  color: var(--muted);
 }
 
 .game-score-details-note {
   padding-top: 14px;
-  border-top: 1px solid #354e65;
-  color: #9ab3c9;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.7;
 }
@@ -497,8 +497,8 @@
   min-width: 0;
   padding: 20px;
   margin-bottom: 24px;
-  background: #23374b;
-  border: 1px solid #354e65;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 9px;
 }
 
@@ -508,10 +508,10 @@
   width: 48px;
   height: 48px;
   flex-shrink: 0;
-  background: #66c0f410;
-  border: 1px solid #66c0f430;
+  background: color-mix(in srgb, var(--accent) 6.27%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 18.82%, transparent);
   border-radius: 8px;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .achievement-overview-xp-content {
@@ -522,19 +522,19 @@
 }
 
 .achievement-overview-xp-content > span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
 }
 
 .achievement-overview-xp-content > strong {
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 27px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 .achievement-overview-xp-content > small {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.6;
 }

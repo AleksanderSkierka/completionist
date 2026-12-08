@@ -9,6 +9,7 @@ import {
 
 import App from "./App";
 import "./index.css";
+import "./styles/themes.css";
 
 createRoot(
   document.getElementById("root")!

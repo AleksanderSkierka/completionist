@@ -28,7 +28,7 @@
   border: 1px solid var(--accent);
   border-radius: 6px;
   background: #294b65;
-  color: #e4edf5;
+  color: var(--text);
   cursor: pointer;
 }
 

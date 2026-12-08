@@ -1,6 +1,6 @@
 .steam-panel {
-  background: #23374b;
-  border: 1px solid #354e65;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -13,7 +13,7 @@
   padding: 20px;
   background: transparent;
   border: none;
-  color: #e4edf5;
+  color: var(--text);
   cursor: pointer;
   text-align: left;
 }
@@ -29,7 +29,7 @@
   height: 48px;
   flex-shrink: 0;
   background: #2c4b65;
-  color: #66c0f4;
+  color: var(--accent);
   border-radius: 9px;
 }
 
@@ -44,7 +44,7 @@
 }
 
 .steam-panel-title p {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -70,21 +70,21 @@
   flex-direction: column;
   gap: 15px;
   padding: 18px;
-  background: #1b2d3e;
-  border: 1px solid #354e65;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 
 .steam-section h3 {
   font-size: 16px;
-  color: #e4edf5;
+  color: var(--text);
 }
 
 .steam-field {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  color: #b7c9da;
+  color: var(--muted);
   font-size: 13px;
   min-width: 0;
 }
@@ -94,9 +94,9 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  background: #142333;
-  color: #e4edf5;
-  border: 1px solid #40566c;
+  background: var(--input-background);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 12px 13px;
   font-size: 14px;
@@ -105,7 +105,7 @@
 
 .steam-field input:focus,
 .steam-field select:focus {
-  border-color: #66c0f4;
+  border-color: var(--accent);
 }
 
 .steam-field input:disabled {
@@ -113,7 +113,7 @@
 }
 
 .steam-muted {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.7;
 }
@@ -122,7 +122,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 13px;
   text-decoration: none;
   align-self: flex-start;
@@ -155,7 +155,7 @@
   align-items: flex-start;
   gap: 10px;
   font-size: 13px;
-  color: #b7c9da;
+  color: var(--muted);
   line-height: 1.6;
   cursor: pointer;
 }
@@ -163,7 +163,7 @@
 .steam-checkbox input {
   width: 17px;
   height: 17px;
-  accent-color: #66c0f4;
+  accent-color: var(--accent);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -190,8 +190,8 @@
 }
 
 .steam-info {
-  background: #66c0f40b;
-  border: 1px solid #66c0f430;
+  background: color-mix(in srgb, var(--accent) 4.31%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 18.82%, transparent);
   color: #a4d5f4;
 }
 
@@ -201,7 +201,7 @@
 }
 
 .steam-info a {
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .steam-warning {
@@ -241,10 +241,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #1b2d3e;
+  background: var(--surface);
   border-radius: 7px;
   padding: 14px;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .steam-last-sync > div {
@@ -254,7 +254,7 @@
 }
 
 .steam-last-sync span {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -266,8 +266,8 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  background: #1b2d3e;
-  border: 1px solid #40566c;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 20px;
 }
@@ -284,12 +284,12 @@
 }
 
 .steam-preview-heading h3 {
-  color: #e4edf5;
+  color: var(--text);
   font-size: 17px;
 }
 
 .steam-preview-heading p {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
   margin-top: 5px;
 }
@@ -305,18 +305,18 @@
   display: flex;
   flex-direction: column;
   gap: 9px;
-  background: #263b50;
+  background: var(--surface-raised);
   border-radius: 7px;
   padding: 14px;
 }
 
 .steam-stats span {
   font-size: 11px;
-  color: #9ab3c9;
+  color: var(--muted);
 }
 
 .steam-stats strong {
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 25px;
 }
 
@@ -331,7 +331,7 @@
   justify-content: space-between;
   background: transparent;
   border: none;
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 13px;
   cursor: pointer;
   padding: 8px 0;
@@ -340,7 +340,7 @@
 .steam-achievements {
   max-height: 460px;
   overflow-y: auto;
-  border: 1px solid #354e65;
+  border: 1px solid var(--border);
   border-radius: 7px;
 }
 
@@ -349,7 +349,7 @@
   align-items: flex-start;
   gap: 13px;
   padding: 14px;
-  border-bottom: 1px solid #354e65;
+  border-bottom: 1px solid var(--border);
 }
 
 .steam-achievement:last-child {
@@ -362,11 +362,11 @@
   width: 54px;
   height: 54px;
   flex-shrink: 0;
-  background: #142333;
-  border: 1px solid #40566c;
+  background: var(--input-background);
+  border: 1px solid var(--border);
   border-radius: 5px;
   overflow: hidden;
-  color: #66c0f4;
+  color: var(--accent);
 }
 
 .steam-achievement-icon img {
@@ -381,13 +381,13 @@
 }
 
 .steam-achievement-body > strong {
-  color: #e4edf5;
+  color: var(--text);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 
 .steam-achievement-body p {
-  color: #9ab3c9;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
   margin-top: 5px;
@@ -404,8 +404,8 @@
 .steam-achievement-tags span {
   font-size: 10px;
   padding: 3px 6px;
-  background: #263b50;
-  color: #9ab3c9;
+  background: var(--surface-raised);
+  color: var(--muted);
   border-radius: 4px;
 }
 
@@ -422,13 +422,13 @@
 }
 
 .steam-rarity strong {
-  color: #66c0f4;
+  color: var(--accent);
   font-size: 14px;
 }
 
 .steam-rarity span {
   font-size: 10px;
-  color: #9ab3c9;
+  color: var(--muted);
 }
 
 .steam-spin {
