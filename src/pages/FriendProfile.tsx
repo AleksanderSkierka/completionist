@@ -25,6 +25,7 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 import { useFriends } from "../hooks/useFriends";
+import { useSocialAccessRefresh } from "../hooks/useSocialAccessRefresh";
 import { useSettings } from "../hooks/useSettings";
 import { useSocialProfile } from "../hooks/useSocialProfile";
 
@@ -844,7 +845,16 @@ export default function FriendProfile() {
 
   const { user } = useAuth();
 
-  const [revision, setRevision] = useState(0);
+  const {
+    revision,
+    refresh,
+  } = useSocialAccessRefresh();
+
+  const { getRelationship } = useFriends();
+
+  const relationshipStatus = userId
+    ? getRelationship(userId)?.status ?? "none"
+    : "none";
 
   return (
     <div className="page social-profile-page">
@@ -860,9 +870,7 @@ export default function FriendProfile() {
         <button
           type="button"
           className="friends-button"
-          onClick={() =>
-            setRevision(value => value + 1)
-          }
+          onClick={refresh}
         >
           <RefreshCw size={17} />
           Odśwież
@@ -882,7 +890,7 @@ export default function FriendProfile() {
         </Link>
       ) : (
         <FriendProfileContent
-          key={`${userId}:${revision}`}
+          key={`${userId}:${revision}:${relationshipStatus}`}
           userId={userId}
         />
       )}

@@ -2,6 +2,7 @@ import TrackerColumnSettings from "../components/tracker/TrackerColumnSettings";
 import "../styles/tracker.css";
 import { useState } from "react";
 import AppearanceSettings from "../components/AppearanceSettings";
+import PrivacySettings from "../components/PrivacySettings";
 
 import {
   Settings as SettingsIcon,
@@ -130,10 +131,6 @@ const upcomingSections: Partial<
 
   integrations:
     "Centralna konfiguracja integracji Steam.",
-
-  privacy:
-    "Widoczność profilu, biblioteki, " +
-    "aktywności i zaproszeń od znajomych.",
 
   data:
     "Eksport i import biblioteki oraz " +
@@ -638,6 +635,8 @@ export default function Settings() {
                 synchronizowana z Twoim kontem.
               </p>
             </div>
+          ) : section === "privacy" ? (
+            <PrivacySettings />
           ) : section === "account" ? (
             <>
               <div className="settings-card">

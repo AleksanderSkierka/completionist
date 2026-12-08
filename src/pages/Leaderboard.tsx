@@ -17,6 +17,7 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 import { useFriends } from "../hooks/useFriends";
+import { useSocialAccessRefresh } from "../hooks/useSocialAccessRefresh";
 import { useProfile } from "../hooks/useProfile";
 
 import {
@@ -128,7 +129,10 @@ function useFriendRanking(userId: string) {
     isReady,
   } = useCompletionistScore();
 
-  const [attempt, setAttempt] = useState(0);
+  const {
+    revision: attempt,
+    refresh,
+  } = useSocialAccessRefresh();
 
   const friendIds = [
     ...new Set(
@@ -280,8 +284,7 @@ function useFriendRanking(userId: string) {
       current === null ||
       !isReady,
 
-    refresh: () =>
-      setAttempt(value => value + 1),
+    refresh,
   };
 }
 

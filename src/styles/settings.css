@@ -749,3 +749,248 @@
     min-height: 150px;
   }
 }
+
+/* =========================================
+   PRIVACY SETTINGS
+   ========================================= */
+
+.privacy-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.privacy-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.privacy-header-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+}
+
+.privacy-header h3 {
+  margin: 0 0 6px;
+}
+
+.privacy-header p {
+  margin: 0;
+}
+
+.privacy-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  color: var(--muted);
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.privacy-summary svg {
+  color: var(--accent);
+}
+
+.privacy-summary strong {
+  color: var(--text);
+}
+
+.privacy-sections {
+  display: flex;
+  flex-direction: column;
+}
+
+.privacy-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 19px 0;
+}
+
+.privacy-sections .privacy-row:not(:last-child) {
+  border-bottom: 1px solid var(--border);
+}
+
+.privacy-row-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  color: var(--accent);
+  background: var(--input-background);
+  border-radius: 8px;
+}
+
+.privacy-row-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.privacy-row-info label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.privacy-row-info p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.privacy-select {
+  width: 185px;
+  flex-shrink: 0;
+  padding: 11px 12px;
+  color: var(--text);
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.privacy-select:hover {
+  border-color: var(--accent);
+}
+
+.privacy-select:focus-visible,
+.privacy-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.privacy-select:disabled,
+.privacy-switch:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* FRIEND REQUEST SWITCH */
+
+.privacy-switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--progress-background);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.privacy-switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.privacy-switch.enabled {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.privacy-switch.enabled span {
+  transform: translateX(20px);
+  background: var(--accent-contrast);
+}
+
+/* PRIVACY INFORMATION */
+
+.privacy-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.privacy-notice > svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.privacy-notice strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.privacy-notice p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* COMPACT MODE */
+
+:root[data-compact="true"] .privacy-settings {
+  gap: 12px;
+}
+
+:root[data-compact="true"] .privacy-row {
+  padding: 12px 0;
+}
+
+:root[data-compact="true"] .privacy-notice {
+  padding: 10px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .privacy-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .privacy-row-info {
+    flex-basis: calc(100% - 55px);
+  }
+
+  .privacy-select {
+    width: calc(100% - 52px);
+    margin-left: 52px;
+  }
+
+  .privacy-switch {
+    margin-left: 52px;
+  }
+
+  .privacy-header-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .privacy-header {
+    gap: 12px;
+  }
+}
