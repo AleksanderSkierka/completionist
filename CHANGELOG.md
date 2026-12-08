@@ -9,6 +9,112 @@ Projekt wykorzystuje Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.2.0] – Game Management, Personalisation & Social Update
+
+### Dodano
+
+#### Game Management
+
+- Game Tracker z widokiem tabeli i tablicą Kanban.
+- Przeciąganie gier pomiędzy statusami.
+- Listę życzeń oraz status wstrzymanej gry.
+- Priorytety gier.
+- Konfigurowalne kolumny tabeli.
+- Rozwijane listy osiągnięć.
+- Panel szczegółów gry.
+- Operacje zbiorcze.
+- Zapisywanie własnych filtrów.
+- Widok listy biblioteki.
+- Sortowanie biblioteki według XP.
+- Przeglądanie historycznych lat kalendarza aktywności.
+
+#### Personalisation
+
+- Centralny panel ustawień aplikacji.
+- Cztery motywy interfejsu.
+- Sześć kolorów akcentu.
+- Tryb kompaktowy.
+- Konfigurację animacji.
+- Wybór domyślnej strony startowej.
+- Preferencje biblioteki i osiągnięć.
+- Konfigurację powiadomień gamifikacji.
+- Preferencje integracji Steam.
+- Synchronizację ustawień pomiędzy urządzeniami.
+
+#### Social
+
+- Rozbudowane profile użytkowników.
+- Awatary, banery i BIO.
+- Unikalne sześciocyfrowe identyfikatory.
+- Wyróżnione gry i odznaki.
+- Wyszukiwanie znajomych.
+- System zaproszeń do znajomych.
+- Przeglądanie udostępnionych profili.
+- Biblioteki i osiągnięcia znajomych.
+- Galerie odznak znajomych.
+- Kalendarze aktywności znajomych.
+- Udostępniane listy życzeń.
+- Rankingi znajomych według XP, gier,
+  osiągnięć oraz odznak.
+
+#### Privacy and Security
+
+- Ustawienia widoczności poszczególnych sekcji.
+- Blokowanie nowych zaproszeń.
+- Reguły Firestore dla danych społecznościowych.
+- Oddzielne dokumenty danych społecznościowych.
+- Okresową weryfikację dostępu do danych znajomych.
+
+### Zmieniono
+
+- Rozszerzono bibliotekę o zapamiętywanie sortowania.
+- Rozbudowano profil systemu gamifikacji.
+- Dostosowano interfejs do wielu motywów.
+- Rozszerzono kalendarz aktywności o wybór roku.
+- Wyłączono gry z listy życzeń ze statystyk
+  posiadanej biblioteki i punktacji XP.
+- Rozdzielono adres startowy aplikacji od Dashboardu.
+- Rozszerzono import osiągnięć Steam na gry
+  przypisane do innych platform.
+- Podłączono preferencje języka i synchronizacji Steam.
+- Rozszerzono ustawienia wyświetlania osiągnięć.
+- Dodano konfigurowalny czas powiadomień.
+
+### Znane ograniczenia
+
+- Ranking nie zapewnia ochrony przed celowym
+  fałszowaniem własnej punktacji.
+- Zmiany prywatności nie usuwają danych
+  wcześniej pobranych przez innych użytkowników.
+- Identyfikatory wyróżnionych elementów mogą być
+  dostępne w udostępnionym profilu.
+- Automatyczna weryfikacja dostępu może resetować
+  stan aktualnie przeglądanej zakładki profilu.
+- Ochrona przed spoilerami nie obejmuje wszystkich
+  możliwych widoków aplikacji.
+- Potwierdzanie cofnięcia osiągnięcia nie obejmuje
+  wszystkich operacji zbiorczych.
+- Import osiągnięć innych platform nie synchronizuje
+  rzeczywistego postępu tych platform.
+- Listy osiągnięć mogą różnić się między platformami.
+- Nie przeprowadzono formalnego audytu bezpieczeństwa.
+
+### Poza zakresem aktualizacji
+
+- Pełne kopie zapasowe danych.
+- Globalny import i eksport danych użytkownika.
+- Integracja PlayStation Network.
+- Automatyczna synchronizacja postępu Epic Games i GOG.
+
+### Status wydania
+
+- Feature Complete: zakończono.
+- Weryfikacja funkcjonalna: potwierdzona przez użytkownika
+  podczas implementacji poszczególnych etapów.
+- Production Release: w przygotowaniu.
+
+---
+
 ## [1.1.0] – Gamification Update - 07.12.2026
 
 ### Dodano

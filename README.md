@@ -15,12 +15,11 @@ System gamifikacji pozwala zdobywać punkty doświadczenia
 oraz monitorować własny rozwój na drodze do ukończenia
 gier w 100%.
 
-![Version](https://img.shields.io/badge/version-1.1.0-brightgreen)
+![Version](https://img.shields.io/badge/version-1.2.0-brightgreen)
 ![React](https://img.shields.io/badge/React-TypeScript-61DAFB)
 ![Firebase](https://img.shields.io/badge/Database-Firebase-FFCA28)
 ![Deployment](https://img.shields.io/badge/Deployment-Vercel-black)
-![Status](https://img.shields.io/badge/status-stable-brightgreen)
-![QA](https://img.shields.io/badge/QA-812%2F812-brightgreen)
+![Status](https://img.shields.io/badge/status-release_candidate-blue)
 
 ## Wersja produkcyjna
 
@@ -30,6 +29,176 @@ Dostęp do aplikacji wymaga autoryzacji.
 
 Każdy zalogowany użytkownik posiada niezależną bibliotekę
 gier, osiągnięć, roadmap oraz map.
+
+## Nowości w wersji 1.2.0
+
+### Game Management, Personalisation & Social Update
+
+Aktualizacja rozszerza Completionist o zaawansowane
+zarządzanie biblioteką, personalizację interfejsu
+oraz funkcje społecznościowe.
+
+### Game Tracker
+
+- Widok tabeli inspirowany systemami zarządzania zadaniami.
+- Tablica Kanban z obsługą przeciągania gier.
+- Pięć statusów: lista życzeń, do zagrania, w trakcie,
+  wstrzymane i ukończone.
+- Trzy poziomy priorytetów.
+- Konfigurowalne kolumny tabeli.
+- Rozwijanie list osiągnięć.
+- Panel szczegółów gry.
+- Zbiorcza zmiana statusów i priorytetów.
+- Zapisywanie własnych filtrów.
+
+Status gry w Game Trackerze jest niezależny od procentowego
+postępu zdobywania osiągnięć.
+
+### Lista życzeń
+
+- Zarządzanie grami planowanymi do zakupu.
+- Import informacji o osiągnięciach.
+- Przenoszenie gier do właściwej biblioteki.
+- Niezależne ustawienia prywatności.
+
+Gry znajdujące się na liście życzeń nie zwiększają
+punktacji XP ani statystyk posiadanej biblioteki.
+
+### Rozszerzona biblioteka
+
+- Widok kafelków oraz widok listy.
+- Sortowanie według nazwy, postępu, XP i daty dodania.
+- Rosnący i malejący kierunek sortowania.
+- Opcjonalne ukrywanie ukończonych gier.
+- Opcjonalne wyświetlanie punktów XP.
+- Zapamiętywanie preferencji użytkownika.
+
+### Kalendarz aktywności
+
+- Widok ostatnich 365 dni.
+- Przeglądanie pełnych lat kalendarzowych.
+- Wybór historycznego roku aktywności.
+- Podsumowanie aktywności dla wybranego okresu.
+
+### Personalizacja
+
+Cztery motywy interfejsu:
+
+- Steam.
+- OLED.
+- Light.
+- Midnight.
+
+Sześć kolorów akcentu:
+
+- Niebieski.
+- Zielony.
+- Fioletowy.
+- Złoty.
+- Czerwony.
+- Turkusowy.
+
+Dodatkowo dostępny jest tryb kompaktowy
+oraz możliwość ograniczenia animacji interfejsu.
+
+### Profile użytkowników
+
+- Własna nazwa wyświetlana.
+- Awatar i baner profilu.
+- Opis BIO.
+- Unikalny sześciocyfrowy identyfikator.
+- Wyróżnione ulubione gry.
+- Wyróżnione odznaki.
+- Informacja o dacie dołączenia.
+- Integracja z systemem gamifikacji.
+
+### Znajomi
+
+- Wyszukiwanie użytkowników według identyfikatora.
+- Wysyłanie i odbieranie zaproszeń.
+- Akceptowanie, odrzucanie i anulowanie zaproszeń.
+- Zarządzanie listą znajomych.
+- Przeglądanie udostępnionych profili.
+- Przeglądanie bibliotek, osiągnięć i odznak.
+- Kalendarze aktywności znajomych.
+- Udostępniane listy życzeń.
+
+### Rankingi znajomych
+
+Porównywanie graczy według:
+
+- Łącznej liczby punktów XP.
+- Liczby ukończonych gier.
+- Liczby zdobytych osiągnięć.
+- Liczby odblokowanych odznak.
+
+Ranking uwzględnia ustawienia prywatności użytkowników.
+
+### Prywatność
+
+Niezależna konfiguracja widoczności:
+
+- Profilu.
+- Biblioteki.
+- Osiągnięć i statystyk.
+- Aktywności.
+- Listy życzeń.
+
+Dostępne poziomy widoczności to wszyscy zalogowani
+użytkownicy, znajomi oraz tylko właściciel.
+
+Dostęp do niektórych danych wymaga jednoczesnego
+spełnienia kilku ustawień prywatności.
+
+Możliwe jest również blokowanie nowych zaproszeń.
+
+### Ustawienia aplikacji
+
+- Wybór domyślnej strony startowej.
+- Personalizacja wyglądu.
+- Preferencje biblioteki i Game Trackera.
+- Domyślny okres kalendarza aktywności.
+- Preferencje wyświetlania osiągnięć.
+- Ochrona przed spoilerami na kartach osiągnięć.
+- Konfiguracja powiadomień gamifikacji.
+- Czas wyświetlania powiadomień.
+- Domyślny język importu Steam.
+- Preferencje synchronizacji postępu Steam.
+- Ustawienia prywatności.
+- Przywracanie domyślnych ustawień.
+
+Ustawienia są synchronizowane za pomocą Cloud Firestore.
+
+### Rozszerzona integracja Steam
+
+Możliwe jest importowanie informacji o osiągnięciach
+Steam również do gier przypisanych do innych platform,
+takich jak Epic Games lub GOG.
+
+Import nie wymaga posiadania gry na Steam, jeżeli
+pobierane są wyłącznie publiczne informacje o osiągnięciach.
+
+Postęp gier z innych platform jest zarządzany ręcznie.
+Listy osiągnięć mogą różnić się pomiędzy platformami.
+
+### Ograniczenia funkcji społecznościowych
+
+- Ranking bazuje na danych obliczanych przez klienta
+  aplikacji i nie jest systemem antycheat.
+- Nick, awatar i identyfikator pozostają dostępne
+  dla zalogowanych użytkowników znających identyfikator
+  odpowiedniego dokumentu.
+- Identyfikatory wyróżnionych gier i odznak mogą być
+  dostępne w udostępnionym dokumencie profilu.
+- Zmiana prywatności nie usuwa danych wcześniej
+  pobranych lub skopiowanych przez innego użytkownika.
+- Widoki społecznościowe okresowo weryfikują dostęp.
+- Reguły Firestore nie przeszły formalnego audytu
+  bezpieczeństwa ani pełnych testów emulatora.
+- Pełny system kopii zapasowych nie należy do zakresu
+  aktualizacji 1.2.0.
+
+---
 
 ## Funkcjonalności
 
