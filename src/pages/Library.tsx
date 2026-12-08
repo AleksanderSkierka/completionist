@@ -8,9 +8,16 @@ import {
   Trash2,
   AlertTriangle,
   X,
+  LayoutGrid,
+  List,
 } from "lucide-react";
 
 import GameCard from "../components/GameCard";
+import GameListItem from "../components/GameListItem";
+
+import { useSettings } from "../hooks/useSettings";
+
+import type { LibraryView } from "../types/settings";
 import GameForm from "../components/GameForm";
 
 import { useGames } from "../context/GameContext";
@@ -33,6 +40,28 @@ export default function Library() {
     editGame,
     removeGame,
   } = useGames();
+
+  const {
+    settings,
+    loading: settingsLoading,
+    saving: settingsSaving,
+    error: settingsError,
+    updateSettings,
+  } = useSettings();
+
+  const view = settings.library.view;
+
+  async function changeView(nextView: LibraryView) {
+    if (nextView === view) return;
+
+    try {
+      await updateSettings("library", {
+        view: nextView,
+      });
+    } catch {
+      // Błąd obsługiwany przez SettingsProvider.
+    }
+  }
 
   const [search, setSearch] = useState("");
   const [platform, setPlatform] = useState("all");
@@ -317,10 +346,59 @@ export default function Library() {
             </select>
           </div>
 
-          <div className="results-count">
-            Wyświetlono {filteredGames.length}
-            {" "}z {games.length} gier
+          <div className="library-results-toolbar">
+            <div className="results-count">
+              Wyświetlono {filteredGames.length}
+              {" "}z {games.length} gier
+            </div>
+
+            <div
+              className="library-view-switch"
+              role="group"
+              aria-label="Widok biblioteki"
+            >
+              <button
+                type="button"
+                title="Widok kafelków"
+                aria-pressed={view === "grid"}
+                disabled={settingsLoading || settingsSaving}
+                className={
+                  view === "grid"
+                    ? "active"
+                    : ""
+                }
+                onClick={() => void changeView("grid")}
+              >
+                <LayoutGrid size={17} />
+                <span>Kafelki</span>
+              </button>
+
+              <button
+                type="button"
+                title="Widok listy"
+                aria-pressed={view === "list"}
+                disabled={settingsLoading || settingsSaving}
+                className={
+                  view === "list"
+                    ? "active"
+                    : ""
+                }
+                onClick={() => void changeView("list")}
+              >
+                <List size={18} />
+                <span>Lista</span>
+              </button>
+            </div>
           </div>
+
+          {settingsError && (
+            <p
+              className="library-settings-error"
+              role="alert"
+            >
+              {settingsError}
+            </p>
+          )}
         </>
       )}
 
@@ -346,16 +424,29 @@ export default function Library() {
           </button>
         </div>
       ) : filteredGames.length > 0 ? (
-        <div className="games-grid">
-          {filteredGames.map((game) => (
-            <GameCard
-              key={game.id}
-              game={game}
-              onEdit={openEditForm}
-              onDelete={openDeleteDialog}
-            />
-          ))}
-        </div>
+        view === "grid" ? (
+          <div className="games-grid">
+            {filteredGames.map((game) => (
+              <GameCard
+                key={game.id}
+                game={game}
+                onEdit={openEditForm}
+                onDelete={openDeleteDialog}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="games-list">
+            {filteredGames.map((game) => (
+              <GameListItem
+                key={game.id}
+                game={game}
+                onEdit={openEditForm}
+                onDelete={openDeleteDialog}
+              />
+            ))}
+          </div>
+        )
       ) : (
         <div className="empty-state">
           <Search size={42} />

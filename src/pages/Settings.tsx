@@ -31,6 +31,7 @@ import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../hooks/useSettings";
 
 import "../styles/settings.css";
+import "../styles/library.css";
 
 const categories = [
   {
@@ -383,6 +384,98 @@ export default function Settings() {
                 </button>
               </div>
             </>
+          ) : section === "library" ? (
+            <div className="settings-card">
+              <h3>Widok biblioteki</h3>
+
+              <p>
+                Wybierz sposób wyświetlania
+                gier w swojej bibliotece.
+              </p>
+
+              <div
+                className="settings-library-views"
+                role="group"
+                aria-label="Domyślny widok biblioteki"
+              >
+                <button
+                  type="button"
+                  disabled={loading || saving}
+                  aria-pressed={
+                    settings.library.view === "grid"
+                  }
+                  className={
+                    `settings-library-view ${
+                      settings.library.view === "grid"
+                        ? "active"
+                        : ""
+                    }`
+                  }
+                  onClick={() => {
+                    void updateSettings("library", {
+                      view: "grid",
+                    }).catch(() => {});
+                  }}
+                >
+                  <div className="settings-view-preview grid-preview">
+                    {Array.from(
+                      { length: 6 },
+                      (_, index) => (
+                        <span key={index} />
+                      )
+                    )}
+                  </div>
+
+                  <strong>Kafelki</strong>
+
+                  <span>
+                    Duże okładki i szczegóły gier
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={loading || saving}
+                  aria-pressed={
+                    settings.library.view === "list"
+                  }
+                  className={
+                    `settings-library-view ${
+                      settings.library.view === "list"
+                        ? "active"
+                        : ""
+                    }`
+                  }
+                  onClick={() => {
+                    void updateSettings("library", {
+                      view: "list",
+                    }).catch(() => {});
+                  }}
+                >
+                  <div className="settings-view-preview list-preview">
+                    {Array.from(
+                      { length: 4 },
+                      (_, index) => (
+                        <span key={index} />
+                      )
+                    )}
+                  </div>
+
+                  <strong>Lista</strong>
+
+                  <span>
+                    Kompaktowe wiersze z postępem
+                  </span>
+                </button>
+              </div>
+
+              <p>
+                Wybrany widok jest automatycznie
+                zapisywany na Twoim koncie.
+                Możesz go również zmienić
+                bezpośrednio w bibliotece.
+              </p>
+            </div>
           ) : section === "activity" ? (
             <div className="settings-card">
               <h3>Kalendarz aktywności</h3>
