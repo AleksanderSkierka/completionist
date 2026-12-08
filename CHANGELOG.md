@@ -9,7 +9,7 @@ Projekt wykorzystuje Semantic Versioning.
 
 ## [Unreleased]
 
-## [1.2.0] – Game Management, Personalisation & Social Update
+## [1.2.0] – 2026-12-08 – Game Management, Personalisation & Social Update
 
 ### Dodano
 
@@ -111,7 +111,7 @@ Projekt wykorzystuje Semantic Versioning.
 - Feature Complete: zakończono.
 - Weryfikacja funkcjonalna: potwierdzona przez użytkownika
   podczas implementacji poszczególnych etapów.
-- Production Release: w przygotowaniu.
+- Production Release: zakończono pomyślnie (08.12.2026).
 
 ---
 

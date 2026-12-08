@@ -19,7 +19,7 @@ gier w 100%.
 ![React](https://img.shields.io/badge/React-TypeScript-61DAFB)
 ![Firebase](https://img.shields.io/badge/Database-Firebase-FFCA28)
 ![Deployment](https://img.shields.io/badge/Deployment-Vercel-black)
-![Status](https://img.shields.io/badge/status-release_candidate-blue)
+![Status](https://img.shields.io/badge/status-stable-brightgreen)
 
 ## Wersja produkcyjna
 
