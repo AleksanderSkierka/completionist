@@ -14,6 +14,7 @@ import {
   Menu,
   X,
   UserCircle,
+  Users,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -30,6 +31,11 @@ const navigation = [
     label: "Mój profil",
     path: "/profile",
     icon: UserCircle,
+  },
+  {
+    label: "Znajomi",
+    path: "/friends",
+    icon: Users,
   },
   {
     label: "Biblioteka",
@@ -64,10 +70,12 @@ const navigation = [
 ];
 
 import { useProfile } from "../hooks/useProfile";
+import { useFriends } from "../hooks/useFriends";
 
 export default function Layout() {
   const { user, demoMode, logout } = useAuth();
   const { profile, images } = useProfile();
+  const { summary } = useFriends();
 
   const [menuOpen, setMenuOpen] =
     useState(false);
@@ -145,6 +153,18 @@ export default function Layout() {
                 <Icon size={19} />
 
                 <span>{item.label}</span>
+
+                {item.path === "/friends" &&
+                  summary.incomingCount > 0 && (
+                    <span
+                      className="nav-friends-count"
+                      aria-label={`${summary.incomingCount} oczekujących zaproszeń`}
+                    >
+                      {summary.incomingCount > 99
+                        ? "99+"
+                        : summary.incomingCount}
+                    </span>
+                  )}
               </NavLink>
             );
           })}
