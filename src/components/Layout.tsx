@@ -15,6 +15,7 @@ import {
   X,
   UserCircle,
   Users,
+  Medal,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -36,6 +37,11 @@ const navigation = [
     label: "Znajomi",
     path: "/friends",
     icon: Users,
+  },
+  {
+    label: "Ranking",
+    path: "/leaderboard",
+    icon: Medal,
   },
   {
     label: "Biblioteka",

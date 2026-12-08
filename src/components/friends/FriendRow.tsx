@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import "../../styles/social-profile.css";
 
 import {
   Check,
@@ -82,18 +84,39 @@ export default function FriendRow({
 
   return (
     <div className="friend-row">
-      <FriendAvatar
-        avatar={identity?.avatar}
-        name={name}
-      />
+      {isFriend ? (
+        <Link
+          to={`/friends/${otherUserId}`}
+          className="friend-profile-link"
+          title={`Zobacz profil: ${name}`}
+        >
+          <FriendAvatar
+            avatar={identity?.avatar}
+            name={name}
+          />
 
-      <div className="friend-row-info">
-        <strong>{name}</strong>
+          <div className="friend-row-info">
+            <strong>{name}</strong>
+            <span>
+              ID: {identity?.friendCode ?? "—"}
+            </span>
+          </div>
+        </Link>
+      ) : (
+        <div className="friend-profile-link">
+          <FriendAvatar
+            avatar={identity?.avatar}
+            name={name}
+          />
 
-        <span>
-          ID: {identity?.friendCode ?? "—"}
-        </span>
-      </div>
+          <div className="friend-row-info">
+            <strong>{name}</strong>
+            <span>
+              ID: {identity?.friendCode ?? "—"}
+            </span>
+          </div>
+        </div>
+      )}
 
       <div className="friend-row-actions">
         {isFriend ? (

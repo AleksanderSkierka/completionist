@@ -1,0 +1,916 @@
+/* =========================================
+   SOCIAL PROFILE
+   ========================================= */
+
+.social-profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.social-profile-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.social-profile-toolbar a {
+  text-decoration: none;
+}
+
+.social-profile-header {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.social-profile-banner {
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  min-height: 120px;
+  max-height: 300px;
+  background: linear-gradient(
+    135deg,
+    var(--surface-raised),
+    var(--input-background)
+  );
+}
+
+.social-profile-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.social-profile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+}
+
+.social-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.social-profile-avatar {
+  margin-top: -50px;
+  flex-shrink: 0;
+}
+
+.social-profile-avatar .friend-avatar {
+  width: 112px;
+  height: 112px;
+  border: 4px solid var(--surface);
+  border-radius: 12px;
+}
+
+.social-profile-avatar svg {
+  width: 65px;
+  height: 65px;
+}
+
+.social-profile-name {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+
+.social-profile-name h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 28px;
+  overflow-wrap: anywhere;
+}
+
+.social-profile-name > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.social-profile-name .social-friend-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--success);
+}
+
+.social-level-circle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.social-profile-bio {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.social-joined-date,
+.social-muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.social-success {
+  color: var(--success);
+  flex-shrink: 0;
+}
+
+.social-private-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* LEVEL PROGRESS */
+
+.social-level-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.social-level-label,
+.social-game-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.social-level-label {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.social-level-label strong {
+  color: var(--accent);
+}
+
+.social-progress-track {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--progress-background);
+}
+
+.social-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+.social-progress-fill.completed {
+  background: var(--success);
+}
+
+/* STATISTICS */
+
+.social-statistics {
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.social-statistic {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.social-statistic svg {
+  color: var(--accent);
+}
+
+.social-statistic strong {
+  color: var(--text);
+  font-size: 29px;
+  font-weight: 700;
+}
+
+.social-statistic span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* SECTIONS */
+
+.social-profile-page .friends-panel h2 {
+  margin: 0;
+  font-size: 19px;
+  color: var(--text);
+}
+
+.social-section-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 25px 15px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.social-section-message p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* GAME LIST */
+
+.social-game {
+  overflow: hidden;
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.social-game-main {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 14px;
+}
+
+.social-game-cover {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.social-game-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.social-game-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+}
+
+.social-game-info strong {
+  color: var(--text);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.social-game-info span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.social-game-info .social-progress-track {
+  height: 6px;
+}
+
+.social-game-percentage {
+  color: var(--accent);
+  font-size: 15px;
+}
+
+.social-game-percentage.completed {
+  color: var(--success);
+}
+
+/* FAVORITE GAMES */
+
+.social-favorite-games {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(160px, 1fr));
+  gap: 15px;
+}
+
+.social-favorite-game {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  min-width: 0;
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.social-favorite-game .social-game-cover {
+  width: 100%;
+}
+
+.social-favorite-game strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.social-favorite-game span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ACHIEVEMENTS */
+
+.social-achievement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  border-top: 1px solid var(--border);
+}
+
+.social-achievement {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--surface);
+  border-radius: 6px;
+}
+
+.social-achievement-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--input-background);
+  color: var(--accent);
+}
+
+.social-achievement-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.social-achievement-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.social-achievement-info strong {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.social-achievement-info p {
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.social-achievement-info span {
+  color: var(--success);
+  font-size: 11px;
+}
+
+/* BADGES */
+
+.social-badge-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 360px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.social-badge-summary svg {
+  color: var(--accent);
+}
+
+.social-badge-summary strong {
+  font-size: 30px;
+}
+
+.social-badge-summary span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* FRIEND PROFILE LINKS */
+
+.friend-profile-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.friend-profile-link:hover
+.friend-row-info strong {
+  color: var(--accent);
+}
+
+a.friend-profile-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 5px;
+}
+
+/* COMPACT MODE */
+
+:root[data-compact="true"] .social-profile-page {
+  gap: 14px;
+}
+
+:root[data-compact="true"] .social-statistic,
+:root[data-compact="true"] .social-profile-body {
+  padding: 15px;
+}
+
+:root[data-compact="true"] .social-game-main {
+  padding: 9px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+  .social-statistics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .social-profile-page {
+    gap: 15px;
+  }
+
+  .social-profile-body {
+    padding: 15px;
+  }
+
+  .social-profile-identity {
+    gap: 12px;
+  }
+
+  .social-profile-avatar {
+    margin-top: -35px;
+  }
+
+  .social-profile-avatar .friend-avatar {
+    width: 75px;
+    height: 75px;
+  }
+
+  .social-profile-avatar svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .social-profile-name h1 {
+    font-size: 21px;
+  }
+
+  .social-level-circle {
+    width: 43px;
+    height: 43px;
+    font-size: 17px;
+  }
+
+  .social-statistic {
+    padding: 14px;
+  }
+
+  .social-statistic strong {
+    font-size: 23px;
+  }
+
+  .social-game-main {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .social-game-cover {
+    width: 65px;
+  }
+
+  .social-game-percentage {
+    font-size: 12px;
+  }
+
+  .social-game-main > button {
+    padding: 7px;
+  }
+
+  .social-achievement-list {
+    padding: 8px;
+  }
+
+  .social-achievement {
+    padding: 9px;
+  }
+}
+/* =========================================
+   SOCIAL ACTIVITY CALENDAR
+   ========================================= */
+
+.social-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.social-activity-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.social-activity-navigation {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.social-activity-navigation select {
+  padding: 9px 12px;
+  color: var(--text);
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.social-activity-navigation button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.social-activity-summary {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.social-activity-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 17px;
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.social-activity-summary svg {
+  color: var(--accent);
+}
+
+.social-activity-summary strong {
+  font-size: 26px;
+  color: var(--text);
+}
+
+.social-activity-summary span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.social-calendar-scroll {
+  overflow-x: auto;
+  padding: 6px 3px 12px;
+}
+
+.social-calendar-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: max-content;
+}
+
+.social-calendar-weekdays {
+  display: grid;
+  grid-template-rows: repeat(7, 13px);
+  gap: 4px;
+  padding-top: 23px;
+}
+
+.social-calendar-weekdays span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 13px;
+}
+
+.social-calendar-content {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.social-calendar-months {
+  display: grid;
+  gap: 4px;
+  height: 16px;
+}
+
+.social-calendar-months span {
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.social-calendar-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 13px);
+  grid-auto-flow: column;
+  gap: 4px;
+}
+
+.social-calendar-day {
+  display: block;
+  width: 13px;
+  height: 13px;
+  min-width: 13px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.social-calendar-day.level-0 {
+  background: var(--progress-background);
+}
+
+.social-calendar-day.level-1 {
+  background: color-mix(
+    in srgb,
+    var(--success) 25%,
+    var(--progress-background)
+  );
+}
+
+.social-calendar-day.level-2 {
+  background: color-mix(
+    in srgb,
+    var(--success) 50%,
+    var(--progress-background)
+  );
+}
+
+.social-calendar-day.level-3 {
+  background: color-mix(
+    in srgb,
+    var(--success) 75%,
+    var(--progress-background)
+  );
+}
+
+.social-calendar-day.level-4 {
+  background: var(--success);
+}
+
+.social-calendar-day.selected,
+button.social-calendar-day:hover,
+button.social-calendar-day:focus-visible {
+  outline: 1px solid var(--text);
+  outline-offset: 2px;
+}
+
+.social-calendar-day.future {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.social-calendar-legend {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.social-calendar-legend .social-calendar-day {
+  cursor: default;
+}
+
+.social-calendar-selection {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.social-calendar-selection svg {
+  color: var(--accent);
+}
+
+.social-calendar-selection > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.social-calendar-selection span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* =========================================
+   SOCIAL BADGE GALLERY
+   ========================================= */
+
+.social-badge-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.social-badge-gallery h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.social-badge-overview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 20px;
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.social-badge-overview svg {
+  color: var(--accent);
+}
+
+.social-badge-overview > div:not(
+  .social-progress-track
+) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 5px;
+}
+
+.social-badge-overview strong {
+  font-size: 23px;
+}
+
+.social-badge-overview span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.social-badge-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(180px, 1fr));
+  gap: 13px;
+}
+
+.social-badge-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 14px;
+  text-align: center;
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.social-badge-card.locked {
+  opacity: 0.65;
+}
+
+.social-badge-card.unlocked {
+  border-color: var(--accent-border);
+}
+
+.social-badge-icon {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border: 2px solid;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.social-badge-card > strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.social-badge-tier {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.social-badge-card p {
+  margin: 0;
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.social-badge-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.social-badge-status.unlocked {
+  color: var(--success);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .social-activity-summary {
+    gap: 7px;
+  }
+
+  .social-activity-summary > div {
+    padding: 10px;
+  }
+
+  .social-activity-summary strong {
+    font-size: 21px;
+  }
+
+  .social-activity-summary span {
+    font-size: 10px;
+  }
+
+  .social-badge-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .social-badge-card {
+    padding: 13px 9px;
+  }
+
+  .social-badge-icon {
+    width: 52px;
+    height: 52px;
+  }
+}

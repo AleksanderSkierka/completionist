@@ -29,6 +29,12 @@ import AppearanceController from "./components/AppearanceController";
 import ScoreNotification from
   "./components/score/ScoreNotification";
 
+import SocialSyncController from
+  "./components/social/SocialSyncController";
+
+import SocialLibrarySyncController from
+  "./components/social/SocialLibrarySyncController";
+
 /* LAZY LOADING STRON */
 
 const Dashboard = lazy(
@@ -41,6 +47,14 @@ const Profile = lazy(
 
 const Friends = lazy(
   () => import("./pages/Friends")
+);
+
+const Leaderboard = lazy(
+  () => import("./pages/Leaderboard")
+);
+
+const FriendProfile = lazy(
+  () => import("./pages/FriendProfile")
 );
 
 const Library = lazy(
@@ -179,6 +193,24 @@ export default function App() {
                   />
 
                   <Route
+                    path="leaderboard"
+                    element={
+                      <Suspense fallback={<PageLoading />}>
+                        <Leaderboard />
+                      </Suspense>
+                    }
+                  />
+
+                  <Route
+                    path="friends/:userId"
+                    element={
+                      <Suspense fallback={<PageLoading />}>
+                        <FriendProfile />
+                      </Suspense>
+                    }
+                  />
+
+                  <Route
                     path="library"
                     element={
                       <Suspense fallback={<PageLoading />}>
@@ -253,6 +285,8 @@ export default function App() {
                 </Route>
               </Routes>
 
+              <SocialSyncController />
+              <SocialLibrarySyncController />
               <ScoreNotification />
             </ScoreProvider>
           </GameProvider>

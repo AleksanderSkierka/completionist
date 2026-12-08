@@ -1,0 +1,481 @@
+/* =========================================
+   LEADERBOARD
+   ========================================= */
+
+.leaderboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.leaderboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.leaderboard-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.leaderboard-heading > svg {
+  color: var(--warning);
+  flex-shrink: 0;
+}
+
+.leaderboard-heading h1 {
+  margin: 0;
+  font-size: 28px;
+  color: var(--text);
+}
+
+.leaderboard-heading p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* =========================================
+   METRIC SELECTOR
+   ========================================= */
+
+.leaderboard-metrics {
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.leaderboard-metric {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 17px 12px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.leaderboard-metric:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.leaderboard-metric.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* =========================================
+   PODIUM
+   ========================================= */
+
+.leaderboard-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18px;
+  padding-top: 15px;
+}
+
+.leaderboard-podium-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  max-width: 320px;
+  min-width: 0;
+  min-height: 235px;
+  gap: 10px;
+  padding: 22px 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid;
+  border-radius: 12px;
+  text-decoration: none;
+  text-align: center;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+
+.leaderboard-podium-card.first-place {
+  min-height: 270px;
+  background: linear-gradient(
+    180deg,
+    color-mix(
+      in srgb,
+      var(--warning) 8%,
+      var(--surface)
+    ),
+    var(--surface)
+  );
+}
+
+.leaderboard-podium-card:hover {
+  transform: translateY(-4px);
+  background: var(--surface-hover);
+}
+
+.leaderboard-podium-card .friend-avatar {
+  width: 65px;
+  height: 65px;
+  border-radius: 10px;
+}
+
+.leaderboard-podium-card.first-place
+.friend-avatar {
+  width: 82px;
+  height: 82px;
+}
+
+.leaderboard-podium-name {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.leaderboard-podium-value {
+  font-size: 29px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-podium-card > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.leaderboard-podium-position {
+  font-weight: 600;
+}
+
+/* =========================================
+   RANKING TABLE
+   ========================================= */
+
+.leaderboard-table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.leaderboard-table-header h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.leaderboard-table-header > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.leaderboard-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.leaderboard-table thead {
+  background: var(--input-background);
+}
+
+.leaderboard-table th {
+  padding: 14px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.leaderboard-table td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+}
+
+.leaderboard-table th:first-child,
+.leaderboard-table td:first-child {
+  width: 50px;
+  text-align: center;
+}
+
+.leaderboard-table th:last-child,
+.leaderboard-table td:last-child {
+  text-align: right;
+}
+
+.leaderboard-table tbody tr:hover {
+  background: var(--surface-hover);
+}
+
+.leaderboard-table .leaderboard-current-row {
+  background: var(--accent-soft);
+}
+
+.leaderboard-position {
+  font-size: 18px;
+}
+
+.leaderboard-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.leaderboard-player:hover strong {
+  color: var(--accent);
+}
+
+.leaderboard-player-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.leaderboard-player-info strong {
+  overflow-wrap: anywhere;
+}
+
+.leaderboard-player-code {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.leaderboard-page .leaderboard-you {
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.leaderboard-level {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 2px solid;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.leaderboard-rank-column {
+  white-space: nowrap;
+}
+
+.leaderboard-table .leaderboard-value-cell {
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* =========================================
+   PLAYER SUMMARY
+   ========================================= */
+
+.leaderboard-summary {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.leaderboard-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.leaderboard-summary-card > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.leaderboard-summary-card > strong {
+  color: var(--accent);
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   MESSAGES
+   ========================================= */
+
+.leaderboard-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 17px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.leaderboard-notice svg {
+  flex-shrink: 0;
+}
+
+.leaderboard-disclaimer {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.leaderboard-page .friends-empty a {
+  text-decoration: none;
+}
+
+/* =========================================
+   COMPACT MODE
+   ========================================= */
+
+:root[data-compact="true"] .leaderboard-page {
+  gap: 15px;
+}
+
+:root[data-compact="true"] .leaderboard-table td {
+  padding: 9px 12px;
+}
+
+:root[data-compact="true"] .leaderboard-summary-card {
+  padding: 14px;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 850px) {
+  .leaderboard-metrics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .leaderboard-rank-column {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .leaderboard-page {
+    gap: 16px;
+  }
+
+  .leaderboard-heading h1 {
+    font-size: 22px;
+  }
+
+  .leaderboard-metric {
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+
+  .leaderboard-podium {
+    gap: 7px;
+  }
+
+  .leaderboard-podium-card {
+    padding: 13px 6px;
+    min-height: 195px;
+    gap: 8px;
+  }
+
+  .leaderboard-podium-card.first-place {
+    min-height: 220px;
+  }
+
+  .leaderboard-podium-card .friend-avatar {
+    width: 45px;
+    height: 45px;
+  }
+
+  .leaderboard-podium-card.first-place
+  .friend-avatar {
+    width: 55px;
+    height: 55px;
+  }
+
+  .leaderboard-podium-name {
+    font-size: 12px;
+  }
+
+  .leaderboard-podium-value {
+    font-size: 20px;
+  }
+
+  .leaderboard-podium-card > span {
+    font-size: 10px;
+  }
+
+  .leaderboard-table th,
+  .leaderboard-table td {
+    padding: 10px 8px;
+  }
+
+  .leaderboard-player {
+    gap: 7px;
+  }
+
+  .leaderboard-player .friend-avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .leaderboard-player-info strong {
+    font-size: 12px;
+  }
+
+  .leaderboard-summary {
+    gap: 8px;
+  }
+
+  .leaderboard-summary-card {
+    padding: 12px 9px;
+  }
+
+  .leaderboard-summary-card > strong {
+    font-size: 20px;
+  }
+
+  .leaderboard-summary-card > span {
+    font-size: 11px;
+  }
+}
