@@ -1,3 +1,4 @@
+import { useSettings } from "../hooks/useSettings";
 import { useCallback, useMemo, useState } from "react";
 
 import {
@@ -250,13 +251,29 @@ function AchievementListContent({
       : filters.roadmap,
   }), [filters, effectiveGameFilter, effectiveDlc, invalidRoadmapStage]);
 
+  const { settings } = useSettings();
+
+  const {
+    showHidden,
+    showCompleted,
+  } = settings.achievements;
+
   const filtered = useMemo(
     () => filterAndSortAchievements(
       items,
       effectiveFilters,
       roadmaps
+    ).filter(({ achievement }) =>
+      (showHidden || !achievement.hidden) &&
+      (showCompleted || !achievement.completed)
     ),
-    [items, effectiveFilters, roadmaps]
+    [
+      items,
+      effectiveFilters,
+      roadmaps,
+      showHidden,
+      showCompleted,
+    ]
   );
 
   const activeFilters =

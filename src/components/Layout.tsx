@@ -25,7 +25,7 @@ import SidebarScore from "./score/SidebarScore";
 const navigation = [
   {
     label: "Dashboard",
-    path: "/",
+    path: "/dashboard",
     icon: LayoutDashboard,
   },
   {

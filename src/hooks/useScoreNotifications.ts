@@ -1,3 +1,4 @@
+import { useSettings } from "./useSettings";
 
 import {
   useCallback,
@@ -25,6 +26,10 @@ import {
 export function useScoreNotifications(
   score: CompletionistScore
 ) {
+  const { settings } = useSettings();
+
+  const preferences = settings.notifications;
+
   const [queue, setQueue] =
     useState<ScoreNotification[]>([]);
 
@@ -59,7 +64,23 @@ export function useScoreNotifications(
           previous,
           score,
           batchId
-        );
+        ).filter(notification => {
+          if (!preferences.enabled) return false;
+
+          switch (notification.type) {
+            case "xp_gained":
+              return preferences.xp;
+
+            case "level_up":
+              return preferences.level;
+
+            case "rank_up":
+              return preferences.rank;
+
+            case "badge_unlocked":
+              return preferences.badges;
+          }
+        });
 
       if (notifications.length === 0) {
         return;
@@ -76,7 +97,7 @@ export function useScoreNotifications(
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [score]);
+  }, [score, preferences]);
 
   const dismiss = useCallback((id: string) => {
     setQueue((currentQueue) =>

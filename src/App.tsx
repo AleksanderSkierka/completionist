@@ -24,6 +24,7 @@ import { ProfileProvider } from "./context/ProfileProvider";
 import { FriendsProvider } from "./context/FriendsProvider";
 
 import Layout from "./components/Layout";
+import StartPage from "./components/StartPage";
 import AppearanceController from "./components/AppearanceController";
 
 import ScoreNotification from
@@ -167,6 +168,11 @@ export default function App() {
                 <Route element={<Layout />}>
                   <Route
                     index
+                    element={<StartPage />}
+                  />
+
+                  <Route
+                    path="dashboard"
                     element={
                       <Suspense fallback={<PageLoading />}>
                         <Dashboard />

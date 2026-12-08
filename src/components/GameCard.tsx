@@ -1,3 +1,4 @@
+import { useSettings } from "../hooks/useSettings";
 
 import { memo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -30,6 +31,8 @@ function GameCard({
   onEdit,
   onDelete,
 }: GameCardProps) {
+  const { settings } = useSettings();
+
   const [failedImageUrl, setFailedImageUrl] =
     useState("");
 
@@ -127,7 +130,9 @@ function GameCard({
             )}
           </div>
 
-          <GameXP gameId={game.id} />
+          {settings.library.showXP && (
+            <GameXP gameId={game.id} />
+          )}
         </div>
       </Link>
 

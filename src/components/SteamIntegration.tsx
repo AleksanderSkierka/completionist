@@ -1,3 +1,4 @@
+import { useSettings } from "../hooks/useSettings";
 
 import { useEffect, useState } from "react";
 
@@ -85,6 +86,13 @@ function isValidSteamId(value: string): boolean {
 export default function SteamIntegration({ game }: Props) {
   const { user } = useAuth();
 
+  const { settings: userSettings } = useSettings();
+
+  const {
+    steamLanguage,
+    steamSyncProgress,
+  } = userSettings.integrations;
+
   const userId = user?.uid;
   const isSteamGame = game.platform === "Steam";
 
@@ -99,7 +107,7 @@ export default function SteamIntegration({ game }: Props) {
   const [profileInput, setProfileInput] = useState("");
 
   const [language, setLanguage] =
-    useState<SteamLanguage>("polish");
+    useState<SteamLanguage>(steamLanguage);
 
   const [syncProgress, setSyncProgress] = useState(false);
   const [lastSync, setLastSync] = useState("");
@@ -137,9 +145,13 @@ export default function SteamIntegration({ game }: Props) {
         }
 
         setSteamId(profile.steamId);
-        setLanguage(profile.language);
+        setLanguage(steamLanguage);
 
-        setSyncProgress(isSteamGame && Boolean(profile.steamId));
+        setSyncProgress(
+          isSteamGame &&
+          steamSyncProgress &&
+          Boolean(profile.steamId)
+        );
 
         setAppId(settings.appId);
         setSavedAppId(settings.appId);
@@ -160,7 +172,13 @@ export default function SteamIntegration({ game }: Props) {
     return () => {
       active = false;
     };
-  }, [userId, game.id, isSteamGame]);
+  }, [
+    userId,
+    game.id,
+    isSteamGame,
+    steamLanguage,
+    steamSyncProgress,
+  ]);
 
   /* CZYSZCZENIE KOMUNIKATÓW */
 
@@ -226,7 +244,9 @@ export default function SteamIntegration({ game }: Props) {
       );
 
       setSteamId(resolved);
-      setSyncProgress(true);
+      setSyncProgress(
+        isSteamGame && steamSyncProgress
+      );
       setProfileInput("");
 
       setMessage("Rozpoznano Steam ID64.");

@@ -3,6 +3,10 @@ import "../styles/tracker.css";
 import { useState } from "react";
 import AppearanceSettings from "../components/AppearanceSettings";
 import PrivacySettings from "../components/PrivacySettings";
+import IntegrationSettings from "../components/IntegrationSettings";
+import ProgressSettings from "../components/ProgressSettings";
+import GeneralSettings from "../components/GeneralSettings";
+import LibraryPreferences from "../components/LibraryPreferences";
 
 import {
   Settings as SettingsIcon,
@@ -15,7 +19,6 @@ import {
   Bell,
   Plug,
   ShieldCheck,
-  Database,
   Info,
   ChevronRight,
   RotateCcw,
@@ -89,11 +92,6 @@ const categories = [
     icon: ShieldCheck,
   },
   {
-    id: "data",
-    label: "Dane i kopie",
-    icon: Database,
-  },
-  {
     id: "about",
     label: "O aplikacji",
     icon: Info,
@@ -121,20 +119,9 @@ const upcomingSections: Partial<
   activity:
     "Domyślny okres kalendarza aktywności.",
 
-  achievements:
-    "Widoczność osiągnięć, ochrona przed " +
-    "spoilerami i preferencje wyświetlania.",
-
-  notifications:
-    "Konfiguracja powiadomień o XP, " +
-    "poziomach, rangach i odznakach.",
-
   integrations:
     "Centralna konfiguracja integracji Steam.",
 
-  data:
-    "Eksport i import biblioteki oraz " +
-    "zarządzanie kopiami zapasowymi.",
 };
 
 export default function Settings() {
@@ -342,6 +329,8 @@ export default function Settings() {
 
           {section === "general" ? (
             <>
+              <GeneralSettings />
+
               <div className="settings-card">
                 <h3>Synchronizacja ustawień</h3>
 
@@ -388,6 +377,7 @@ export default function Settings() {
             <AppearanceSettings />
 
           ) : section === "library" ? (
+            <>
             <div className="settings-card">
               <h3>Widok biblioteki</h3>
 
@@ -479,6 +469,9 @@ export default function Settings() {
                 bezpośrednio w bibliotece.
               </p>
             </div>
+
+            <LibraryPreferences />
+            </>
           ) : section === "tracker" ? (
             <div className="tracker-settings-content">
               <h2>Game Tracker</h2>
@@ -635,6 +628,11 @@ export default function Settings() {
                 synchronizowana z Twoim kontem.
               </p>
             </div>
+          ) : section === "achievements" ||
+            section === "notifications" ? (
+            <ProgressSettings section={section} />
+          ) : section === "integrations" ? (
+            <IntegrationSettings />
           ) : section === "privacy" ? (
             <PrivacySettings />
           ) : section === "account" ? (

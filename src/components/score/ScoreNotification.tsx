@@ -1,3 +1,4 @@
+import { useSettings } from "../../hooks/useSettings";
 
 import {
   useEffect,
@@ -58,10 +59,6 @@ import {
 import {
   BADGE_TIERS,
 } from "../../config/badgeConfig";
-
-import {
-  getNotificationDuration,
-} from "../../utils/scoreNotificationUtils";
 
 import "../../styles/score-notifications.css";
 
@@ -216,8 +213,10 @@ function NotificationCard({
 
   const paused = hovered || focused;
 
+  const { settings } = useSettings();
+
   const duration =
-    getNotificationDuration(notification.type);
+    settings.notifications.duration * 1000;
 
   useEffect(() => {
     if (paused) {
@@ -386,6 +385,8 @@ function NotificationSession({
 export default function ScoreNotification() {
   const { user } = useAuth();
 
+  const { settings } = useSettings();
+
   const {
     score,
     isReady,
@@ -394,6 +395,7 @@ export default function ScoreNotification() {
 
   if (
     !user ||
+    !settings.notifications.enabled ||
     !score ||
     !isReady ||
     error

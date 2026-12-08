@@ -16,8 +16,12 @@ import GameCard from "../components/GameCard";
 import GameListItem from "../components/GameListItem";
 
 import { useSettings } from "../hooks/useSettings";
+import { useCompletionistScore } from "../hooks/useCompletionistScore";
 
-import type { LibraryView } from "../types/settings";
+import type {
+  LibraryView,
+  LibrarySettings,
+} from "../types/settings";
 import GameForm from "../components/GameForm";
 
 import { useGames } from "../context/GameContext";
@@ -66,7 +70,29 @@ export default function Library() {
   const [search, setSearch] = useState("");
   const [platform, setPlatform] = useState("all");
   const [status, setStatus] = useState("all");
-  const [sort, setSort] = useState("newest");
+  const { gameScores } = useCompletionistScore();
+
+  const {
+    sortBy,
+    sortDirection,
+    showCompleted,
+  } = settings.library;
+
+  const sort = `${sortBy}:${sortDirection}`;
+
+  async function changeSort(value: string) {
+    const [field, direction] = value.split(":");
+
+    try {
+      await updateSettings("library", {
+        sortBy: field as LibrarySettings["sortBy"],
+        sortDirection:
+          direction === "desc" ? "desc" : "asc",
+      });
+    } catch {
+      // Błąd obsługiwany przez SettingsProvider.
+    }
+  }
 
   const [formOpen, setFormOpen] =
     useState(false);
@@ -117,41 +143,62 @@ export default function Library() {
       return (
         matchesSearch &&
         matchesPlatform &&
-        matchesStatus
+        matchesStatus &&
+        (
+          showCompleted ||
+          !progress.isCompleted
+        )
       );
     })
 
     .sort((a, b) => {
-      switch (sort) {
+      let comparison = 0;
+
+      switch (sortBy) {
         case "name":
-          return a.title.localeCompare(b.title);
-
-        case "name_desc":
-          return b.title.localeCompare(a.title);
-
-        case "progress_desc":
-          return (
-            progressByGame.get(b.id)!.percentage -
-            progressByGame.get(a.id)!.percentage
+          comparison = a.title.localeCompare(
+            b.title,
+            "pl"
           );
+          break;
 
-        case "progress_asc":
-          return (
+        case "progress":
+          comparison =
             progressByGame.get(a.id)!.percentage -
-            progressByGame.get(b.id)!.percentage
-          );
+            progressByGame.get(b.id)!.percentage;
+          break;
 
-        case "oldest":
-          return a.addedAt.localeCompare(
+        case "xp":
+          comparison =
+            (gameScores.get(a.id)?.totalXP ?? 0) -
+            (gameScores.get(b.id)?.totalXP ?? 0);
+          break;
+
+        case "addedAt":
+          comparison = a.addedAt.localeCompare(
             b.addedAt
           );
-
-        default:
-          return b.addedAt.localeCompare(
-            a.addedAt
-          );
+          break;
       }
-    }), [games, progressByGame, search, platform, status, sort]);
+
+      if (comparison === 0) {
+        return a.title.localeCompare(b.title, "pl");
+      }
+
+      return sortDirection === "desc"
+        ? -comparison
+        : comparison;
+    }), [
+      games,
+      progressByGame,
+      gameScores,
+      search,
+      platform,
+      status,
+      sortBy,
+      sortDirection,
+      showCompleted,
+    ]);
 
   function openAddForm() {
     setEditingGame(undefined);
@@ -316,32 +363,41 @@ export default function Library() {
             <select
               value={sort}
               onChange={(event) =>
-                setSort(event.target.value)
+                void changeSort(event.target.value)
               }
+              disabled={settingsLoading || settingsSaving}
               aria-label="Sortowanie"
             >
-              <option value="newest">
+              <option value="addedAt:desc">
                 Ostatnio dodane
               </option>
 
-              <option value="oldest">
+              <option value="addedAt:asc">
                 Najstarsze
               </option>
 
-              <option value="name">
+              <option value="name:asc">
                 Nazwa A-Z
               </option>
 
-              <option value="name_desc">
+              <option value="name:desc">
                 Nazwa Z-A
               </option>
 
-              <option value="progress_desc">
+              <option value="progress:desc">
                 Największy postęp
               </option>
 
-              <option value="progress_asc">
+              <option value="progress:asc">
                 Najmniejszy postęp
+              </option>
+
+              <option value="xp:desc">
+                Najwięcej XP
+              </option>
+
+              <option value="xp:asc">
+                Najmniej XP
               </option>
             </select>
           </div>

@@ -1,3 +1,4 @@
+import { useSettings } from "../hooks/useSettings";
 import { memo, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -33,6 +34,8 @@ function GameListItem({
   onEdit,
   onDelete,
 }: GameListItemProps) {
+  const { settings } = useSettings();
+
   const [failedImageUrl, setFailedImageUrl] =
     useState("");
 
@@ -177,13 +180,17 @@ function GameListItem({
         </div>
 
         <div className="game-list-xp">
-          <Zap size={17} />
+          {settings.library.showXP && (
+            <>
+              <Zap size={17} />
 
-          <strong>
-            {score
-              ? `${formatter.format(score.totalXP)} XP`
-              : "— XP"}
-          </strong>
+              <strong>
+                {score
+                  ? `${formatter.format(score.totalXP)} XP`
+                  : "— XP"}
+              </strong>
+            </>
+          )}
         </div>
 
         <ChevronRight

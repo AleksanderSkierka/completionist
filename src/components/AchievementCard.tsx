@@ -1,3 +1,4 @@
+import { useSettings } from "../hooks/useSettings";
 import { memo, useState } from "react";
 
 import {
@@ -127,6 +128,19 @@ function AchievementCard({
     saveNotes,
   } = useGameActions();
 
+  const { settings } = useSettings();
+
+  const preferences = settings.achievements;
+
+  const [revealed, setRevealed] =
+    useState(false);
+
+  const spoilerHidden =
+    preferences.spoilerProtection &&
+    achievement.hidden &&
+    !achievement.completed &&
+    !revealed;
+
   const [expanded, setExpanded] =
     useState(false);
 
@@ -193,6 +207,35 @@ function AchievementCard({
     } finally {
       setBusy(false);
     }
+  }
+
+  if (spoilerHidden) {
+    return (
+      <article className="achievement-card">
+        <div className="achievement-card-main">
+          <div className="achievement-icon">
+            <EyeOff size={28} />
+          </div>
+
+          <div className="achievement-summary">
+            <h3>Ukryte osiągnięcie</h3>
+
+            <p>
+              Szczegóły zostały ukryte
+              w ramach ochrony przed spoilerami.
+            </p>
+
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setRevealed(true)}
+            >
+              Pokaż osiągnięcie
+            </button>
+          </div>
+        </div>
+      </article>
+    );
   }
 
   return (
@@ -282,11 +325,13 @@ function AchievementCard({
             )}
           </div>
 
-          <AchievementXP achievement={achievement} />
+          {preferences.showXP && (
+            <AchievementXP achievement={achievement} />
+          )}
 
           {/* GLOBALNA RZADKOŚĆ STEAM */}
 
-          {rarity && (
+          {preferences.showRarity && rarity && (
             <div
               className={
                 "achievement-steam-rarity " +
@@ -342,14 +387,24 @@ function AchievementCard({
                 ? "Oznacz jako niezdobyte"
                 : "Oznacz jako zdobyte"
             }
-            onChange={() =>
+            onChange={() => {
+              if (
+                achievement.completed &&
+                preferences.confirmUncomplete &&
+                !window.confirm(
+                  "Czy na pewno cofnąć zdobycie osiągnięcia?"
+                )
+              ) {
+                return;
+              }
+
               void performAction(() =>
                 toggleAchievement(
                   gameId,
                   achievement.id
                 )
-              )
-            }
+              );
+            }}
           />
 
           <button
