@@ -1,0 +1,360 @@
+.settings-page {
+  width: 100%;
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.settings-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  background: var(--sidebar);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.settings-navigation-label {
+  padding: 8px 10px 12px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 45px;
+  padding: 11px 12px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.settings-nav-item:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.settings-nav-active {
+  color: var(--accent);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.settings-nav-item span {
+  flex: 1;
+}
+
+.settings-nav-arrow {
+  opacity: 0;
+}
+
+.settings-nav-active .settings-nav-arrow,
+.settings-nav-item:hover .settings-nav-arrow {
+  opacity: 1;
+}
+
+.settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.settings-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 6px 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-section-heading p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.settings-section-icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  background: var(--surface);
+  color: var(--accent);
+  border-radius: 10px;
+}
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.settings-card > h3 {
+  font-size: 17px;
+}
+
+.settings-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.settings-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.settings-info-row span {
+  color: var(--muted);
+}
+
+.settings-info-row strong {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.settings-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  gap: 9px;
+  padding: 11px 16px;
+  background: var(--surface-hover);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.settings-button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.settings-save-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.settings-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.settings-message span {
+  flex: 1;
+}
+
+.settings-message button {
+  background: transparent;
+  border: none;
+  color: inherit;
+}
+
+.settings-error {
+  color: #ef8585;
+}
+
+.settings-success {
+  color: var(--success);
+}
+
+.settings-account-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.settings-account-header > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.settings-account-avatar {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  background: var(--sidebar);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.settings-about {
+  align-items: center;
+  padding: 36px 24px;
+  text-align: center;
+}
+
+.settings-about-logo {
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  background: var(--sidebar);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.settings-about h2 {
+  font-size: 28px;
+}
+
+.settings-version {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.settings-tech-stack {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-tech-stack span {
+  padding: 7px 12px;
+  background: var(--sidebar);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.settings-external-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: var(--sidebar);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.settings-external-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.settings-external-link svg:last-child {
+  margin-left: auto;
+}
+
+.settings-upcoming {
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  text-align: center;
+}
+
+.settings-upcoming > svg {
+  color: var(--muted);
+}
+
+.settings-upcoming > span {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.settings-spinning {
+  animation: settings-spin 1s linear infinite;
+}
+
+@keyframes settings-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1100px) {
+  .settings-layout {
+    grid-template-columns: 195px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .settings-navigation {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 700px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-navigation {
+    flex-direction: row;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .settings-navigation-label {
+    display: none;
+  }
+
+  .settings-nav-item {
+    width: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .settings-nav-arrow {
+    display: none;
+  }
+
+  .settings-card {
+    padding: 18px;
+  }
+
+  .settings-save-status {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-spinning {
+    animation: none;
+  }
+}

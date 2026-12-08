@@ -1,4 +1,3 @@
-
 import { lazy, Suspense } from "react";
 
 import {
@@ -16,6 +15,10 @@ import {
 import {
   ScoreProvider,
 } from "./context/ScoreProvider";
+
+import {
+  SettingsProvider,
+} from "./context/SettingsProvider";
 
 import Layout from "./components/Layout";
 
@@ -56,8 +59,8 @@ const Login = lazy(
   () => import("./pages/Login")
 );
 
-const Placeholder = lazy(
-  () => import("./pages/Placeholder")
+const Settings = lazy(
+  () => import("./pages/Settings")
 );
 
 /* EKRAN ŁADOWANIA */
@@ -127,99 +130,98 @@ export default function App() {
   }
 
   return (
-    <GameProvider>
-      <ScoreProvider>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route
-              index
-              element={
-                <Suspense fallback={<PageLoading />}>
-                  <Dashboard />
-                </Suspense>
-              }
-            />
+    <SettingsProvider>
+      <GameProvider>
+        <ScoreProvider>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route
+                index
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <Dashboard />
+                  </Suspense>
+                }
+              />
 
-            <Route
-              path="profile"
-              element={
-                <Suspense fallback={<PageLoading />}>
-                  <Profile />
-                </Suspense>
-              }
-            />
+              <Route
+                path="profile"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <Profile />
+                  </Suspense>
+                }
+              />
 
-            <Route
-              path="library"
-              element={
-                <Suspense fallback={<PageLoading />}>
-                  <Library />
-                </Suspense>
-              }
-            />
+              <Route
+                path="library"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <Library />
+                  </Suspense>
+                }
+              />
 
-            <Route
-              path="library/:gameId"
-              element={
-                <Suspense fallback={<PageLoading />}>
-                  <GameDetails />
-                </Suspense>
-              }
-            />
+              <Route
+                path="library/:gameId"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <GameDetails />
+                  </Suspense>
+                }
+              />
 
-            <Route
-              path="achievements"
-              element={
-                <Suspense fallback={<PageLoading />}>
-                  <Achievements />
-                </Suspense>
-              }
-            />
+              <Route
+                path="achievements"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <Achievements />
+                  </Suspense>
+                }
+              />
 
-            <Route
-              path="roadmaps"
-              element={
-                <Suspense fallback={<PageLoading />}>
-                  <Roadmaps />
-                </Suspense>
-              }
-            />
+              <Route
+                path="roadmaps"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <Roadmaps />
+                  </Suspense>
+                }
+              />
 
-            <Route
-              path="statistics"
-              element={
-                <Suspense fallback={<PageLoading />}>
-                  <Statistics />
-                </Suspense>
-              }
-            />
+              <Route
+                path="statistics"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <Statistics />
+                  </Suspense>
+                }
+              />
 
-            <Route
-              path="settings"
-              element={
-                <Suspense fallback={<PageLoading />}>
-                  <Placeholder
-                    title="Ustawienia"
-                    description="Dostosuj aplikację do swoich potrzeb."
+              <Route
+                path="settings"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <Settings />
+                  </Suspense>
+                }
+              />
+
+              <Route
+                path="*"
+                element={
+                  <Navigate
+                    to="/"
+                    replace
                   />
-                </Suspense>
-              }
-            />
+                }
+              />
+            </Route>
+          </Routes>
 
-            <Route
-              path="*"
-              element={
-                <Navigate
-                  to="/"
-                  replace
-                />
-              }
-            />
-          </Route>
-        </Routes>
-
-        <ScoreNotification />
-      </ScoreProvider>
-    </GameProvider>
+          <ScoreNotification />
+        </ScoreProvider>
+      </GameProvider>
+    </SettingsProvider>
   );
 }

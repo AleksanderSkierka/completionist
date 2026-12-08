@@ -1,0 +1,522 @@
+import { useState } from "react";
+
+import {
+  Settings as SettingsIcon,
+  UserCircle,
+  Palette,
+  Library,
+  Kanban,
+  CalendarDays,
+  Trophy,
+  Bell,
+  Plug,
+  ShieldCheck,
+  Database,
+  Info,
+  ChevronRight,
+  RotateCcw,
+  GitBranch,
+  ExternalLink,
+  LogOut,
+  CheckCircle2,
+  AlertTriangle,
+  LoaderCircle,
+  Construction,
+} from "lucide-react";
+
+import { Link } from "react-router-dom";
+
+import { useAuth } from "../context/AuthContext";
+
+import { useSettings } from "../hooks/useSettings";
+
+import "../styles/settings.css";
+
+const categories = [
+  {
+    id: "general",
+    label: "Ogólne",
+    icon: SettingsIcon,
+  },
+  {
+    id: "account",
+    label: "Konto",
+    icon: UserCircle,
+  },
+  {
+    id: "appearance",
+    label: "Wygląd",
+    icon: Palette,
+  },
+  {
+    id: "library",
+    label: "Biblioteka",
+    icon: Library,
+  },
+  {
+    id: "tracker",
+    label: "Game Tracker",
+    icon: Kanban,
+  },
+  {
+    id: "activity",
+    label: "Aktywność",
+    icon: CalendarDays,
+  },
+  {
+    id: "achievements",
+    label: "Osiągnięcia",
+    icon: Trophy,
+  },
+  {
+    id: "notifications",
+    label: "Powiadomienia",
+    icon: Bell,
+  },
+  {
+    id: "integrations",
+    label: "Integracje",
+    icon: Plug,
+  },
+  {
+    id: "privacy",
+    label: "Prywatność",
+    icon: ShieldCheck,
+  },
+  {
+    id: "data",
+    label: "Dane i kopie",
+    icon: Database,
+  },
+  {
+    id: "about",
+    label: "O aplikacji",
+    icon: Info,
+  },
+] as const;
+
+type Section =
+  (typeof categories)[number]["id"];
+
+const upcomingSections: Partial<
+  Record<Section, string>
+> = {
+  appearance:
+    "Motywy, kolory akcentów, animacje " +
+    "i personalizacja interfejsu.",
+
+  library:
+    "Domyślny widok biblioteki, sortowanie " +
+    "oraz wyświetlanie informacji o grach.",
+
+  tracker:
+    "Preferencje tabeli, tablicy Kanban " +
+    "i zarządzania grami.",
+
+  activity:
+    "Domyślny okres kalendarza aktywności.",
+
+  achievements:
+    "Widoczność osiągnięć, ochrona przed " +
+    "spoilerami i preferencje wyświetlania.",
+
+  notifications:
+    "Konfiguracja powiadomień o XP, " +
+    "poziomach, rangach i odznakach.",
+
+  integrations:
+    "Centralna konfiguracja integracji Steam.",
+
+  privacy:
+    "Widoczność profilu, biblioteki, " +
+    "aktywności i zaproszeń od znajomych.",
+
+  data:
+    "Eksport i import biblioteki oraz " +
+    "zarządzanie kopiami zapasowymi.",
+};
+
+export default function Settings() {
+  const { user, logout } = useAuth();
+
+  const {
+    settings,
+    loading,
+    saving,
+    error,
+    resetSettings,
+    clearError,
+  } = useSettings();
+
+  const [section, setSection] =
+    useState<Section>("general");
+
+  const [feedback, setFeedback] =
+    useState<string | null>(null);
+
+  const activeCategory = categories.find(
+    (category) => category.id === section
+  )!;
+
+  const ActiveIcon = activeCategory.icon;
+
+  async function handleReset() {
+    const confirmed = window.confirm(
+      "Czy przywrócić wszystkie ustawienia " +
+      "domyślne? Gry i osiągnięcia " +
+      "nie zostaną usunięte."
+    );
+
+    if (!confirmed) return;
+
+    setFeedback(null);
+
+    try {
+      await resetSettings();
+
+      setFeedback(
+        "Przywrócono ustawienia domyślne."
+      );
+    } catch {
+      // Błąd obsługiwany przez SettingsProvider.
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      await logout();
+    } catch {
+      window.alert(
+        "Nie udało się wylogować."
+      );
+    }
+  }
+
+  const createdAt = user?.metadata.creationTime;
+
+  return (
+    <div className="page settings-page">
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">
+            COMPLETIONIST
+          </span>
+
+          <h1>Ustawienia</h1>
+
+          <p>
+            Zarządzaj kontem i dostosuj
+            aplikację do swoich potrzeb.
+          </p>
+        </div>
+
+        <div
+          className="settings-save-status"
+          role="status"
+          aria-live="polite"
+        >
+          {loading || saving ? (
+            <>
+              <LoaderCircle
+                size={17}
+                className="settings-spinning"
+              />
+
+              {loading
+                ? "Ładowanie..."
+                : "Zapisywanie..."}
+            </>
+          ) : error ? (
+            <>
+              <AlertTriangle size={17} />
+              Błąd synchronizacji
+            </>
+          ) : (
+            <>
+              <CheckCircle2 size={17} />
+              Ustawienia gotowe
+            </>
+          )}
+        </div>
+      </div>
+
+      {error && (
+        <div
+          className="settings-message settings-error"
+          role="alert"
+        >
+          <AlertTriangle size={20} />
+
+          <span>{error}</span>
+
+          <button
+            type="button"
+            onClick={clearError}
+          >
+            Zamknij
+          </button>
+        </div>
+      )}
+
+      {feedback && (
+        <div
+          className="settings-message settings-success"
+          role="status"
+        >
+          <CheckCircle2 size={20} />
+
+          <span>{feedback}</span>
+
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+          >
+            Zamknij
+          </button>
+        </div>
+      )}
+
+      <div className="settings-layout">
+        <nav
+          className="settings-navigation"
+          aria-label="Kategorie ustawień"
+        >
+          <span className="settings-navigation-label">
+            PREFERENCJE
+          </span>
+
+          {categories.map((category) => {
+            const Icon = category.icon;
+
+            return (
+              <button
+                key={category.id}
+                type="button"
+                aria-current={
+                  section === category.id
+                    ? "page"
+                    : undefined
+                }
+                className={
+                  `settings-nav-item ${
+                    section === category.id
+                      ? "settings-nav-active"
+                      : ""
+                  }`
+                }
+                onClick={() => {
+                  setSection(category.id);
+                  setFeedback(null);
+                }}
+              >
+                <Icon size={19} />
+
+                <span>{category.label}</span>
+
+                <ChevronRight
+                  size={15}
+                  className="settings-nav-arrow"
+                />
+              </button>
+            );
+          })}
+        </nav>
+
+        <section className="settings-content">
+          <div className="settings-section-heading">
+            <div className="settings-section-icon">
+              <ActiveIcon size={25} />
+            </div>
+
+            <div>
+              <h2>{activeCategory.label}</h2>
+
+              <p>
+                Zarządzaj preferencjami
+                tej kategorii.
+              </p>
+            </div>
+          </div>
+
+          {section === "general" ? (
+            <>
+              <div className="settings-card">
+                <h3>Synchronizacja ustawień</h3>
+
+                <p>
+                  Twoje preferencje są przypisane
+                  do konta i synchronizowane
+                  przez Firebase.
+                </p>
+
+                <div className="settings-info-row">
+                  <span>Przechowywanie</span>
+                  <strong>Firebase Firestore</strong>
+                </div>
+
+                <div className="settings-info-row">
+                  <span>Wersja konfiguracji</span>
+                  <strong>
+                    {settings.schemaVersion}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="settings-card">
+                <h3>Przywracanie ustawień</h3>
+
+                <p>
+                  Przywróć domyślne preferencje
+                  aplikacji bez usuwania gier,
+                  osiągnięć i roadmap.
+                </p>
+
+                <button
+                  type="button"
+                  className="settings-button"
+                  onClick={handleReset}
+                  disabled={loading || saving}
+                >
+                  <RotateCcw size={17} />
+                  Przywróć domyślne
+                </button>
+              </div>
+            </>
+          ) : section === "account" ? (
+            <>
+              <div className="settings-card">
+                <div className="settings-account-header">
+                  <div className="settings-account-avatar">
+                    <UserCircle size={42} />
+                  </div>
+
+                  <div>
+                    <h3>
+                      {user?.displayName || "Gracz"}
+                    </h3>
+
+                    <p>{user?.email}</p>
+                  </div>
+                </div>
+
+                <div className="settings-info-row">
+                  <span>Adres e-mail</span>
+                  <strong>
+                    {user?.email || "—"}
+                  </strong>
+                </div>
+
+                <div className="settings-info-row">
+                  <span>Data utworzenia konta</span>
+
+                  <strong>
+                    {createdAt
+                      ? new Date(
+                          createdAt
+                        ).toLocaleDateString("pl-PL")
+                      : "—"}
+                  </strong>
+                </div>
+
+                <Link
+                  to="/profile"
+                  className="settings-button"
+                >
+                  <UserCircle size={17} />
+                  Przejdź do profilu
+                </Link>
+              </div>
+
+              <div className="settings-card">
+                <h3>Sesja użytkownika</h3>
+
+                <p>
+                  Wyloguj się z aktualnego konta.
+                </p>
+
+                <button
+                  type="button"
+                  className="settings-button"
+                  onClick={handleLogout}
+                >
+                  <LogOut size={17} />
+                  Wyloguj się
+                </button>
+              </div>
+            </>
+          ) : section === "about" ? (
+            <>
+              <div className="settings-card settings-about">
+                <div className="settings-about-logo">
+                  <Trophy size={38} />
+                </div>
+
+                <h2>Completionist</h2>
+
+                <span className="settings-version">
+                  v{__APP_VERSION__}
+                </span>
+
+                <p>YOUR ROAD TO 100%</p>
+
+                <div className="settings-tech-stack">
+                  {[
+                    "React",
+                    "TypeScript",
+                    "Vite",
+                    "Firebase",
+                    "Vercel",
+                  ].map((technology) => (
+                    <span key={technology}>
+                      {technology}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="settings-card">
+                <h3>Projekt</h3>
+
+                <a
+                  className="settings-external-link"
+                  href="https://github.com/AleksanderSkierka/completionist"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <GitBranch size={20} />
+                  Repozytorium GitHub
+                  <ExternalLink size={15} />
+                </a>
+
+                <a
+                  className="settings-external-link"
+                  href="https://github.com/AleksanderSkierka/completionist/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Info size={20} />
+                  Historia aktualizacji
+                  <ExternalLink size={15} />
+                </a>
+              </div>
+            </>
+          ) : (
+            <div className="settings-card settings-upcoming">
+              <Construction size={38} />
+
+              <h3>W przygotowaniu</h3>
+
+              <p>
+                {upcomingSections[section]}
+              </p>
+
+              <span>
+                Completionist 1.2.0
+              </span>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
