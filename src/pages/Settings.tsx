@@ -145,6 +145,7 @@ export default function Settings() {
     saving,
     error,
     resetSettings,
+    updateSettings,
     clearError,
   } = useSettings();
 
@@ -382,6 +383,52 @@ export default function Settings() {
                 </button>
               </div>
             </>
+          ) : section === "activity" ? (
+            <div className="settings-card">
+              <h3>Kalendarz aktywności</h3>
+
+              <p>
+                Wybierz domyślny okres wyświetlany
+                po otwarciu kalendarza aktywności.
+              </p>
+
+              <label className="settings-info-row">
+                <span>Domyślny okres</span>
+
+                <select
+                  className="activity-settings-select"
+                  value={settings.activity.defaultPeriod}
+                  disabled={loading || saving}
+                  onChange={(event) => {
+                    const value =
+                      event.target.value === "year"
+                        ? "year"
+                        : "rolling";
+
+                    void updateSettings("activity", {
+                      defaultPeriod: value,
+                    }).catch(() => {
+                      // Błąd obsługuje SettingsProvider.
+                    });
+                  }}
+                >
+                  <option value="rolling">
+                    Ostatnie 365 dni
+                  </option>
+
+                  <option value="year">
+                    Bieżący rok
+                  </option>
+                </select>
+              </label>
+
+              <p>
+                Możesz niezależnie przełączać lata
+                bezpośrednio w kalendarzu.
+                Zmiana domyślnego okresu jest
+                synchronizowana z Twoim kontem.
+              </p>
+            </div>
           ) : section === "account" ? (
             <>
               <div className="settings-card">

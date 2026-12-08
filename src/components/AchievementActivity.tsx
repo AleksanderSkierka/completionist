@@ -15,6 +15,8 @@ import {
   History,
   Filter,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Info,
   BarChart3,
 } from "lucide-react";
@@ -38,6 +40,9 @@ import {
   getActivityEntries,
   getActivityEntriesByDay,
   getActivityCalendar,
+  getAvailableActivityYears,
+  getCalendarSummary,
+  getDayKey,
   getActivityRecords,
   getActivityChart,
   filterActivityEntries,
@@ -47,6 +52,7 @@ import {
 
 import type {
   ActivityRange,
+  CalendarPeriod,
   ActivityDay,
   ActivityEntry,
 } from "../utils/activityUtils";
@@ -58,6 +64,8 @@ import {
 import {
   getSafeUrl,
 } from "../utils/achievementUtils";
+
+import { useSettings } from "../hooks/useSettings";
 
 import "../styles/activity.css";
 
@@ -118,9 +126,15 @@ interface ActivityHoverState {
 function ActivityCalendar({
   days,
   entries,
+  period,
+  years,
+  onPeriodChange,
 }: {
   days: ActivityDay[];
   entries: ActivityEntry[];
+  period: CalendarPeriod;
+  years: number[];
+  onPeriodChange: (period: CalendarPeriod) => void;
 }) {
   const [selectedDate, setSelectedDate] =
     useState<string | null>(null);
@@ -207,10 +221,28 @@ function ActivityCalendar({
     (day) => day.date === selectedDate
   );
 
-  const total = days.reduce(
-    (sum, day) => sum + day.count,
-    0
-  );
+  const summary = getCalendarSummary(days);
+
+  const currentYear = new Date().getFullYear();
+
+  const todayKey = getDayKey(new Date());
+
+  const earliestYear =
+    years[years.length - 1] ?? currentYear;
+
+  const canGoBack =
+    period === "rolling"
+      ? true
+      : period > earliestYear;
+
+  const canGoForward =
+    period !== "rolling" && period < currentYear;
+
+  function changePeriod(next: CalendarPeriod) {
+    setSelectedDate(null);
+    setHoveredDay(null);
+    onPeriodChange(next);
+  }
 
   return (
     <section className="statistics-panel">
@@ -219,8 +251,10 @@ function ActivityCalendar({
           <h2>Kalendarz aktywności</h2>
 
           <p>
-            {formatNumber(total)} osiągnięć
-            zdobytych w ostatnich 365 dniach
+            {formatNumber(summary.total)} osiągnięć{" "}
+            {period === "rolling"
+              ? "zdobytych w ostatnich 365 dniach"
+              : `zdobytych w ${period} roku`}
           </p>
         </div>
 
@@ -228,6 +262,105 @@ function ActivityCalendar({
           className="statistics-panel-icon"
           size={22}
         />
+      </div>
+
+      <div className="activity-calendar-toolbar">
+        <div className="activity-calendar-period">
+          <button
+            type="button"
+            aria-label="Poprzedni rok"
+            title="Poprzedni rok"
+            disabled={!canGoBack}
+            onClick={() =>
+              changePeriod(
+                period === "rolling"
+                  ? currentYear
+                  : period - 1
+              )
+            }
+          >
+            <ChevronLeft size={18} />
+          </button>
+
+          <select
+            aria-label="Okres kalendarza aktywności"
+            value={String(period)}
+            onChange={(event) => {
+              const value = event.target.value;
+
+              changePeriod(
+                value === "rolling"
+                  ? "rolling"
+                  : Number(value)
+              );
+            }}
+          >
+            <option value="rolling">
+              Ostatnie 365 dni
+            </option>
+
+            {years.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            aria-label="Następny rok"
+            title="Następny rok"
+            disabled={!canGoForward}
+            onClick={() => {
+              if (period !== "rolling") {
+                changePeriod(period + 1);
+              }
+            }}
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+
+        <span className="activity-calendar-period-label">
+          {period === "rolling"
+            ? "Ruchomy okres"
+            : `1 stycznia – 31 grudnia ${period}`}
+        </span>
+      </div>
+
+      <div className="activity-calendar-summary">
+        <div className="activity-calendar-summary-item">
+          <Trophy size={19} />
+
+          <div>
+            <span>Zdobyte osiągnięcia</span>
+            <strong>
+              {formatNumber(summary.total)}
+            </strong>
+          </div>
+        </div>
+
+        <div className="activity-calendar-summary-item">
+          <CalendarCheck size={19} />
+
+          <div>
+            <span>Aktywne dni</span>
+            <strong>
+              {formatNumber(summary.activeDays)}
+            </strong>
+          </div>
+        </div>
+
+        <div className="activity-calendar-summary-item">
+          <Zap size={19} />
+
+          <div>
+            <span>Najlepszy dzień</span>
+            <strong>
+              {formatNumber(summary.bestDay)}
+            </strong>
+          </div>
+        </div>
       </div>
 
       <div className="activity-calendar-scroll">
@@ -275,6 +408,16 @@ function ActivityCalendar({
                     <span
                       key={`empty-${index}`}
                       className="activity-calendar-blank"
+                    />
+                  );
+                }
+
+                if (day.date > todayKey) {
+                  return (
+                    <span
+                      key={day.date}
+                      className="activity-calendar-blank activity-calendar-future"
+                      title={`${formatDay(day.date)} – przyszła data`}
                     />
                   );
                 }
@@ -392,6 +535,32 @@ function ActivityCalendar({
 export default function AchievementActivity({
   games,
 }: Props) {
+  const { settings } = useSettings();
+
+  const [calendarOverride, setCalendarOverride] =
+    useState<CalendarPeriod | null>(null);
+
+  const currentYear = new Date().getFullYear();
+
+  const availableYears = useMemo(
+    () => getAvailableActivityYears(
+      getActivityEntries(games)
+    ),
+    [games]
+  );
+
+  const requestedPeriod =
+    calendarOverride ??
+    (settings.activity.defaultPeriod === "year"
+      ? currentYear
+      : "rolling");
+
+  const calendarPeriod =
+    requestedPeriod === "rolling" ||
+    availableYears.includes(requestedPeriod)
+      ? requestedPeriod
+      : currentYear;
+
   const [range, setRange] =
     useState<ActivityRange>("30");
 
@@ -441,7 +610,8 @@ export default function AchievementActivity({
 
       calendar: getActivityCalendar(
         entries,
-        now
+        now,
+        calendarPeriod
       ),
 
       records: getActivityRecords(
@@ -464,7 +634,7 @@ export default function AchievementActivity({
       missingDates:
         completed - entries.length,
     };
-  }, [selectedGames, range]);
+  }, [selectedGames, range, calendarPeriod]);
 
   const { records } = data;
 
@@ -632,9 +802,16 @@ export default function AchievementActivity({
       </div>
 
       <ActivityCalendar
-        key={JSON.stringify([selectedGameId, selectedGames.map((game) => game.id)])}
+        key={JSON.stringify([
+          selectedGameId,
+          selectedGames.map((game) => game.id),
+          calendarPeriod,
+        ])}
         days={data.calendar}
         entries={data.entries}
+        period={calendarPeriod}
+        years={availableYears}
+        onPeriodChange={setCalendarOverride}
       />
 
       <section className="statistics-panel">

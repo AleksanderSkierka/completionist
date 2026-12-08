@@ -31,6 +31,8 @@ export interface ActivityDay {
   level: number;
 }
 
+export type CalendarPeriod = "rolling" | number;
+
 export interface ActivityChartPoint {
   label: string;
   count: number;
@@ -44,7 +46,7 @@ export const ACTIVITY_RANGES: {
   { value: "7", label: "7 dni" },
   { value: "30", label: "30 dni" },
   { value: "90", label: "90 dni" },
-  { value: "365", label: "Rok" },
+  { value: "365", label: "365 dni" },
   { value: "all", label: "Cały okres" },
 ];
 
@@ -198,30 +200,83 @@ export function getActivityLevel(
   return 4;
 }
 
-export function getActivityCalendar(
-  entries: ActivityEntry[],
+export function getAvailableActivityYears(
+  entries: readonly ActivityEntry[],
   now = new Date()
-): ActivityDay[] {
-  const daily = getDailyActivity(entries);
+): number[] {
+  const currentYear = now.getFullYear();
 
-  const today = startOfDay(now);
-
-  const start = addDays(today, -364);
+  const earliestYear = entries.reduce(
+    (earliest, entry) =>
+      Math.min(
+        earliest,
+        new Date(entry.timestamp).getFullYear()
+      ),
+    currentYear
+  );
 
   return Array.from(
-    { length: 365 },
-    (_, index) => {
-      const date = getDayKey(
-        addDays(start, index)
-      );
+    { length: currentYear - earliestYear + 1 },
+    (_, index) => currentYear - index
+  );
+}
 
-      const count = daily.get(date) ?? 0;
+export function getActivityCalendar(
+  entries: ActivityEntry[],
+  now = new Date(),
+  period: CalendarPeriod = "rolling"
+): ActivityDay[] {
+  const daily = getDailyActivity(entries);
+  const today = startOfDay(now);
 
-      return {
-        date,
-        count,
-        level: getActivityLevel(count),
-      };
+  const start =
+    period === "rolling"
+      ? addDays(today, -364)
+      : new Date(period, 0, 1);
+
+  const end =
+    period === "rolling"
+      ? today
+      : new Date(period, 11, 31);
+
+  const result: ActivityDay[] = [];
+
+  for (
+    let cursor = new Date(start);
+    cursor <= end;
+    cursor = addDays(cursor, 1)
+  ) {
+    const date = getDayKey(cursor);
+
+    const count =
+      cursor > today
+        ? 0
+        : daily.get(date) ?? 0;
+
+    result.push({
+      date,
+      count,
+      level: getActivityLevel(count),
+    });
+  }
+
+  return result;
+}
+
+export function getCalendarSummary(
+  days: readonly ActivityDay[]
+) {
+  return days.reduce(
+    (summary, day) => ({
+      total: summary.total + day.count,
+      activeDays:
+        summary.activeDays + (day.count > 0 ? 1 : 0),
+      bestDay: Math.max(summary.bestDay, day.count),
+    }),
+    {
+      total: 0,
+      activeDays: 0,
+      bestDay: 0,
     }
   );
 }
