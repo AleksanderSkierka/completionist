@@ -63,8 +63,11 @@ const navigation = [
   },
 ];
 
+import { useProfile } from "../hooks/useProfile";
+
 export default function Layout() {
   const { user, demoMode, logout } = useAuth();
+  const { profile, images } = useProfile();
 
   const [menuOpen, setMenuOpen] =
     useState(false);
@@ -153,19 +156,41 @@ export default function Layout() {
           </div>
 
           <div className="user-panel">
-            <UserCircle size={32} />
+            <NavLink
+              to="/profile"
+              className="sidebar-profile-link"
+              onClick={() => setMenuOpen(false)}
+              title="Przejdź do mojego profilu"
+            >
+              <div className="sidebar-profile-avatar">
+                {images?.avatar ? (
+                  <img
+                    src={images.avatar}
+                    alt="Awatar użytkownika"
+                  />
+                ) : (
+                  <UserCircle size={32} />
+                )}
+              </div>
 
-            <div className="user-info">
-              <strong>
-                {demoMode
-                  ? "Tryb demonstracyjny"
-                  : "Gracz"}
-              </strong>
+              <div className="user-info">
+                <strong>
+                  {demoMode
+                    ? "Tryb demonstracyjny"
+                    : profile?.displayName ||
+                      user?.displayName ||
+                      "Gracz"}
+                </strong>
 
-              <span>
-                {user?.email ?? "Dane lokalne"}
-              </span>
-            </div>
+                <span>
+                  {demoMode
+                    ? "Dane lokalne"
+                    : profile?.friendCode
+                      ? `ID: ${profile.friendCode}`
+                      : "ID: —"}
+                </span>
+              </div>
+            </NavLink>
 
             {!demoMode && (
               <button
