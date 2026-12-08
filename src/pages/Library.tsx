@@ -265,7 +265,7 @@ export default function Library() {
     setSearch("");
     setPlatform("all");
     setStatus("all");
-    setSort("newest");
+    void changeSort("addedAt:desc");
   }
 
   return (
