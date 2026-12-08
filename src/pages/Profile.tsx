@@ -1,4 +1,3 @@
-
 import {
   UserCircle,
   AlertTriangle,
@@ -9,11 +8,12 @@ import {
 
 import { Link } from "react-router-dom";
 
-import { useAuth } from "../context/AuthContext";
-
 import {
   useCompletionistScore,
 } from "../hooks/useCompletionistScore";
+
+import ProfileHeader from
+  "../components/profile/ProfileHeader";
 
 import ScoreOverview from
   "../components/score/ScoreOverview";
@@ -33,8 +33,6 @@ import BadgeGallery from
 import "../styles/score.css";
 
 export default function Profile() {
-  const { user } = useAuth();
-
   const {
     score,
     loading,
@@ -47,31 +45,19 @@ export default function Profile() {
       <div className="page-heading score-profile-heading">
         <div>
           <span className="eyebrow">
-            COMPLETIONIST GAMIFICATION
+            COMPLETIONIST PROFILE
           </span>
 
           <h1>Mój profil</h1>
 
           <p>
-            Twój poziom, osiągnięcia i droga
-            do najwyższej rangi.
+            Twój profil, osiągnięcia,
+            ulubione gry i droga do najwyższej rangi.
           </p>
         </div>
-
-        <div className="score-profile-user">
-          <div className="score-profile-avatar">
-            <UserCircle size={30} />
-          </div>
-
-          <div className="score-profile-user-info">
-            <strong>
-              {user?.displayName || "Gracz"}
-            </strong>
-
-            <span>{user?.email}</span>
-          </div>
-        </div>
       </div>
+
+      <ProfileHeader />
 
       {loading ? (
         <div
@@ -102,7 +88,7 @@ export default function Profile() {
         <div className="empty-state">
           <UserCircle size={36} />
 
-          <h2>Profil jest niedostępny</h2>
+          <h2>Statystyki są niedostępne</h2>
 
           <p>
             Nie można obecnie wyświetlić
