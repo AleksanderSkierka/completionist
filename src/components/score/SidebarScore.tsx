@@ -1,11 +1,8 @@
 
 import {
-  ArrowRight,
   Medal,
   AlertTriangle,
 } from "lucide-react";
-
-import { Link } from "react-router-dom";
 
 import {
   useCompletionistScore,
@@ -16,10 +13,6 @@ import LevelProgress from "./LevelProgress";
 
 import "../../styles/sidebar-score.css";
 
-interface SidebarScoreProps {
-  onNavigate?: () => void;
-}
-
 const numberFormatter =
   new Intl.NumberFormat("pl-PL");
 
@@ -27,9 +20,7 @@ function formatNumber(value: number): string {
   return numberFormatter.format(value);
 }
 
-export default function SidebarScore({
-  onNavigate,
-}: SidebarScoreProps) {
+export default function SidebarScore() {
   const {
     score,
     loading,
@@ -169,18 +160,6 @@ export default function SidebarScore({
         </div>
       </div>
 
-      <Link
-        to="/profile"
-        className="sidebar-score-profile-link"
-        onClick={onNavigate}
-      >
-        <span>Zobacz mój profil</span>
-
-        <ArrowRight
-          size={15}
-          aria-hidden="true"
-        />
-      </Link>
     </section>
   );
 }

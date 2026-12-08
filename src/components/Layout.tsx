@@ -134,9 +134,7 @@ export default function Layout() {
           </button>
         </div>
 
-        <SidebarScore
-          onNavigate={() => setMenuOpen(false)}
-        />
+        <SidebarScore />
 
         <div className="navigation-label">
           MENU GŁÓWNE
