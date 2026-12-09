@@ -402,3 +402,148 @@
     transition: none;
   }
 }
+
+/* =========================================
+   ADAPTIVE SIDEBAR HEIGHT
+   ========================================= */
+
+@media (min-width: 901px) and (max-height: 1000px) {
+  .sidebar.sidebar-with-score {
+    padding-top: 18px;
+    padding-bottom: 12px;
+  }
+
+  .sidebar-with-score .brand {
+    margin-bottom: 16px;
+  }
+
+  .sidebar-with-score .sidebar-score {
+    padding: 11px;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .sidebar-with-score .navigation-label {
+    margin-bottom: 8px;
+  }
+
+  .sidebar-with-score .navigation {
+    gap: 3px;
+  }
+
+  .sidebar-with-score .nav-item {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  .sidebar-with-score .sidebar-bottom {
+    padding-top: 6px;
+  }
+
+  .sidebar-with-score .version-label {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .sidebar-with-score .user-panel {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 900px) {
+  .sidebar.sidebar-with-score {
+    padding-top: 14px;
+    padding-bottom: 8px;
+  }
+
+  .sidebar-with-score .brand {
+    margin-bottom: 12px;
+  }
+
+  .sidebar-with-score .sidebar-score {
+    padding: 10px;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .sidebar-with-score .sidebar-score-badges {
+    padding-top: 8px;
+    gap: 6px;
+  }
+
+  .sidebar-with-score .navigation {
+    gap: 2px;
+  }
+
+  .sidebar-with-score .nav-item {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .sidebar-with-score .version-label {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .sidebar-with-score .user-panel {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 800px) {
+  .sidebar.sidebar-with-score {
+    padding-top: 10px;
+    padding-bottom: 6px;
+  }
+
+  .sidebar-with-score .brand {
+    margin-bottom: 10px;
+  }
+
+  .sidebar-with-score .brand-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .sidebar-with-score .sidebar-score {
+    padding: 9px;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+
+  .sidebar-with-score .sidebar-score-player
+  .score-level-badge--small
+  .score-level-badge-emblem {
+    width: 44px;
+  }
+
+  .sidebar-with-score .sidebar-score-xp > strong {
+    font-size: 20px;
+  }
+
+  .sidebar-with-score .navigation {
+    gap: 1px;
+  }
+
+  .sidebar-with-score .nav-item {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    font-size: 13px;
+  }
+
+  .sidebar-with-score .sidebar-bottom {
+    padding-top: 4px;
+  }
+
+  .sidebar-with-score .version-label {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .sidebar-with-score .sidebar-profile-avatar {
+    width: 34px;
+    height: 34px;
+  }
+}
