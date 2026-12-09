@@ -12,7 +12,8 @@ export interface AuthContextType {
   ) => Promise<void>;
   register: (
     email: string,
-    password: string
+    password: string,
+    nickname: string
   ) => Promise<void>;
   logout: () => Promise<void>;
 }

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 
-import { Trophy, Mail, LockKeyhole } from "lucide-react";
+import { Trophy, Mail, LockKeyhole, UserRound } from "lucide-react";
 import { FirebaseError } from "firebase/app";
 
 import { useAuth } from "../context/AuthContext";
@@ -29,6 +29,13 @@ function getErrorMessage(error: unknown) {
     }
   }
 
+  if (
+    error instanceof Error &&
+    !(error instanceof FirebaseError)
+  ) {
+    return error.message;
+  }
+
   return "Wystąpił błąd. Sprawdź konfigurację Firebase.";
 }
 
@@ -36,6 +43,7 @@ export default function Login() {
   const { login, register } = useAuth();
 
   const [isRegister, setIsRegister] = useState(false);
+  const [nickname, setNickname] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -48,7 +56,20 @@ export default function Login() {
 
     try {
       if (isRegister) {
-        await register(email.trim(), password);
+        const name = nickname.trim();
+
+        if (name.length < 1 || name.length > 40) {
+          setError(
+            "Nick musi zawierać od 1 do 40 znaków."
+          );
+          return;
+        }
+
+        await register(
+          email.trim(),
+          password,
+          name
+        );
       } else {
         await login(email.trim(), password);
       }
@@ -74,6 +95,33 @@ export default function Login() {
         </h2>
 
         <form onSubmit={handleSubmit}>
+          {isRegister && (
+            <>
+              <label htmlFor="nickname">
+                Nick gracza
+              </label>
+
+              <div className="auth-input">
+                <UserRound size={18} />
+
+                <input
+                  id="nickname"
+                  type="text"
+                  value={nickname}
+                  onChange={(event) =>
+                    setNickname(event.target.value)
+                  }
+                  placeholder="Twój nick"
+                  autoComplete="nickname"
+                  minLength={1}
+                  maxLength={40}
+                  disabled={busy}
+                  required
+                />
+              </div>
+            </>
+          )}
+
           <label htmlFor="email">Adres e-mail</label>
 
           <div className="auth-input">
