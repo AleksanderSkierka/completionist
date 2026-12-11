@@ -20,6 +20,10 @@ import "../styles/community.css";
 
 const Friends = lazy(() => import("./Friends"));
 
+const ActivityFeed = lazy(
+  () => import("../components/community/activity/ActivityFeed")
+);
+
 const communityTabs = [
   {
     label: "Aktywność",
@@ -44,18 +48,10 @@ const communityTabs = [
 ];
 
 type PlaceholderSection =
-  | "activity"
   | "messages"
   | "forum";
 
 const placeholders = {
-  activity: {
-    icon: Activity,
-    title: "Tablica aktywności",
-    description:
-      "Tutaj pojawią się dzienne podsumowania " +
-      "osiągnięć graczy.",
-  },
   messages: {
     icon: MessagesSquare,
     title: "Wiadomości",
@@ -170,11 +166,7 @@ export default function Community() {
 
             <Route
               path="activity"
-              element={
-                <CommunityPlaceholder
-                  section="activity"
-                />
-              }
+              element={<ActivityFeed />}
             />
 
             <Route

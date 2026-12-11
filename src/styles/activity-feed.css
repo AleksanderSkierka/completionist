@@ -1,0 +1,574 @@
+/* =========================================
+   ACTIVITY FEED
+   ========================================= */
+
+.activity-feed {
+  width: 100%;
+  max-width: 900px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.feed-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.feed-heading h2 {
+  margin: 0 0 6px;
+  font-size: 23px;
+  color: var(--text);
+}
+
+.feed-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.feed-refresh-button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.feed-refresh-button:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.feed-refresh-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.feed-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.feed-filters button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.feed-filters button:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.feed-filters .feed-filter-active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+/* =========================================
+   POST LIST
+   ========================================= */
+
+.feed-post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.feed-post-entry {
+  min-width: 0;
+}
+
+.feed-date-heading {
+  margin: 8px 0 14px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.feed-post {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.feed-post-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.feed-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.feed-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feed-author {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+}
+
+.feed-author a {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.feed-author a:hover {
+  color: var(--accent);
+}
+
+.feed-author span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.feed-post-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.feed-post-description {
+  margin: 20px 0 16px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   POST STATISTICS
+   ========================================= */
+
+.feed-post-stats {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.feed-stat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  gap: 7px;
+  padding: 15px 8px;
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.feed-stat > svg {
+  color: var(--accent);
+}
+
+.feed-stat strong {
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.feed-stat span {
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.feed-xp,
+.feed-stat .feed-xp {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* =========================================
+   GAMES
+   ========================================= */
+
+.feed-games {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feed-game {
+  min-width: 0;
+  padding: 14px;
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.feed-game-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.feed-game-cover {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 68px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.feed-game-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feed-game-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.feed-game-title {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.feed-game-title:hover {
+  color: var(--accent);
+}
+
+.feed-game-info span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.feed-game-header > .feed-xp {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+/* =========================================
+   ACHIEVEMENT ICONS
+   ========================================= */
+
+.feed-achievement-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.feed-achievement {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.feed-achievement-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--muted);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+
+.feed-achievement-icon:hover {
+  transform: translateY(-2px);
+}
+
+.feed-achievement-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =========================================
+   ACHIEVEMENT TOOLTIPS
+   ========================================= */
+
+.feed-achievement-tooltip {
+  display: none;
+  position: absolute;
+  z-index: 50;
+  bottom: calc(100% + 10px);
+  left: 0;
+  width: 260px;
+  max-width: calc(100vw - 48px);
+  padding: 13px;
+  background: var(--sidebar);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  box-shadow: 0 8px 25px var(--shadow-color);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+
+.feed-achievement:hover
+.feed-achievement-tooltip,
+
+.feed-achievement:focus-within
+.feed-achievement-tooltip,
+
+.feed-achievement .feed-tooltip-open {
+  display: block;
+}
+
+.feed-achievement-tooltip > strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.feed-achievement-tooltip p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.feed-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 7px 0;
+  font-size: 11px;
+}
+
+.feed-tooltip-row > span {
+  color: var(--muted);
+}
+
+.feed-achievement-tooltip small {
+  display: block;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.feed-expand-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 7px 0;
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* =========================================
+   EMPTY AND ERROR STATES
+   ========================================= */
+
+.feed-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 280px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.feed-empty > svg {
+  color: var(--accent);
+}
+
+.feed-empty h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 18px;
+}
+
+.feed-empty p {
+  max-width: 400px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.feed-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.feed-error span {
+  flex: 1;
+}
+
+.feed-error button {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.feed-spinning {
+  animation: feed-spin 1s linear infinite;
+}
+
+@keyframes feed-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   COMPACT MODE
+   ========================================= */
+
+[data-compact="true"] .feed-post {
+  padding: 14px;
+}
+
+[data-compact="true"] .feed-stat {
+  padding: 10px 6px;
+}
+
+[data-compact="true"] .feed-game {
+  padding: 10px;
+}
+
+[data-compact="true"] .feed-achievement-icon {
+  width: 44px;
+  height: 44px;
+}
+
+[data-compact="true"] .feed-post-description {
+  margin: 12px 0;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 600px) {
+  .feed-post {
+    padding: 14px;
+  }
+
+  .feed-post-type {
+    display: none;
+  }
+
+  .feed-post-stats {
+    gap: 6px;
+  }
+
+  .feed-stat {
+    padding: 12px 5px;
+  }
+
+  .feed-stat strong {
+    font-size: 18px;
+  }
+
+  .feed-game {
+    padding: 10px;
+  }
+
+  .feed-game-header {
+    gap: 9px;
+  }
+
+  .feed-game-cover {
+    width: 42px;
+    height: 56px;
+  }
+
+  .feed-achievement-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .feed-achievement-tooltip {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 20px;
+    width: auto;
+    max-width: none;
+  }
+
+  .feed-game-header > .feed-xp {
+    font-size: 11px;
+  }
+}
