@@ -4,6 +4,10 @@ export interface MessageDocument {
   senderId: string;
   text: string;
   createdAt: Timestamp | null;
+
+  editedAt?: Timestamp | null;
+  deletedAt?: Timestamp | null;
+  replyTo?: string | null;
 }
 
 export interface ChatMessage

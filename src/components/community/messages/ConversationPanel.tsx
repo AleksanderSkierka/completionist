@@ -15,6 +15,10 @@ import {
   ChevronUp,
   ChevronDown,
   AlertCircle,
+  X,
+  Reply,
+  Pencil,
+  Check,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
@@ -27,6 +31,8 @@ import {
 
 import {
   MESSAGE_MAX_LENGTH,
+  editMessage,
+  deleteMessage,
 } from "../../../services/messengerService";
 
 import type {
@@ -103,6 +109,31 @@ export default function ConversationPanel({
     conversations[contact.conversationId]?.otherLastReadAt;
 
   const [draft, setDraft] = useState("");
+
+  const [replyId, setReplyId] =
+    useState<string | null>(null);
+
+  const [editingId, setEditingId] =
+    useState<string | null>(null);
+
+  const [savedDraft, setSavedDraft] =
+    useState("");
+
+  const [actionBusy, setActionBusy] =
+    useState(false);
+
+  const [messageNotice, setMessageNotice] =
+    useState<string | null>(null);
+
+  const replyTarget = messages.find(
+    message => message.id === replyId
+  );
+
+  const editingTarget = messages.find(
+    message => message.id === editingId
+  );
+
+  const busy = sending || actionBusy;
   const [nearBottom, setNearBottom] =
     useState(true);
 
@@ -275,23 +306,191 @@ export default function ConversationPanel({
     }
   }
 
+  function focusComposer() {
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+  }
+
+  function cancelComposerAction() {
+    if (editingId) {
+      setDraft(savedDraft);
+    }
+
+    setEditingId(null);
+    setReplyId(null);
+    setSavedDraft("");
+  }
+
+  function handleReply(message: ChatMessage) {
+    if (busy || message.deletedAt || message.pending) {
+      return;
+    }
+
+    if (editingId) {
+      setDraft(savedDraft);
+    }
+
+    setEditingId(null);
+    setSavedDraft("");
+    setReplyId(message.id);
+    setMessageNotice(null);
+
+    focusComposer();
+  }
+
+  function handleEdit(message: ChatMessage) {
+    if (
+      busy ||
+      message.senderId !== user?.uid ||
+      message.deletedAt ||
+      message.pending
+    ) {
+      return;
+    }
+
+    if (!editingId) {
+      setSavedDraft(draft);
+    }
+
+    setReplyId(null);
+    setEditingId(message.id);
+    setDraft(message.text);
+    setMessageNotice(null);
+
+    focusComposer();
+  }
+
+  async function handleDelete(message: ChatMessage) {
+    if (
+      busy ||
+      !canAccess ||
+      message.senderId !== user?.uid ||
+      message.deletedAt ||
+      message.pending
+    ) {
+      return;
+    }
+
+    if (!window.confirm(
+      "Czy na pewno chcesz usunąć tę wiadomość?"
+    )) {
+      return;
+    }
+
+    setActionBusy(true);
+    setMessageNotice(null);
+
+    try {
+      await deleteMessage(
+        contact.conversationId,
+        message.id
+      );
+
+      if (editingId === message.id) {
+        cancelComposerAction();
+      }
+
+      if (replyId === message.id) {
+        setReplyId(null);
+      }
+
+      retry();
+    } catch (error) {
+      console.error("Delete message error:", error);
+
+      setMessageNotice(
+        "Nie udało się usunąć wiadomości."
+      );
+    } finally {
+      setActionBusy(false);
+    }
+  }
+
+  async function handleCopy(message: ChatMessage) {
+    try {
+      await navigator.clipboard.writeText(
+        message.text
+      );
+
+      setMessageNotice(
+        "Skopiowano wiadomość."
+      );
+    } catch (error) {
+      console.error("Copy message error:", error);
+
+      setMessageNotice(
+        "Nie udało się skopiować wiadomości."
+      );
+    }
+  }
+
   async function handleSend() {
     const value = draft.trim();
 
     if (
       !value ||
-      sending ||
+      busy ||
       loading ||
       !canAccess
     ) {
       return;
     }
 
+    setMessageNotice(null);
+
+    if (editingId) {
+      if (!editingTarget || editingTarget.deletedAt) {
+        setMessageNotice(
+          "Ta wiadomość nie jest już dostępna."
+        );
+
+        return;
+      }
+
+      setActionBusy(true);
+
+      try {
+        await editMessage(
+          contact.conversationId,
+          editingId,
+          value
+        );
+
+        cancelComposerAction();
+        retry();
+        focusComposer();
+      } catch (error) {
+        console.error("Edit message error:", error);
+
+        setMessageNotice(
+          "Nie udało się edytować wiadomości."
+        );
+      } finally {
+        setActionBusy(false);
+      }
+
+      return;
+    }
+
+    if (
+      replyId &&
+      (!replyTarget || replyTarget.deletedAt)
+    ) {
+      setMessageNotice(
+        "Nie można odpowiedzieć na usuniętą lub niedostępną wiadomość."
+      );
+
+      return;
+    }
+
     stickToBottom.current = true;
 
-    const success = await send(value);
+    const success = await send(value, replyId);
 
     if (success) {
+      setReplyId(null);
+
       setDraft(previous =>
         previous.trim() === value
           ? ""
@@ -438,6 +637,26 @@ export default function ConversationPanel({
 
                     <MessageBubble
                       message={message}
+
+                      quotedMessage={messages.find(
+                        item => item.id === message.replyTo
+                      )}
+
+                      quotedAuthor={
+                        messages.some(
+                          item =>
+                            item.id === message.replyTo &&
+                            item.senderId === user?.uid
+                        )
+                          ? "Ty"
+                          : contact.displayName
+                      }
+
+                      onReply={handleReply}
+                      onEdit={handleEdit}
+                      onDelete={handleDelete}
+                      onCopy={handleCopy}
+
                       read={Boolean(
                         otherLastReadAt &&
                         message.createdAt &&
@@ -481,6 +700,61 @@ export default function ConversationPanel({
           void handleSend();
         }}
       >
+        {messageNotice && (
+          <div
+            className="messenger-action-notice"
+            role="status"
+          >
+            <span>{messageNotice}</span>
+
+            <button
+              type="button"
+              aria-label="Zamknij komunikat"
+              onClick={() => setMessageNotice(null)}
+            >
+              <X size={15} />
+            </button>
+          </div>
+        )}
+
+        {(replyId || editingId) && (
+          <div className="messenger-composer-preview">
+            {editingId ? (
+              <Pencil size={19} />
+            ) : (
+              <Reply size={19} />
+            )}
+
+            <div className="messenger-composer-preview-text">
+              <strong>
+                {editingId
+                  ? "Edytujesz wiadomość"
+                  : replyTarget?.senderId === user?.uid
+                    ? "Odpowiadasz sobie"
+                    : `Odpowiadasz: ${contact.displayName}`}
+              </strong>
+
+              <span>
+                {editingId
+                  ? editingTarget?.text ?? "Wiadomość niedostępna"
+                  : replyTarget?.deletedAt
+                    ? "Wiadomość została usunięta."
+                    : replyTarget?.text ?? "Wiadomość niedostępna"}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              disabled={busy}
+              onClick={cancelComposerAction}
+              aria-label="Anuluj"
+              title="Anuluj"
+            >
+              <X size={18} />
+            </button>
+          </div>
+        )}
+
         <div className="messenger-composer-row">
           <textarea
             ref={inputRef}
@@ -488,11 +762,15 @@ export default function ConversationPanel({
             onChange={event =>
               setDraft(event.target.value)
             }
-            placeholder="Napisz wiadomość..."
+            placeholder={
+              editingId
+                ? "Edytuj wiadomość..."
+                : "Napisz wiadomość..."
+            }
             aria-label="Treść wiadomości"
             maxLength={MESSAGE_MAX_LENGTH}
             rows={2}
-            disabled={!canAccess || loading}
+            disabled={!canAccess || loading || busy}
             onKeyDown={event => {
               if (
                 event.key === "Enter" &&
@@ -508,20 +786,26 @@ export default function ConversationPanel({
           <button
             type="submit"
             className="messenger-send"
-            title="Wyślij wiadomość"
-            aria-label="Wyślij wiadomość"
+            title={
+              editingId ? "Zapisz zmiany" : "Wyślij wiadomość"
+            }
+            aria-label={
+              editingId ? "Zapisz zmiany" : "Wyślij wiadomość"
+            }
             disabled={
-              sending ||
+              busy ||
               loading ||
               !canAccess ||
               !draft.trim()
             }
           >
-            {sending ? (
+            {busy ? (
               <RefreshCw
                 size={18}
                 className="messenger-spinner"
               />
+            ) : editingId ? (
+              <Check size={19} />
             ) : (
               <Send size={19} />
             )}

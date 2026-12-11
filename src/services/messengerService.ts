@@ -1,6 +1,8 @@
 import {
   addDoc,
   collection,
+  doc,
+  updateDoc,
   getDocsFromServer,
   limit,
   onSnapshot,
@@ -63,6 +65,16 @@ function messagesCollection(
   );
 }
 
+function messageReference(
+  conversationId: string,
+  messageId: string
+) {
+  return doc(
+    messagesCollection(conversationId),
+    messageId
+  );
+}
+
 /* =========================================
    CONVERSATION IDENTIFIER
    ========================================= */
@@ -112,9 +124,20 @@ function mapMessage(
 
   return {
     id: document.id,
+
     senderId: data.senderId,
-    text: data.text,
+
+    text: data.deletedAt
+      ? ""
+      : data.text,
+
     createdAt: data.createdAt ?? null,
+
+    editedAt: data.editedAt ?? null,
+
+    deletedAt: data.deletedAt ?? null,
+
+    replyTo: data.replyTo ?? null,
 
     pending:
       document.metadata.hasPendingWrites,
@@ -145,7 +168,8 @@ function createMessagePage(
 export async function sendMessage(
   conversationId: string,
   senderId: string,
-  text: string
+  text: string,
+  replyTo: string | null = null
 ): Promise<string> {
   const value = validateMessage(text);
 
@@ -155,10 +179,56 @@ export async function sendMessage(
       senderId,
       text: value,
       createdAt: serverTimestamp(),
+      editedAt: null,
+      deletedAt: null,
+      replyTo,
     }
   );
 
   return reference.id;
+}
+
+/* =========================================
+   EDIT MESSAGE
+   ========================================= */
+
+export async function editMessage(
+  conversationId: string,
+  messageId: string,
+  text: string
+): Promise<void> {
+  const value = validateMessage(text);
+
+  await updateDoc(
+    messageReference(
+      conversationId,
+      messageId
+    ),
+    {
+      text: value,
+      editedAt: serverTimestamp(),
+    }
+  );
+}
+
+/* =========================================
+   DELETE MESSAGE
+   ========================================= */
+
+export async function deleteMessage(
+  conversationId: string,
+  messageId: string
+): Promise<void> {
+  await updateDoc(
+    messageReference(
+      conversationId,
+      messageId
+    ),
+    {
+      text: "",
+      deletedAt: serverTimestamp(),
+    }
+  );
 }
 
 /* =========================================

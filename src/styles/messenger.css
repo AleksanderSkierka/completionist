@@ -722,3 +722,332 @@
 .messenger-contact-active:has(.messenger-unread-count) {
   background: var(--surface-hover);
 }
+
+/* =========================================
+   MESSAGE ACTIONS
+   ========================================= */
+
+.messenger-message-row {
+  align-items: center;
+  gap: 5px;
+}
+
+.messenger-message-actions {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.messenger-message-own
+.messenger-message-actions {
+  order: -1;
+}
+
+.messenger-message-menu-trigger {
+  display: grid;
+  place-items: center;
+
+  width: 28px;
+  height: 28px;
+
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  color: var(--muted);
+  cursor: pointer;
+
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.messenger-message-row:hover
+.messenger-message-menu-trigger,
+
+.messenger-message-actions:focus-within
+.messenger-message-menu-trigger,
+
+.messenger-message-menu-trigger[aria-expanded="true"] {
+  opacity: 1;
+}
+
+.messenger-message-menu-trigger:hover {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.messenger-message-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+
+  min-width: 150px;
+  padding: 5px;
+
+  background: var(--sidebar);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  box-shadow: 0 5px 20px var(--shadow-color);
+}
+
+.messenger-message-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  width: 100%;
+  padding: 9px 10px;
+
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.messenger-message-menu button:hover {
+  background: var(--surface-hover);
+}
+
+.messenger-message-menu
+.messenger-menu-danger {
+  color: var(--danger);
+}
+
+.messenger-menu-divider {
+  height: 1px;
+  margin: 4px;
+  background: var(--border);
+}
+
+/* =========================================
+   EDITED AND DELETED MESSAGES
+   ========================================= */
+
+.messenger-message-meta
+.messenger-edited-label {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.messenger-message-deleted {
+  background: transparent !important;
+  border-color: var(--border) !important;
+}
+
+.messenger-message-deleted p {
+  color: var(--muted);
+  font-style: italic;
+  font-size: 12px;
+}
+
+/* =========================================
+   QUOTED MESSAGES
+   ========================================= */
+
+.messenger-message-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+  padding: 7px 9px;
+  margin-bottom: 8px;
+
+  background: var(--input-background);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+}
+
+.messenger-message-quote strong {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.messenger-message-quote span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+
+  overflow: hidden;
+  overflow-wrap: anywhere;
+
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* =========================================
+   COMPOSER PREVIEW
+   ========================================= */
+
+.messenger-composer-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-width: 0;
+  padding: 9px 10px;
+  margin-bottom: 9px;
+
+  background: var(--input-background);
+  border-left: 3px solid var(--accent);
+  border-radius: 5px;
+
+  color: var(--accent);
+}
+
+.messenger-composer-preview > svg {
+  flex-shrink: 0;
+}
+
+.messenger-composer-preview-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.messenger-composer-preview-text strong {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.messenger-composer-preview-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.messenger-composer-preview button,
+.messenger-action-notice button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 27px;
+  height: 27px;
+
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.messenger-composer-preview button:hover,
+.messenger-action-notice button:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.messenger-composer-preview button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* =========================================
+   ACTION FEEDBACK
+   ========================================= */
+
+.messenger-action-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  margin-bottom: 8px;
+  padding: 5px 9px;
+
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+
+  color: var(--text);
+  font-size: 12px;
+}
+
+/* =========================================
+   MOBILE SUPPORT
+   ========================================= */
+
+@media (hover: none) {
+  .messenger-message-menu-trigger {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 700px) {
+  .messenger-message-bubble {
+    max-width: calc(100% - 35px);
+  }
+
+  .messenger-message-menu-trigger {
+    opacity: 1;
+  }
+
+  .messenger-message-menu {
+    min-width: 130px;
+  }
+}
+
+/* =========================================
+   FLOATING MESSAGE MENU
+   ========================================= */
+
+.messenger-message-menu.messenger-message-menu-portal {
+  position: fixed;
+
+  z-index: 1500;
+
+  right: auto;
+  bottom: auto;
+
+  box-sizing: border-box;
+
+  min-width: 0;
+  max-width: calc(100vw - 16px);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+
+  background: var(--sidebar);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  box-shadow:
+    0 8px 24px var(--shadow-color);
+}
+
+.messenger-message-menu-portal button {
+  white-space: nowrap;
+  min-height: 34px;
+}
+
+.messenger-message-menu-portal button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.messenger-message-menu-trigger[aria-expanded="true"] {
+  opacity: 1;
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}

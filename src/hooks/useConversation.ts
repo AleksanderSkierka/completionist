@@ -265,7 +265,8 @@ export function useConversation(
      ======================================= */
 
   async function send(
-    text: string
+    text: string,
+    replyTo: string | null = null
   ): Promise<boolean> {
     if (
       !conversationId ||
@@ -285,7 +286,8 @@ export function useConversation(
       await sendMessage(
         conversationId,
         userId,
-        text
+        text,
+        replyTo
       );
 
       return true;

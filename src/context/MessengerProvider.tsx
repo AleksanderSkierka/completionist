@@ -165,7 +165,9 @@ function MessengerSession({
 
           updateSummary({
             lastMessage:
-              message?.text ?? "",
+              message?.deletedAt
+                ? "Wiadomość została usunięta."
+                : message?.text ?? "",
 
             lastMessageAt:
               message?.createdAt?.toMillis() ?? 0,
@@ -273,7 +275,8 @@ function MessengerSession({
               const unreadCount =
                 unreadSnapshot.docs.filter(
                   item =>
-                    item.data().senderId !== userId
+                    item.data().senderId !== userId &&
+                    !item.data().deletedAt
                 ).length;
 
               updateSummary({

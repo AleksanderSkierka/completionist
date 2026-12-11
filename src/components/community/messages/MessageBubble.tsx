@@ -1,4 +1,21 @@
-import { Check, CheckCheck, Clock } from "lucide-react";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import { createPortal } from "react-dom";
+
+import {
+  Check,
+  CheckCheck,
+  Clock,
+  MoreHorizontal,
+  Reply,
+  Pencil,
+  Copy,
+  Trash2,
+} from "lucide-react";
 
 import type {
   ChatMessage,
@@ -8,19 +25,274 @@ interface MessageBubbleProps {
   message: ChatMessage;
   own: boolean;
   read: boolean;
+
+  quotedMessage?: ChatMessage;
+  quotedAuthor?: string;
+
+  onReply: (message: ChatMessage) => void;
+  onEdit: (message: ChatMessage) => void;
+  onDelete: (message: ChatMessage) => void;
+  onCopy: (message: ChatMessage) => void;
 }
+
+interface MenuPosition {
+  top: number;
+  left: number;
+  maxHeight: number;
+}
+
+const MENU_OPEN_EVENT =
+  "completionist:message-menu-open";
+
+const MENU_WIDTH = 160;
+const MENU_GAP = 6;
+const VIEWPORT_PADDING = 8;
 
 export default function MessageBubble({
   message,
   own,
   read,
+  quotedMessage,
+  quotedAuthor,
+  onReply,
+  onEdit,
+  onDelete,
+  onCopy,
 }: MessageBubbleProps) {
+  const [menuPosition, setMenuPosition] =
+    useState<MenuPosition | null>(null);
+
+  const triggerRef =
+    useRef<HTMLButtonElement>(null);
+
+  const menuRef =
+    useRef<HTMLDivElement>(null);
+
+  const deleted = Boolean(message.deletedAt);
+
+  const menuOpen =
+    menuPosition !== null &&
+    !deleted &&
+    !message.pending;
+
   const time = message.createdAt
     ?.toDate()
     .toLocaleTimeString("pl-PL", {
       hour: "2-digit",
       minute: "2-digit",
     });
+
+  /* =========================================
+     SINGLE ACTIVE MENU
+     ========================================= */
+
+  useEffect(() => {
+    function handleOtherMenu() {
+      setMenuPosition(null);
+    }
+
+    window.addEventListener(
+      MENU_OPEN_EVENT,
+      handleOtherMenu
+    );
+
+    return () => {
+      window.removeEventListener(
+        MENU_OPEN_EVENT,
+        handleOtherMenu
+      );
+    };
+  }, []);
+
+  /* =========================================
+     AUTOMATIC MENU CLOSING
+     ========================================= */
+
+  useEffect(() => {
+    if (!menuOpen) {
+      return;
+    }
+
+    function handlePointerDown(
+      event: PointerEvent
+    ) {
+      const target = event.target;
+
+      if (!(target instanceof Node)) {
+        return;
+      }
+
+      if (
+        triggerRef.current?.contains(target) ||
+        menuRef.current?.contains(target)
+      ) {
+        return;
+      }
+
+      setMenuPosition(null);
+    }
+
+    function handleKeyDown(
+      event: KeyboardEvent
+    ) {
+      if (event.key === "Escape") {
+        setMenuPosition(null);
+        triggerRef.current?.focus();
+      }
+    }
+
+    function handleScroll(event: Event) {
+      if (
+        event.target instanceof Node &&
+        menuRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+
+      setMenuPosition(null);
+    }
+
+    function handleResize() {
+      setMenuPosition(null);
+    }
+
+    document.addEventListener(
+      "pointerdown",
+      handlePointerDown
+    );
+
+    document.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
+
+    window.addEventListener(
+      "scroll",
+      handleScroll,
+      true
+    );
+
+    window.addEventListener(
+      "resize",
+      handleResize
+    );
+
+    return () => {
+      document.removeEventListener(
+        "pointerdown",
+        handlePointerDown
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
+
+      window.removeEventListener(
+        "scroll",
+        handleScroll,
+        true
+      );
+
+      window.removeEventListener(
+        "resize",
+        handleResize
+      );
+    };
+  }, [menuOpen]);
+
+  /* =========================================
+     MENU POSITIONING
+     ========================================= */
+
+  function toggleMenu() {
+    if (menuOpen) {
+      setMenuPosition(null);
+      return;
+    }
+
+    const trigger = triggerRef.current;
+
+    if (!trigger) {
+      return;
+    }
+
+    // Close all previously opened menus.
+    window.dispatchEvent(
+      new Event(MENU_OPEN_EVENT)
+    );
+
+    const rect =
+      trigger.getBoundingClientRect();
+
+    const viewportWidth =
+      window.innerWidth;
+
+    const viewportHeight =
+      window.innerHeight;
+
+    const estimatedHeight = own ? 174 : 84;
+
+    const spaceBelow =
+      viewportHeight -
+      rect.bottom -
+      MENU_GAP -
+      VIEWPORT_PADDING;
+
+    const spaceAbove =
+      rect.top -
+      MENU_GAP -
+      VIEWPORT_PADDING;
+
+    const openDown =
+      spaceBelow >= estimatedHeight ||
+      spaceBelow >= spaceAbove;
+
+    const availableHeight = Math.max(
+      0,
+      openDown ? spaceBelow : spaceAbove
+    );
+
+    const visibleHeight = Math.min(
+      estimatedHeight,
+      availableHeight
+    );
+
+    let left = own
+      ? rect.right - MENU_WIDTH
+      : rect.left;
+
+    left = Math.max(
+      VIEWPORT_PADDING,
+      Math.min(
+        left,
+        viewportWidth -
+          MENU_WIDTH -
+          VIEWPORT_PADDING
+      )
+    );
+
+    const top = openDown
+      ? rect.bottom + MENU_GAP
+      : rect.top - visibleHeight - MENU_GAP;
+
+    setMenuPosition({
+      top: Math.max(VIEWPORT_PADDING, top),
+      left,
+      maxHeight: availableHeight,
+    });
+  }
+
+  function runAction(
+    action: (message: ChatMessage) => void
+  ) {
+    setMenuPosition(null);
+    action(message);
+  }
+
+  /* =========================================
+     MESSAGE RENDERING
+     ========================================= */
 
   return (
     <div
@@ -36,12 +308,42 @@ export default function MessageBubble({
             message.pending
               ? "messenger-message-pending"
               : ""
+          } ${
+            deleted
+              ? "messenger-message-deleted"
+              : ""
           }`
         }
       >
-        <p>{message.text}</p>
+        {!deleted && message.replyTo && (
+          <div className="messenger-message-quote">
+            <strong>
+              {quotedAuthor ?? "Wiadomość"}
+            </strong>
+
+            <span>
+              {!quotedMessage
+                ? "Wiadomość poza wczytaną historią"
+                : quotedMessage.deletedAt
+                  ? "Wiadomość została usunięta."
+                  : quotedMessage.text}
+            </span>
+          </div>
+        )}
+
+        <p>
+          {deleted
+            ? "Wiadomość została usunięta."
+            : message.text}
+        </p>
 
         <div className="messenger-message-meta">
+          {!deleted && message.editedAt && (
+            <span className="messenger-edited-label">
+              Edytowano
+            </span>
+          )}
+
           <time
             dateTime={
               message.createdAt
@@ -69,6 +371,79 @@ export default function MessageBubble({
           )}
         </div>
       </div>
+
+      {!deleted && !message.pending && (
+        <div className="messenger-message-actions">
+          <button
+            ref={triggerRef}
+            type="button"
+            className="messenger-message-menu-trigger"
+            aria-label="Opcje wiadomości"
+            aria-expanded={menuOpen}
+            title="Opcje wiadomości"
+            onClick={toggleMenu}
+          >
+            <MoreHorizontal size={17} />
+          </button>
+        </div>
+      )}
+
+      {menuOpen &&
+        menuPosition &&
+        createPortal(
+          <div
+            ref={menuRef}
+            className="messenger-message-menu messenger-message-menu-portal"
+            style={{
+              top: menuPosition.top,
+              left: menuPosition.left,
+              maxHeight: menuPosition.maxHeight,
+              width: MENU_WIDTH,
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => runAction(onReply)}
+            >
+              <Reply size={15} />
+              Odpowiedz
+            </button>
+
+            {own && (
+              <button
+                type="button"
+                onClick={() => runAction(onEdit)}
+              >
+                <Pencil size={14} />
+                Edytuj
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => runAction(onCopy)}
+            >
+              <Copy size={14} />
+              Kopiuj
+            </button>
+
+            {own && (
+              <>
+                <div className="messenger-menu-divider" />
+
+                <button
+                  type="button"
+                  className="messenger-menu-danger"
+                  onClick={() => runAction(onDelete)}
+                >
+                  <Trash2 size={14} />
+                  Usuń
+                </button>
+              </>
+            )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
