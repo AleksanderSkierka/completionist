@@ -1,3 +1,5 @@
+import type { CommunityNotificationType } from "./communityNotification";
+
 export type AppTheme =
   | "steam"
   | "oled"
@@ -86,6 +88,9 @@ export interface NotificationSettings {
   duration: number;
 }
 
+export type CommunityNotificationSettings =
+  Record<CommunityNotificationType, boolean>;
+
 export interface IntegrationSettings {
   steamLanguage: "polish" | "english";
   steamSyncProgress: boolean;
@@ -109,6 +114,7 @@ export interface UserSettings {
   activity: ActivitySettings;
   achievements: AchievementSettings;
   notifications: NotificationSettings;
+  communityNotifications: CommunityNotificationSettings;
   integrations: IntegrationSettings;
   privacy: PrivacySettings;
 }

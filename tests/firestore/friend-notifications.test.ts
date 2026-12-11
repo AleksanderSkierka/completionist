@@ -588,3 +588,102 @@ describe("Znajomi - prywatność i atomowość", () => {
     }
   );
 });
+
+
+async function disableNotification(
+  uid: string,
+  type: string
+) {
+  const preferences = {
+    friend_request: true,
+    friend_accepted: true,
+    activity_reaction: true,
+    activity_comment: true,
+    activity_reply: true,
+    forum_reply: true,
+    forum_vote: true,
+    [type]: false,
+  };
+
+  const db = database(uid);
+  const batch = writeBatch(db);
+
+  batch.set(
+    doc(db, "users", uid, "settings", "preferences"),
+    { communityNotifications: preferences },
+    { merge: true }
+  );
+
+  batch.set(
+    doc(db, "communityNotificationPreferences", uid),
+    preferences
+  );
+
+  await assertSucceeds(batch.commit());
+}
+
+
+describe("Znajomi - preferencje powiadomien", () => {
+  it("wylaczone zaproszenie nie pozwala zapisac powiadomienia", async () => {
+    await disableNotification(BOB, "friend_request");
+
+    await assertFails(requestBatch().commit());
+
+    const db = database(ALICE);
+
+    await assertSucceeds(
+      setDoc(relationRef(db), requestData())
+    );
+
+    expect(
+      (await getDoc(relationRef(db))).exists()
+    ).toBe(true);
+
+    expect(
+      (await inspectNotification(BOB, REQUEST_ID)).exists()
+    ).toBe(false);
+  });
+
+  it("wylaczona akceptacja nie blokuje znajomosci", async () => {
+    await sendRequest();
+    await disableNotification(ALICE, "friend_accepted");
+
+    await assertFails(acceptanceBatch().commit());
+
+    const db = database(BOB);
+    const batch = writeBatch(db);
+
+    batch.update(relationRef(db), {
+      status: "accepted",
+      updatedAt: serverTimestamp(),
+    });
+
+    await assertSucceeds(batch.commit());
+
+    expect(
+      (await getDoc(relationRef(db))).data()?.status
+    ).toBe("accepted");
+
+    expect(
+      (await inspectNotification(ALICE, ACCEPTED_ID)).exists()
+    ).toBe(false);
+  });
+
+  it("wylaczenie jednego typu nie blokuje pozostalych", async () => {
+    await disableNotification(BOB, "forum_vote");
+    await sendRequest();
+
+    expect(
+      (await inspectNotification(BOB, REQUEST_ID)).exists()
+    ).toBe(true);
+  });
+
+  it("wylaczenie preferencji nie usuwa starego powiadomienia", async () => {
+    await sendRequest();
+    await disableNotification(BOB, "friend_request");
+
+    expect(
+      (await inspectNotification(BOB, REQUEST_ID)).exists()
+    ).toBe(true);
+  });
+});

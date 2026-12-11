@@ -4,7 +4,7 @@ import {
   doc,
   getDocsFromServer,
   getDocFromServer,
-  writeBatch,
+  runTransaction,
   limit,
   onSnapshot,
   orderBy,
@@ -24,6 +24,10 @@ import { db } from "../lib/firebase";
 import {
   appendNotificationToBatch,
 } from "./communityNotificationService";
+
+import {
+  isCommunityNotificationEnabled,
+} from "./communityNotificationPreferencesService";
 
 import type { MessageAttachment } from "../types/messenger";
 
@@ -419,60 +423,72 @@ export async function createForumReply(
     repliesCollection(topicId)
   );
 
-  const recipientSnapshot = await getDocFromServer(
-    replyTo
-      ? replyReference(topicId, replyTo)
-      : topicReference(topicId)
+  const database = getDatabase();
+
+  await runTransaction(
+    database,
+    async transaction => {
+      const recipientSnapshot = await transaction.get(
+        replyTo
+          ? replyReference(topicId, replyTo)
+          : topicReference(topicId)
+      );
+
+      if (
+        !recipientSnapshot.exists() ||
+        recipientSnapshot.data().deleted
+      ) {
+        throw new Error(
+          "Wpis, na który odpowiadasz, został usunięty."
+        );
+      }
+
+      const recipientId =
+        recipientSnapshot.data().authorId;
+
+      if (typeof recipientId !== "string") {
+        throw new Error(
+          "Nie udało się ustalić autora wpisu."
+        );
+      }
+
+      const notificationEnabled =
+        recipientId !== authorId &&
+        await isCommunityNotificationEnabled(
+          transaction,
+          database,
+          recipientId,
+          "forum_reply"
+        );
+
+      transaction.set(reference, {
+        authorId,
+        content: value,
+        replyTo,
+        attachment,
+
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+
+        edited: false,
+        deleted: false,
+      });
+
+      if (notificationEnabled) {
+        appendNotificationToBatch(
+          transaction,
+          {
+            type: "forum_reply",
+            recipientId,
+            actorId: authorId,
+            targetId: reference.id,
+            parentId: topicId,
+          },
+          `forum_reply_${reference.id}`
+        );
+      }
+    }
   );
-
-  if (
-    !recipientSnapshot.exists() ||
-    recipientSnapshot.data().deleted
-  ) {
-    throw new Error(
-      "Wpis, na który odpowiadasz, został usunięty."
-    );
-  }
-
-  const recipientId =
-    recipientSnapshot.data().authorId;
-
-  if (typeof recipientId !== "string") {
-    throw new Error(
-      "Nie udało się ustalić autora wpisu."
-    );
-  }
-
-  const batch = writeBatch(getDatabase());
-
-  batch.set(reference, {
-    authorId,
-    content: value,
-    replyTo,
-    attachment,
-
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-
-    edited: false,
-    deleted: false,
-  });
-
-  if (recipientId !== authorId) {
-    appendNotificationToBatch(
-      batch,
-      {
-        type: "forum_reply",
-        recipientId,
-        actorId: authorId,
-        targetId: reference.id,
-        parentId: topicId,
-      },
-      `forum_reply_${reference.id}`
-    );
-  }
-
-  await batch.commit();
 
   return reference.id;
 }

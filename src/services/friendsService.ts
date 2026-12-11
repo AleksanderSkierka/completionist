@@ -6,7 +6,7 @@ import {
   query,
   where,
   setDoc,
-  writeBatch,
+  runTransaction,
   deleteDoc,
   serverTimestamp,
 } from "firebase/firestore";
@@ -16,6 +16,10 @@ import { db } from "../lib/firebase";
 import {
   appendNotificationToBatch,
 } from "./communityNotificationService";
+
+import {
+  isCommunityNotificationEnabled,
+} from "./communityNotificationPreferencesService";
 
 
 import type {
@@ -295,35 +299,48 @@ export async function sendFriendRequest(
     receiverId
   );
 
-  const batch = writeBatch(getDatabase());
+  const database = getDatabase();
 
-  batch.set(friendshipRef(id), {
-    senderId,
-    receiverId,
+  await runTransaction(
+    database,
+    async transaction => {
+      const notificationEnabled =
+        await isCommunityNotificationEnabled(
+          transaction,
+          database,
+          receiverId,
+          "friend_request"
+        );
 
-    participants: [
-      senderId,
-      receiverId,
-    ],
+      transaction.set(friendshipRef(id), {
+        senderId,
+        receiverId,
 
-    status: "pending",
+        participants: [
+          senderId,
+          receiverId,
+        ],
 
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
+        status: "pending",
 
-  appendNotificationToBatch(
-    batch,
-    {
-      type: "friend_request",
-      recipientId: receiverId,
-      actorId: senderId,
-      targetId: id,
-    },
-    `friend_request_${id}`
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
+      if (notificationEnabled) {
+        appendNotificationToBatch(
+          transaction,
+          {
+            type: "friend_request",
+            recipientId: receiverId,
+            actorId: senderId,
+            targetId: id,
+          },
+          `friend_request_${id}`
+        );
+      }
+    }
   );
-
-  await batch.commit();
 }
 
 /* =========================================
@@ -343,28 +360,41 @@ export async function acceptFriendRequest(
     );
   }
 
-  const batch = writeBatch(getDatabase());
+  const database = getDatabase();
 
-  batch.update(
-    friendshipRef(friendship.id),
-    {
-      status: "accepted",
-      updatedAt: serverTimestamp(),
+  await runTransaction(
+    database,
+    async transaction => {
+      const notificationEnabled =
+        await isCommunityNotificationEnabled(
+          transaction,
+          database,
+          friendship.senderId,
+          "friend_accepted"
+        );
+
+      transaction.update(
+        friendshipRef(friendship.id),
+        {
+          status: "accepted",
+          updatedAt: serverTimestamp(),
+        }
+      );
+
+      if (notificationEnabled) {
+        appendNotificationToBatch(
+          transaction,
+          {
+            type: "friend_accepted",
+            recipientId: friendship.senderId,
+            actorId: currentUserId,
+            targetId: friendship.id,
+          },
+          `friend_accepted_${friendship.id}`
+        );
+      }
     }
   );
-
-  appendNotificationToBatch(
-    batch,
-    {
-      type: "friend_accepted",
-      recipientId: friendship.senderId,
-      actorId: currentUserId,
-      targetId: friendship.id,
-    },
-    `friend_accepted_${friendship.id}`
-  );
-
-  await batch.commit();
 }
 
 /* =========================================

@@ -11,6 +11,10 @@ import {
   appendNotificationToBatch,
 } from "./communityNotificationService";
 
+import {
+  isCommunityNotificationEnabled,
+} from "./communityNotificationPreferencesService";
+
 
 import {
   getCommunityReputationReference,
@@ -248,6 +252,17 @@ export async function toggleForumVote(
       const nextScore =
         previousScore + difference;
 
+      const notificationEnabled =
+        nextVote === 1 &&
+        previousVote !== 1 &&
+        targetData.authorId !== userId &&
+        await isCommunityNotificationEnabled(
+          transaction,
+          database,
+          targetData.authorId,
+          "forum_vote"
+        );
+
       if (nextVote === 0) {
         transaction.delete(voteRef);
       } else {
@@ -271,11 +286,7 @@ export async function toggleForumVote(
         updatedAt: serverTimestamp(),
       });
 
-      if (
-        nextVote === 1 &&
-        previousVote !== 1 &&
-        targetData.authorId !== userId
-      ) {
+      if (notificationEnabled) {
         const isReply =
           target.type === "reply";
 

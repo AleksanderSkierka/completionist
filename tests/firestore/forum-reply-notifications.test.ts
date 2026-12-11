@@ -551,3 +551,90 @@ describe("Forum - integralnosc i atomowosc", () => {
     }
   );
 });
+
+
+async function disableNotification(
+  uid: string,
+  type: string
+) {
+  const preferences = {
+    friend_request: true,
+    friend_accepted: true,
+    activity_reaction: true,
+    activity_comment: true,
+    activity_reply: true,
+    forum_reply: true,
+    forum_vote: true,
+    [type]: false,
+  };
+
+  const db = database(uid);
+  const batch = writeBatch(db);
+
+  batch.set(
+    doc(db, "users", uid, "settings", "preferences"),
+    { communityNotifications: preferences },
+    { merge: true }
+  );
+
+  batch.set(
+    doc(db, "communityNotificationPreferences", uid),
+    preferences
+  );
+
+  await assertSucceeds(batch.commit());
+}
+
+
+describe("Forum - preferencje odpowiedzi", () => {
+  it("wylaczone powiadomienie nie blokuje odpowiedzi na temat", async () => {
+    await disableNotification(AUTHOR, "forum_reply");
+
+    await assertFails(replyBatch().commit());
+
+    const db = database(ACTOR);
+
+    await assertSucceeds(
+      setDoc(replyRef(db), replyData(ACTOR))
+    );
+
+    expect(
+      (await getDoc(replyRef(db))).exists()
+    ).toBe(true);
+
+    expect(
+      (await readNotification()).exists()
+    ).toBe(false);
+  });
+
+  it("wylaczone powiadomienie nie blokuje odpowiedzi zagniezdzonej", async () => {
+    await addReply();
+    await disableNotification(ACTOR, "forum_reply");
+
+    await assertFails(
+      replyBatch({
+        actor: THIRD,
+        recipient: ACTOR,
+        id: CHILD_ID,
+        replyTo: REPLY_ID,
+      }).commit()
+    );
+
+    const db = database(THIRD);
+
+    await assertSucceeds(
+      setDoc(
+        replyRef(db, CHILD_ID),
+        replyData(THIRD, REPLY_ID)
+      )
+    );
+
+    expect(
+      (await getDoc(replyRef(db, CHILD_ID))).exists()
+    ).toBe(true);
+
+    expect(
+      (await readNotification(ACTOR, CHILD_ID)).exists()
+    ).toBe(false);
+  });
+});

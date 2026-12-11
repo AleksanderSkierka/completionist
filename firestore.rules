@@ -318,7 +318,56 @@ service cloud.firestore {
     // =========================================
 
     match /users/{userId}/{document=**} {
-      allow read, write: if isOwner(userId);
+      allow read: if isOwner(userId);
+
+      allow write: if isOwner(userId) &&
+        document != /settings/preferences;
+    }
+
+    match /users/{userId}/settings/preferences {
+
+      function communityPreferencesPath() {
+        return /databases/$(database)/documents/communityNotificationPreferences/$(userId);
+      }
+
+      function communityPreferencesUnchanged() {
+        return request.resource.data.get(
+          'communityNotifications', null
+        ) == resource.data.get(
+          'communityNotifications', null
+        );
+      }
+
+      function communityPreferencesSynchronized() {
+        let preferencesPath = communityPreferencesPath();
+
+        return validCommunityNotificationPreferences(
+          request.resource.data.communityNotifications
+        ) &&
+        existsAfter(preferencesPath) &&
+        getAfter(preferencesPath).data ==
+          request.resource.data.communityNotifications;
+      }
+
+      allow create: if isOwner(userId) &&
+        (
+          (
+            !request.resource.data.keys().hasAny([
+              'communityNotifications'
+            ]) &&
+            !existsAfter(communityPreferencesPath())
+          ) ||
+          communityPreferencesSynchronized()
+        );
+
+      allow update: if isOwner(userId) &&
+        (
+          communityPreferencesUnchanged() ||
+          communityPreferencesSynchronized()
+        );
+
+      allow delete: if isOwner(userId) &&
+        !existsAfter(communityPreferencesPath());
     }
 
     // =========================================
@@ -2260,6 +2309,63 @@ match /conversations/{conversationId} {
         : false;
     }
 
+    // COMMUNITY NOTIFICATION PREFERENCES
+
+    function validCommunityNotificationPreferences(data) {
+      let fields = [
+        'friend_request',
+        'friend_accepted',
+        'activity_reaction',
+        'activity_comment',
+        'activity_reply',
+        'forum_reply',
+        'forum_vote'
+      ];
+
+      return data.keys().hasAll(fields) &&
+        data.keys().hasOnly(fields) &&
+        data.friend_request is bool &&
+        data.friend_accepted is bool &&
+        data.activity_reaction is bool &&
+        data.activity_comment is bool &&
+        data.activity_reply is bool &&
+        data.forum_reply is bool &&
+        data.forum_vote is bool;
+    }
+
+    match /communityNotificationPreferences/{userId} {
+
+      allow get: if signedIn();
+
+      allow list: if false;
+
+      allow create, update: if
+        isOwner(userId) &&
+        validCommunityNotificationPreferences(
+          request.resource.data
+        ) &&
+        existsAfter(
+          /databases/$(database)/documents/users/$(userId)/settings/preferences
+        ) &&
+        getAfter(
+          /databases/$(database)/documents/users/$(userId)/settings/preferences
+        ).data.communityNotifications ==
+          request.resource.data;
+
+      allow delete: if false;
+    }
+
+    function recipientAllowsNotification(recipientId) {
+      let preferencesPath =
+        /databases/$(database)/documents/communityNotificationPreferences/$(recipientId);
+
+      return !existsAfter(preferencesPath) ||
+        getAfter(preferencesPath).data.get(
+          request.resource.data.type,
+          true
+        ) == true;
+    }
+
     match /communityNotifications/{recipientId} {
 
       allow read, write: if false;
@@ -2270,6 +2376,7 @@ match /conversations/{conversationId} {
 
         allow create: if
           isValidNotificationCreate(recipientId) &&
+          recipientAllowsNotification(recipientId) &&
           validNotificationEvent(
             recipientId,
             notificationId,
@@ -2288,6 +2395,7 @@ match /conversations/{conversationId} {
           ) ||
           (
             isValidNotificationCreate(recipientId) &&
+          recipientAllowsNotification(recipientId) &&
             validNotificationEvent(
               recipientId,
               notificationId,

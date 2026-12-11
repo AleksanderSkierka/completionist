@@ -12,6 +12,10 @@ import {
   appendNotificationToBatch,
 } from "./communityNotificationService";
 
+import {
+  isCommunityNotificationEnabled,
+} from "./communityNotificationPreferencesService";
+
 
 import type {
   ActivityReaction,
@@ -176,6 +180,16 @@ export async function toggleActivityReaction(
         return;
       }
 
+      const notificationEnabled =
+        !snapshot.exists() &&
+        authorId !== userId &&
+        await isCommunityNotificationEnabled(
+          transaction,
+          database,
+          authorId,
+          "activity_reaction"
+        );
+
       // Nowa reakcja zastępuje poprzednią.
 
       transaction.set(reference, {
@@ -188,10 +202,7 @@ export async function toggleActivityReaction(
       // Zmiana rodzaju reakcji nie generuje
       // kolejnego powiadomienia.
 
-      if (
-        !snapshot.exists() &&
-        authorId !== userId
-      ) {
+      if (notificationEnabled) {
         appendNotificationToBatch(
           transaction,
           {

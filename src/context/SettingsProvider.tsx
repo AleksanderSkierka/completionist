@@ -22,6 +22,7 @@ import {
   subscribeToSettings,
   saveSettings,
   resetUserSettings,
+  synchronizeCommunityNotificationPreferences,
 } from "../services/settingsService";
 
 import type {
@@ -95,6 +96,17 @@ function SettingsSession({
 
   const [error, setError] =
     useState<string | null>(null);
+
+  useEffect(() => {
+    void synchronizeCommunityNotificationPreferences(
+      uid
+    ).catch((migrationError) => {
+      console.error(
+        "Community preferences synchronization error:",
+        migrationError
+      );
+    });
+  }, [uid]);
 
   useEffect(() => {
     return subscribeToSettings(

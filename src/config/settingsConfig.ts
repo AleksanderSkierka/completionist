@@ -63,6 +63,16 @@ export const DEFAULT_SETTINGS: UserSettings = {
     duration: 5,
   },
 
+  communityNotifications: {
+    friend_request: true,
+    friend_accepted: true,
+    activity_reaction: true,
+    activity_comment: true,
+    activity_reply: true,
+    forum_reply: true,
+    forum_vote: true,
+  },
+
   integrations: {
     steamLanguage: "polish",
     steamSyncProgress: true,

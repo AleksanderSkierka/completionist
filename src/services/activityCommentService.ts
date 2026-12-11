@@ -1,5 +1,5 @@
 import {
-  writeBatch,
+  runTransaction,
   collection,
   deleteDoc,
   doc,
@@ -18,6 +18,10 @@ import { db } from "../lib/firebase";
 import {
   appendNotificationToBatch,
 } from "./communityNotificationService";
+
+import {
+  isCommunityNotificationEnabled,
+} from "./communityNotificationPreferencesService";
 
 
 import type {
@@ -192,60 +196,78 @@ export async function createActivityComment(
     commentsCollection(authorId, date, instanceId)
   );
 
-  let recipientId = authorId;
+  const database = getDatabase();
 
-  if (replyTo) {
-    const parentSnapshot = await getDocFromServer(
-      commentRef(authorId, date, instanceId, replyTo)
-    );
+  await runTransaction(
+    database,
+    async transaction => {
+      let recipientId = authorId;
 
-    if (!parentSnapshot.exists()) {
-      throw new Error(
-        "Komentarz, na który odpowiadasz, już nie istnieje."
-      );
+      if (replyTo) {
+        const parentSnapshot =
+          await transaction.get(
+            commentRef(
+              authorId,
+              date,
+              instanceId,
+              replyTo
+            )
+          );
+
+        if (!parentSnapshot.exists()) {
+          throw new Error(
+            "Komentarz, na który odpowiadasz, już nie istnieje."
+          );
+        }
+
+        const parent = parentSnapshot.data();
+
+        if (typeof parent.userId !== "string") {
+          throw new Error(
+            "Nie udało się ustalić autora komentarza."
+          );
+        }
+
+        recipientId = parent.userId;
+      }
+
+      const type = replyTo
+        ? "activity_reply"
+        : "activity_comment";
+
+      const notificationEnabled =
+        recipientId !== userId &&
+        await isCommunityNotificationEnabled(
+          transaction,
+          database,
+          recipientId,
+          type
+        );
+
+      transaction.set(reference, {
+        userId,
+        text: value,
+        replyTo,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        edited: false,
+      });
+
+      if (notificationEnabled) {
+        appendNotificationToBatch(
+          transaction,
+          {
+            type,
+            recipientId,
+            actorId: userId,
+            targetId: reference.id,
+            parentId: `${authorId}/${date}/${instanceId}`,
+          },
+          `${type}_${reference.id}`
+        );
+      }
     }
-
-    const parent = parentSnapshot.data();
-
-    if (typeof parent.userId !== "string") {
-      throw new Error(
-        "Nie udało się ustalić autora komentarza."
-      );
-    }
-
-    recipientId = parent.userId;
-  }
-
-  const batch = writeBatch(getDatabase());
-
-  batch.set(reference, {
-    userId,
-    text: value,
-    replyTo,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-    edited: false,
-  });
-
-  if (recipientId !== userId) {
-    const type = replyTo
-      ? "activity_reply"
-      : "activity_comment";
-
-    appendNotificationToBatch(
-      batch,
-      {
-        type,
-        recipientId,
-        actorId: userId,
-        targetId: reference.id,
-        parentId: `${authorId}/${date}/${instanceId}`,
-      },
-      `${type}_${reference.id}`
-    );
-  }
-
-  await batch.commit();
+  );
 
   return reference.id;
 }

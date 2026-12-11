@@ -3,6 +3,7 @@ import { useSettings } from "../hooks/useSettings";
 import type {
   AchievementSettings,
   NotificationSettings,
+  CommunityNotificationSettings,
 } from "../types/settings";
 
 const ACHIEVEMENT_OPTIONS: {
@@ -85,6 +86,73 @@ const NOTIFICATION_OPTIONS: {
   },
 ];
 
+const COMMUNITY_NOTIFICATION_GROUPS: {
+  title: string;
+  options: {
+    id: keyof CommunityNotificationSettings;
+    title: string;
+    description: string;
+  }[];
+}[] = [
+  {
+    title: "Znajomi",
+    options: [
+      {
+        id: "friend_request",
+        title: "Zaproszenia do znajomych",
+        description:
+          "Informuj o nowych zaproszeniach do znajomych.",
+      },
+      {
+        id: "friend_accepted",
+        title: "Zaakceptowane zaproszenia",
+        description:
+          "Informuj o zaakceptowaniu Twoich zaproszeń.",
+      },
+    ],
+  },
+  {
+    title: "Aktywność społeczności",
+    options: [
+      {
+        id: "activity_reaction",
+        title: "Reakcje na aktywności",
+        description:
+          "Informuj o nowych reakcjach na Twoje aktywności.",
+      },
+      {
+        id: "activity_comment",
+        title: "Komentarze do aktywności",
+        description:
+          "Informuj o nowych komentarzach do Twoich aktywności.",
+      },
+      {
+        id: "activity_reply",
+        title: "Odpowiedzi na komentarze",
+        description:
+          "Informuj o odpowiedziach na Twoje komentarze.",
+      },
+    ],
+  },
+  {
+    title: "Forum dyskusyjne",
+    options: [
+      {
+        id: "forum_reply",
+        title: "Odpowiedzi na forum",
+        description:
+          "Informuj o odpowiedziach na Twoje tematy i wpisy.",
+      },
+      {
+        id: "forum_vote",
+        title: "Pozytywne głosy",
+        description:
+          "Informuj o pozytywnych głosach na Twoje tematy i wpisy.",
+      },
+    ],
+  },
+];
+
 interface ToggleProps {
   title: string;
   description: string;
@@ -120,6 +188,85 @@ function SettingToggle({
         onClick={() => onChange(!checked)}
       >
         <span />
+      </button>
+    </div>
+  );
+}
+
+function CommunityNotificationPreferences() {
+  const {
+    settings,
+    loading,
+    saving,
+    updateSettings,
+  } = useSettings();
+
+  const disabled = loading || saving;
+
+  const preferences =
+    settings.communityNotifications;
+
+  function restoreDefaults() {
+    void updateSettings("communityNotifications", {
+      friend_request: true,
+      friend_accepted: true,
+      activity_reaction: true,
+      activity_comment: true,
+      activity_reply: true,
+      forum_reply: true,
+      forum_vote: true,
+    }).catch(() => {});
+  }
+
+  return (
+    <div className="settings-card">
+      <h3>Powiadomienia społecznościowe</h3>
+
+      <p>
+        Wybierz, o których wydarzeniach
+        w społeczności chcesz otrzymywać
+        powiadomienia.
+      </p>
+
+      <div className="privacy-sections">
+        {COMMUNITY_NOTIFICATION_GROUPS.map(group => (
+          <section key={group.title}>
+            <h4>{group.title}</h4>
+
+            {group.options.map(option => (
+              <SettingToggle
+                key={option.id}
+                title={option.title}
+                description={option.description}
+                checked={preferences[option.id]}
+                disabled={disabled}
+                onChange={value => {
+                  void updateSettings(
+                    "communityNotifications",
+                    { [option.id]: value }
+                  ).catch(() => {});
+                }}
+              />
+            ))}
+          </section>
+        ))}
+      </div>
+
+      <p>
+        Wyłączenie kategorii nie usuwa
+        wcześniej otrzymanych powiadomień.
+      </p>
+
+      <button
+        type="button"
+        className="settings-button"
+        disabled={
+          disabled ||
+          Object.values(preferences).every(Boolean)
+        }
+        onClick={restoreDefaults}
+      >
+        Przywróć ustawienia domyślne
       </button>
     </div>
   );
@@ -173,6 +320,7 @@ export default function ProgressSettings({
   }
 
   return (
+    <>
     <div className="settings-card">
       <h3>Powiadomienia gamifikacji</h3>
 
@@ -243,5 +391,8 @@ export default function ProgressSettings({
         </select>
       </div>
     </div>
+
+    <CommunityNotificationPreferences />
+    </>
   );
 }

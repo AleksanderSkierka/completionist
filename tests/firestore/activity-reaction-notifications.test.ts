@@ -513,3 +513,68 @@ describe("Reakcje - izolacja i atomowość", () => {
     }
   );
 });
+
+
+async function disableNotification(
+  uid: string,
+  type: string
+) {
+  const preferences = {
+    friend_request: true,
+    friend_accepted: true,
+    activity_reaction: true,
+    activity_comment: true,
+    activity_reply: true,
+    forum_reply: true,
+    forum_vote: true,
+    [type]: false,
+  };
+
+  const db = database(uid);
+  const batch = writeBatch(db);
+
+  batch.set(
+    doc(db, "users", uid, "settings", "preferences"),
+    { communityNotifications: preferences },
+    { merge: true }
+  );
+
+  batch.set(
+    doc(db, "communityNotificationPreferences", uid),
+    preferences
+  );
+
+  await assertSucceeds(batch.commit());
+}
+
+
+describe("Reakcje - preferencje powiadomien", () => {
+  it("wylaczona reakcja nie pozwala zapisac powiadomienia", async () => {
+    await disableNotification(AUTHOR, "activity_reaction");
+
+    await assertFails(reactionBatch().commit());
+
+    const db = database(ACTOR);
+
+    await assertSucceeds(
+      setDoc(reactionRef(db), reactionData())
+    );
+
+    expect(
+      (await getDoc(reactionRef(db))).exists()
+    ).toBe(true);
+
+    expect(
+      (await readNotification()).exists()
+    ).toBe(false);
+  });
+
+  it("inna wylaczona kategoria nie blokuje reakcji", async () => {
+    await disableNotification(AUTHOR, "activity_comment");
+    await addReaction();
+
+    expect(
+      (await readNotification()).exists()
+    ).toBe(true);
+  });
+});

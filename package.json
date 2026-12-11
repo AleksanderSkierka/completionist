@@ -17,7 +17,9 @@
     "test": "firebase emulators:exec --only firestore --project demo-completionist-test \"vitest run\"",
     "test:firestore": "firebase emulators:exec --only firestore --project demo-completionist-test \"vitest run tests/firestore\"",
     "test:watch": "vitest",
-    "emulator": "firebase emulators:start --only firestore --project demo-completionist-test"
+    "emulator": "firebase emulators:start --only firestore --project demo-completionist-test",
+    "dev:emulator": "VITE_USE_FIREBASE_EMULATOR=true vite",
+    "emulator:app": "firebase emulators:start --only auth,firestore --project demo-completionist-test"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

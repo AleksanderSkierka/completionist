@@ -2,10 +2,16 @@ import {
   doc,
   onSnapshot,
   setDoc,
+  runTransaction,
+  writeBatch,
   serverTimestamp,
 } from "firebase/firestore";
 
 import { db } from "../lib/firebase";
+
+import {
+  getCommunityNotificationPreferencesRef,
+} from "./communityNotificationPreferencesService";
 
 import {
   DEFAULT_SETTINGS,
@@ -204,6 +210,60 @@ export async function saveSettings(
   uid: string,
   patch: SettingsPatch
 ): Promise<void> {
+  if (patch.communityNotifications) {
+    if (!db) {
+      throw new Error(
+        "Firebase nie jest skonfigurowany."
+      );
+    }
+
+    const database = db;
+    const settingsRef = getSettingsRef(uid);
+
+    const preferencesRef =
+      getCommunityNotificationPreferencesRef(
+        database,
+        uid
+      );
+
+    await runTransaction(
+      database,
+      async transaction => {
+        const snapshot =
+          await transaction.get(settingsRef);
+
+        const current =
+          normalizeSettings(snapshot.data());
+
+        const preferences =
+          normalizeSettings({
+            communityNotifications: {
+              ...current.communityNotifications,
+              ...patch.communityNotifications,
+            },
+          }).communityNotifications;
+
+        transaction.set(
+          settingsRef,
+          {
+            ...patch,
+            communityNotifications: preferences,
+            schemaVersion: SETTINGS_SCHEMA_VERSION,
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+
+        transaction.set(
+          preferencesRef,
+          preferences
+        );
+      }
+    );
+
+    return;
+  }
+
   await setDoc(
     getSettingsRef(uid),
     {
@@ -218,12 +278,121 @@ export async function saveSettings(
 export async function resetUserSettings(
   uid: string
 ): Promise<void> {
-  await setDoc(
+  if (!db) {
+    throw new Error(
+      "Firebase nie jest skonfigurowany."
+    );
+  }
+
+  const defaults = createDefaultSettings();
+  const batch = writeBatch(db);
+
+  batch.set(
     getSettingsRef(uid),
     {
-      ...createDefaultSettings(),
+      ...defaults,
       updatedAt: serverTimestamp(),
     },
     { merge: true }
+  );
+
+  batch.set(
+    getCommunityNotificationPreferencesRef(
+      db,
+      uid
+    ),
+    defaults.communityNotifications
+  );
+
+  await batch.commit();
+}
+
+export async function synchronizeCommunityNotificationPreferences(
+  uid: string
+): Promise<void> {
+  if (!db) {
+    return;
+  }
+
+  const database = db;
+  const settingsRef = getSettingsRef(uid);
+
+  const preferencesRef =
+    getCommunityNotificationPreferencesRef(
+      database,
+      uid
+    );
+
+  await runTransaction(
+    database,
+    async transaction => {
+      const settingsSnapshot =
+        await transaction.get(settingsRef);
+
+      const raw = settingsSnapshot.data();
+
+      if (!raw?.communityNotifications) {
+        return;
+      }
+
+      const preferences =
+        normalizeSettings(raw)
+          .communityNotifications;
+
+      const preferencesSnapshot =
+        await transaction.get(preferencesRef);
+
+      const existing =
+        preferencesSnapshot.data();
+
+      const entries =
+        Object.entries(preferences);
+
+      const alreadySynchronized =
+        preferencesSnapshot.exists() &&
+        Object.keys(existing ?? {}).length ===
+          entries.length &&
+        entries.every(
+          ([key, value]) =>
+            existing?.[key] === value
+        );
+
+      const privatePreferences =
+        raw.communityNotifications;
+
+      const privateSettingsValid =
+        typeof privatePreferences === "object" &&
+        privatePreferences !== null &&
+        Object.keys(privatePreferences).length ===
+          entries.length &&
+        entries.every(
+          ([key, value]) =>
+            privatePreferences[key] === value
+        );
+
+      if (
+        alreadySynchronized &&
+        privateSettingsValid
+      ) {
+        return;
+      }
+
+      transaction.set(
+        settingsRef,
+        {
+          communityNotifications: preferences,
+          updatedAt: serverTimestamp(),
+        },
+        { mergeFields: [
+          "communityNotifications",
+          "updatedAt",
+        ] }
+      );
+
+      transaction.set(
+        preferencesRef,
+        preferences
+      );
+    }
   );
 }

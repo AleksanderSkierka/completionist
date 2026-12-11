@@ -672,3 +672,111 @@ describe("Komentarze - integralność i atomowość", () => {
     }
   );
 });
+
+
+async function disableNotification(
+  uid: string,
+  type: string
+) {
+  const preferences = {
+    friend_request: true,
+    friend_accepted: true,
+    activity_reaction: true,
+    activity_comment: true,
+    activity_reply: true,
+    forum_reply: true,
+    forum_vote: true,
+    [type]: false,
+  };
+
+  const db = database(uid);
+  const batch = writeBatch(db);
+
+  batch.set(
+    doc(db, "users", uid, "settings", "preferences"),
+    { communityNotifications: preferences },
+    { merge: true }
+  );
+
+  batch.set(
+    doc(db, "communityNotificationPreferences", uid),
+    preferences
+  );
+
+  await assertSucceeds(batch.commit());
+}
+
+
+describe("Komentarze - preferencje powiadomien", () => {
+  it("wylaczone powiadomienie nie blokuje komentarza", async () => {
+    await disableNotification(AUTHOR, "activity_comment");
+
+    await assertFails(commentBatch().commit());
+
+    const db = database(ACTOR);
+
+    await assertSucceeds(
+      setDoc(commentRef(db), commentData(ACTOR))
+    );
+
+    expect(
+      (await getDoc(commentRef(db))).exists()
+    ).toBe(true);
+
+    expect(
+      (await readNotification(
+        AUTHOR,
+        "activity_comment",
+        COMMENT_ID
+      )).exists()
+    ).toBe(false);
+  });
+
+  it("wylaczone powiadomienie nie blokuje odpowiedzi", async () => {
+    await addComment();
+    await disableNotification(ACTOR, "activity_reply");
+
+    await assertFails(
+      commentBatch({
+        actor: THIRD,
+        recipient: ACTOR,
+        id: REPLY_ID,
+        replyTo: COMMENT_ID,
+      }).commit()
+    );
+
+    const db = database(THIRD);
+
+    await assertSucceeds(
+      setDoc(
+        commentRef(db, REPLY_ID),
+        commentData(THIRD, COMMENT_ID)
+      )
+    );
+
+    expect(
+      (await getDoc(commentRef(db, REPLY_ID))).exists()
+    ).toBe(true);
+
+    expect(
+      (await readNotification(
+        ACTOR,
+        "activity_reply",
+        REPLY_ID
+      )).exists()
+    ).toBe(false);
+  });
+
+  it("wylaczenie reakcji nie blokuje powiadomienia o komentarzu", async () => {
+    await disableNotification(AUTHOR, "activity_reaction");
+    await addComment();
+
+    expect(
+      (await readNotification(
+        AUTHOR,
+        "activity_comment",
+        COMMENT_ID
+      )).exists()
+    ).toBe(true);
+  });
+});

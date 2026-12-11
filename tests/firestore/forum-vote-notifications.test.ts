@@ -784,3 +784,106 @@ describe("Forum - integralnosc reputacji", () => {
     }
   );
 });
+
+
+async function disableNotification(
+  uid: string,
+  type: string
+) {
+  const preferences = {
+    friend_request: true,
+    friend_accepted: true,
+    activity_reaction: true,
+    activity_comment: true,
+    activity_reply: true,
+    forum_reply: true,
+    forum_vote: true,
+    [type]: false,
+  };
+
+  const db = database(uid);
+  const batch = writeBatch(db);
+
+  batch.set(
+    doc(db, "users", uid, "settings", "preferences"),
+    { communityNotifications: preferences },
+    { merge: true }
+  );
+
+  batch.set(
+    doc(db, "communityNotificationPreferences", uid),
+    preferences
+  );
+
+  await assertSucceeds(batch.commit());
+}
+
+
+describe("Forum - preferencje glosowania", () => {
+  it("wylaczone powiadomienie nie blokuje glosu na temat", async () => {
+    await disableNotification(AUTHOR, "forum_vote");
+
+    await assertFails(voteBatch().commit());
+
+    await assertSucceeds(
+      voteBatch({
+        includeNotification: false,
+      }).commit()
+    );
+
+    const db = database(AUTHOR);
+
+    expect(
+      (await getDoc(targetRef(db, "topic"))).data()?.voteScore
+    ).toBe(1);
+
+    expect(
+      (await getDoc(reputationRef(db, AUTHOR))).data()?.score
+    ).toBe(1);
+
+    expect(
+      (await getDoc(notificationRef(db, "topic"))).exists()
+    ).toBe(false);
+  });
+
+  it("wylaczone powiadomienie nie blokuje glosu na odpowiedz", async () => {
+    await disableNotification(THIRD, "forum_vote");
+
+    await assertFails(
+      voteBatch({ target: "reply" }).commit()
+    );
+
+    await assertSucceeds(
+      voteBatch({
+        target: "reply",
+        includeNotification: false,
+      }).commit()
+    );
+
+    const db = database(THIRD);
+
+    expect(
+      (await getDoc(targetRef(db, "reply"))).data()?.voteScore
+    ).toBe(1);
+
+    expect(
+      (await getDoc(reputationRef(db, THIRD))).data()?.score
+    ).toBe(1);
+
+    expect(
+      (await getDoc(notificationRef(db, "reply"))).exists()
+    ).toBe(false);
+  });
+
+  it("wylaczenie odpowiedzi nie blokuje powiadomien o glosach", async () => {
+    await disableNotification(AUTHOR, "forum_reply");
+
+    await assertSucceeds(voteBatch().commit());
+
+    expect(
+      (await getDoc(
+        notificationRef(database(AUTHOR), "topic")
+      )).exists()
+    ).toBe(true);
+  });
+});
