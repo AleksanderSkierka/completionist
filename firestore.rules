@@ -1,0 +1,1038 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================
+    // AUTHENTICATION
+    // =========================================
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() &&
+        request.auth.uid == userId;
+    }
+
+    // =========================================
+    // PROFILE VALIDATION
+    // =========================================
+
+    function validCode(code) {
+      return code is string &&
+        code.matches('^[0-9]{6}$');
+    }
+
+    function validProfile(data) {
+      return data.keys().hasAll([
+        'friendCode',
+        'displayName',
+        'bio',
+        'favoriteGames',
+        'featuredBadges',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'friendCode',
+        'displayName',
+        'bio',
+        'favoriteGames',
+        'featuredBadges',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      validCode(data.friendCode) &&
+      data.displayName is string &&
+      data.displayName.size() >= 1 &&
+      data.displayName.size() <= 40 &&
+      data.bio is string &&
+      data.bio.size() <= 500 &&
+      data.favoriteGames is list &&
+      data.favoriteGames.size() <= 6 &&
+      data.featuredBadges is list &&
+      data.featuredBadges.size() <= 6 &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function validImages(data) {
+      return data.keys().hasAll([
+        'avatar',
+        'banner',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'avatar',
+        'banner',
+        'updatedAt'
+      ]) &&
+      data.avatar is string &&
+      data.avatar.size() <= 70000 &&
+      data.banner is string &&
+      data.banner.size() <= 210000 &&
+      (
+        data.avatar == '' ||
+        data.avatar.matches(
+          '^data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+$'
+        )
+      ) &&
+      (
+        data.banner == '' ||
+        data.banner.matches(
+          '^data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+$'
+        )
+      ) &&
+      data.updatedAt == request.time;
+    }
+
+    // =========================================
+    // FRIENDSHIP HELPERS
+    // =========================================
+
+    function validFriendUid(uid) {
+      return uid is string &&
+        uid.matches('^[A-Za-z0-9_-]{1,128}$') &&
+        !uid.matches('.*__.*');
+    }
+
+    function friendshipId(firstUid, secondUid) {
+      return firstUid < secondUid
+        ? firstUid + '__' + secondUid
+        : secondUid + '__' + firstUid;
+    }
+
+    function isParticipant(data) {
+      return signedIn() &&
+        request.auth.uid in data.participants;
+    }
+
+    function acceptsFriendRequests(userId) {
+      let settingsPath =
+        /databases/$(database)/documents/users/$(userId)/settings/preferences;
+
+      return !exists(settingsPath) ||
+        get(settingsPath).data
+          .get('privacy', {})
+          .get('allowFriendRequests', true) == true;
+    }
+
+    function validFriendship(data, relationId) {
+      return data.keys().hasAll([
+        'senderId',
+        'receiverId',
+        'participants',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'senderId',
+        'receiverId',
+        'participants',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      validFriendUid(data.senderId) &&
+      validFriendUid(data.receiverId) &&
+      data.senderId != data.receiverId &&
+      data.participants is list &&
+      data.participants.size() == 2 &&
+      data.participants.hasAll([
+        data.senderId,
+        data.receiverId
+      ]) &&
+      relationId == friendshipId(
+        data.senderId,
+        data.receiverId
+      ) &&
+      data.status in [
+        'pending',
+        'accepted'
+      ] &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function validFriendIdentity(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'friendCode',
+        'displayName',
+        'avatar'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'friendCode',
+        'displayName',
+        'avatar'
+      ]) &&
+      data.uid == userId &&
+      validCode(data.friendCode) &&
+      data.displayName is string &&
+      data.displayName.size() >= 1 &&
+      data.displayName.size() <= 40 &&
+      data.avatar is string &&
+      data.avatar.size() <= 70000 &&
+      (
+        data.avatar == '' ||
+        data.avatar.matches(
+          '^data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+$'
+        )
+      ) &&
+      getAfter(
+        /databases/$(database)/documents/publicProfiles/$(userId)
+      ).data.friendCode == data.friendCode &&
+      getAfter(
+        /databases/$(database)/documents/publicProfiles/$(userId)
+      ).data.displayName == data.displayName;
+    }
+
+    // =========================================
+    // SOCIAL PRIVACY
+    // =========================================
+
+    function areFriends(userId) {
+      let relationPath =
+        /databases/$(database)/documents/friendships/$(friendshipId(request.auth.uid, userId));
+
+      return signedIn() &&
+        request.auth.uid != userId &&
+        exists(relationPath) &&
+        get(relationPath).data.status == 'accepted';
+    }
+
+    function socialVisibility(userId, section) {
+      let settingsPath =
+        /databases/$(database)/documents/users/$(userId)/settings/preferences;
+
+      let defaultVisibility =
+        section == 'wishlist'
+          ? 'private'
+          : 'friends';
+
+      return exists(settingsPath)
+        ? get(settingsPath).data
+            .get('privacy', {})
+            .get(section, defaultVisibility)
+        : defaultVisibility;
+    }
+
+    function canViewSocialSection(userId, section) {
+      return signedIn() && (
+        isOwner(userId) ||
+        socialVisibility(userId, section) == 'everyone' ||
+        (
+          socialVisibility(userId, section) == 'friends' &&
+          areFriends(userId)
+        )
+      );
+    }
+
+    function canViewSocialStatistics(userId) {
+      return canViewSocialSection(userId, 'profile') &&
+        canViewSocialSection(userId, 'library') &&
+        canViewSocialSection(userId, 'achievements');
+    }
+
+    // =========================================
+    // SOCIAL DATA VALIDATION
+    // =========================================
+
+    function validSocialNumber(value) {
+      return value is int &&
+        value >= 0 &&
+        value <= 1000000000;
+    }
+
+    function validSocialString(value, maxLength) {
+      return value is string &&
+        value.size() <= maxLength;
+    }
+
+    function validSocialUrl(value) {
+      return value is string &&
+        value.size() <= 2048 &&
+        (
+          value == '' ||
+          value.matches('^https://.*$')
+        );
+    }
+
+    function validSocialTimestamp(data) {
+      return data.updatedAt == request.time;
+    }
+
+    function validSocialGame(data) {
+      return data.keys().hasAll([
+        'title',
+        'platform',
+        'coverUrl',
+        'trackerStatus',
+        'steamAppId',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title',
+        'platform',
+        'coverUrl',
+        'trackerStatus',
+        'steamAppId',
+        'updatedAt'
+      ]) &&
+      validSocialString(data.title, 300) &&
+      data.title.size() > 0 &&
+      data.platform in [
+        'Steam',
+        'GOG',
+        'Epic Games',
+        'EA App',
+        'Ubisoft Connect',
+        'Xbox PC',
+        'Other'
+      ] &&
+      validSocialUrl(data.coverUrl) &&
+      data.trackerStatus in [
+        'wishlist',
+        'backlog',
+        'playing',
+        'paused',
+        'finished'
+      ] &&
+      (
+        data.steamAppId == null ||
+        (
+          data.steamAppId is int &&
+          data.steamAppId > 0
+        )
+      ) &&
+      validSocialTimestamp(data);
+    }
+
+    // =========================================
+    // PRIVATE USER DATA
+    // =========================================
+
+    match /users/{userId}/{document=**} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // =========================================
+    // USER PROFILES
+    // =========================================
+
+    match /publicProfiles/{userId} {
+
+      allow get: if canViewSocialSection(
+        userId, 'profile'
+      );
+
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        validProfile(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        getAfter(
+          /databases/$(database)/documents/friendCodes/$(request.resource.data.friendCode)
+        ).data.uid == userId;
+
+      allow update: if isOwner(userId) &&
+        validProfile(request.resource.data) &&
+        request.resource.data.friendCode ==
+          resource.data.friendCode &&
+        request.resource.data.createdAt ==
+          resource.data.createdAt;
+
+      allow delete: if false;
+    }
+
+    // =========================================
+    // PROFILE IMAGES
+    // =========================================
+
+    match /profileImages/{userId} {
+
+      allow get: if canViewSocialSection(
+        userId, 'profile'
+      );
+
+      allow list: if false;
+
+      allow create, update: if isOwner(userId) &&
+        validImages(request.resource.data) &&
+        exists(
+          /databases/$(database)/documents/publicProfiles/$(userId)
+        );
+
+      allow delete: if isOwner(userId);
+    }
+
+    // =========================================
+    // UNIQUE FRIEND CODES
+    // =========================================
+
+    match /friendCodes/{code} {
+
+      allow get: if signedIn();
+
+      allow list: if false;
+
+      allow create: if signedIn() &&
+        validCode(code) &&
+        request.resource.data.keys().hasAll([
+          'uid',
+          'createdAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'uid',
+          'createdAt'
+        ]) &&
+        request.resource.data.uid ==
+          request.auth.uid &&
+        request.resource.data.createdAt ==
+          request.time &&
+        !exists(
+          /databases/$(database)/documents/publicProfiles/$(request.auth.uid)
+        ) &&
+        getAfter(
+          /databases/$(database)/documents/publicProfiles/$(request.auth.uid)
+        ).data.friendCode == code;
+
+      allow update, delete: if false;
+    }
+
+    // =========================================
+    // FRIEND IDENTITIES
+    // =========================================
+
+    match /friendIdentities/{userId} {
+
+      allow get: if signedIn();
+
+      allow list: if false;
+
+      allow create, update: if isOwner(userId) &&
+        validFriendIdentity(
+          request.resource.data,
+          userId
+        );
+
+      allow delete: if false;
+    }
+
+    // =========================================
+    // FRIENDSHIPS AND FRIEND REQUESTS
+    // =========================================
+
+    match /friendships/{relationId} {
+
+      allow get, list: if isParticipant(
+        resource.data
+      );
+
+      allow create: if signedIn() &&
+        validFriendship(
+          request.resource.data,
+          relationId
+        ) &&
+        request.resource.data.senderId ==
+          request.auth.uid &&
+        request.resource.data.status ==
+          'pending' &&
+        request.resource.data.createdAt ==
+          request.time &&
+        exists(
+          /databases/$(database)/documents/friendIdentities/$(request.resource.data.senderId)
+        ) &&
+        exists(
+          /databases/$(database)/documents/friendIdentities/$(request.resource.data.receiverId)
+        ) &&
+        acceptsFriendRequests(
+          request.resource.data.receiverId
+        );
+
+      allow update: if signedIn() &&
+        resource.data.receiverId ==
+          request.auth.uid &&
+        resource.data.status == 'pending' &&
+        request.resource.data.status == 'accepted' &&
+        validFriendship(
+          request.resource.data,
+          relationId
+        ) &&
+        request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'status',
+            'updatedAt'
+          ]);
+
+      allow delete: if isParticipant(
+        resource.data
+      );
+    }
+
+    // =========================================
+    // SOCIAL STATISTICS AND RANKINGS
+    // =========================================
+
+    match /socialStatistics/{userId} {
+
+      function validStatistics(data) {
+        return data.keys().hasAll([
+          'schemaVersion',
+          'totalXP',
+          'level',
+          'rankId',
+          'totalGames',
+          'completedGames',
+          'totalAchievements',
+          'completedAchievements',
+          'unlockedBadges',
+          'unlockedBadgeIds',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'schemaVersion',
+          'totalXP',
+          'level',
+          'rankId',
+          'totalGames',
+          'completedGames',
+          'totalAchievements',
+          'completedAchievements',
+          'unlockedBadges',
+          'unlockedBadgeIds',
+          'updatedAt'
+        ]) &&
+        data.schemaVersion == 1 &&
+        validSocialNumber(data.totalXP) &&
+        validSocialNumber(data.level) &&
+        data.level >= 1 &&
+        data.rankId in [
+          'rookie',
+          'explorer',
+          'collector',
+          'achievement_hunter',
+          'elite_hunter',
+          'completion_master',
+          'grandmaster',
+          'completionist_legend'
+        ] &&
+        validSocialNumber(data.totalGames) &&
+        validSocialNumber(data.completedGames) &&
+        data.completedGames <= data.totalGames &&
+        validSocialNumber(data.totalAchievements) &&
+        validSocialNumber(data.completedAchievements) &&
+        data.completedAchievements <=
+          data.totalAchievements &&
+        validSocialNumber(data.unlockedBadges) &&
+        data.unlockedBadges <= 40 &&
+        data.unlockedBadgeIds is list &&
+        data.unlockedBadgeIds.size() ==
+          data.unlockedBadges &&
+        validSocialTimestamp(data);
+      }
+
+      allow get: if canViewSocialStatistics(
+        userId
+      );
+
+      allow list: if false;
+
+      allow create, update: if isOwner(userId) &&
+        validStatistics(request.resource.data);
+
+      allow delete: if isOwner(userId);
+    }
+
+    // =========================================
+    // SOCIAL GAME LIBRARY
+    // =========================================
+
+    match /socialLibraries/{userId}/games/{gameId} {
+
+      allow read: if canViewSocialSection(
+        userId, 'library'
+      );
+
+      allow create, update: if isOwner(userId) &&
+        validSocialGame(request.resource.data) &&
+        request.resource.data.trackerStatus !=
+          'wishlist';
+
+      allow delete: if isOwner(userId);
+    }
+
+    // =========================================
+    // SOCIAL WISHLIST
+    // =========================================
+
+    match /socialWishlists/{userId}/games/{gameId} {
+
+      allow read: if canViewSocialSection(
+        userId, 'wishlist'
+      );
+
+      allow create, update: if isOwner(userId) &&
+        validSocialGame(request.resource.data) &&
+        request.resource.data.trackerStatus ==
+          'wishlist';
+
+      allow delete: if isOwner(userId);
+    }
+
+    // =========================================
+    // SOCIAL GAME PROGRESS
+    // =========================================
+
+    match /socialAchievements/{userId}/games/{gameId} {
+
+      function validProgress(data) {
+        return data.keys().hasAll([
+          'totalAchievements',
+          'completedAchievements',
+          'totalXP',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'totalAchievements',
+          'completedAchievements',
+          'totalXP',
+          'updatedAt'
+        ]) &&
+        validSocialNumber(data.totalAchievements) &&
+        validSocialNumber(data.completedAchievements) &&
+        data.completedAchievements <=
+          data.totalAchievements &&
+        validSocialNumber(data.totalXP) &&
+        validSocialTimestamp(data);
+      }
+
+      allow read: if
+        canViewSocialSection(userId, 'library') &&
+        canViewSocialSection(userId, 'achievements');
+
+      allow create, update: if isOwner(userId) &&
+        validProgress(request.resource.data);
+
+      allow delete: if isOwner(userId);
+
+      // =========================================
+      // INDIVIDUAL SOCIAL ACHIEVEMENTS
+      // =========================================
+
+      match /achievements/{achievementId} {
+
+        function validAchievement(data) {
+          return data.keys().hasAll([
+            'name',
+            'description',
+            'iconUrl',
+            'completed',
+            'completedAt',
+            'hidden',
+            'rarity',
+            'dlc',
+            'updatedAt'
+          ]) &&
+          data.keys().hasOnly([
+            'name',
+            'description',
+            'iconUrl',
+            'completed',
+            'completedAt',
+            'hidden',
+            'rarity',
+            'dlc',
+            'updatedAt'
+          ]) &&
+          validSocialString(data.name, 300) &&
+          validSocialString(data.description, 3000) &&
+          validSocialUrl(data.iconUrl) &&
+          data.completed is bool &&
+          data.hidden is bool &&
+          (
+            data.completedAt == null ||
+            (
+              data.completed == true &&
+              validSocialString(data.completedAt, 40)
+            )
+          ) &&
+          (
+            data.rarity == null ||
+            (
+              data.rarity is number &&
+              data.rarity >= 0 &&
+              data.rarity <= 100
+            )
+          ) &&
+          validSocialString(data.dlc, 300) &&
+          validSocialTimestamp(data);
+        }
+
+        allow read: if
+          canViewSocialSection(userId, 'library') &&
+          canViewSocialSection(userId, 'achievements') &&
+          canViewSocialSection(userId, 'activity');
+
+        allow create, update: if isOwner(userId) &&
+          validAchievement(request.resource.data);
+
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // =========================================
+    // SOCIAL ACTIVITY CALENDAR
+    // =========================================
+
+    match /socialActivity/{userId}/days/{date} {
+
+      function validActivityDay(data) {
+        return data.keys().hasAll([
+          'count',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'count',
+          'updatedAt'
+        ]) &&
+        date.matches(
+          '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+        ) &&
+        validSocialNumber(data.count) &&
+        validSocialTimestamp(data);
+      }
+
+      allow read: if canViewSocialSection(
+        userId, 'activity'
+      );
+
+      allow create, update: if isOwner(userId) &&
+        validActivityDay(request.resource.data);
+
+      allow delete: if isOwner(userId);
+    }
+
+    // =========================================
+// DAILY COMMUNITY ACTIVITY
+// =========================================
+
+match /activityPosts/{userId}/days/{date} {
+
+  function validDailyPost(data) {
+    return data.keys().hasAll([
+      'authorId',
+      'date',
+      'achievementCount',
+      'earnedXP',
+      'games',
+      'createdAt',
+      'updatedAt'
+    ]) &&
+
+    data.keys().hasOnly([
+      'authorId',
+      'date',
+      'achievementCount',
+      'earnedXP',
+      'games',
+      'createdAt',
+      'updatedAt'
+    ]) &&
+
+    data.authorId == userId &&
+    data.date == date &&
+
+    date.matches(
+      '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+    ) &&
+
+    validSocialNumber(data.achievementCount) &&
+    data.achievementCount > 0 &&
+
+    validSocialNumber(data.earnedXP) &&
+
+    data.games is list &&
+    data.games.size() > 0 &&
+    data.games.size() <= 100 &&
+
+    data.createdAt is timestamp &&
+    data.updatedAt == request.time;
+  }
+
+  allow get, list: if
+    canViewSocialSection(userId, 'activity') &&
+    canViewSocialSection(userId, 'library') &&
+    canViewSocialSection(userId, 'achievements');
+
+  allow create: if
+    isOwner(userId) &&
+    validDailyPost(request.resource.data) &&
+    request.resource.data.createdAt == request.time;
+
+  allow update: if
+    isOwner(userId) &&
+    validDailyPost(request.resource.data) &&
+    request.resource.data.createdAt ==
+      resource.data.createdAt;
+
+  allow delete: if isOwner(userId);
+}
+
+// =========================================
+// COMMUNITY ACTIVITY REACTIONS
+// =========================================
+
+match /activityPosts/{authorId}/days/{date}/reactions/{userId} {
+
+  function canAccessPost() {
+    return signedIn() &&
+
+      exists(
+        /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)
+      ) &&
+
+      canViewSocialSection(
+        authorId, 'activity'
+      ) &&
+
+      canViewSocialSection(
+        authorId, 'library'
+      ) &&
+
+      canViewSocialSection(
+        authorId, 'achievements'
+      );
+  }
+
+  function validReaction(data) {
+    return data.keys().hasAll([
+      'userId',
+      'type',
+      'updatedAt'
+    ]) &&
+
+    data.keys().hasOnly([
+      'userId',
+      'type',
+      'updatedAt'
+    ]) &&
+
+    data.userId == userId &&
+
+    data.type in [
+      'like',
+      'fire',
+      'trophy',
+      'heart'
+    ] &&
+
+    data.updatedAt == request.time;
+  }
+
+  allow get, list: if canAccessPost();
+
+  allow create, update: if
+    isOwner(userId) &&
+    canAccessPost() &&
+    validReaction(request.resource.data);
+
+  allow delete: if isOwner(userId);
+}
+
+// =========================================
+// COMMUNITY ACTIVITY COMMENTS
+// =========================================
+
+match /activityPosts/{authorId}/days/{date}/comments/{commentId} {
+
+  function canAccessPost() {
+    return signedIn() &&
+
+      exists(
+        /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)
+      ) &&
+
+      canViewSocialSection(authorId, 'activity') &&
+      canViewSocialSection(authorId, 'library') &&
+      canViewSocialSection(authorId, 'achievements');
+  }
+
+  function validComment(data) {
+    return data.keys().hasAll([
+      'userId',
+      'text',
+      'replyTo',
+      'createdAt',
+      'updatedAt',
+      'edited'
+    ]) &&
+
+    data.keys().hasOnly([
+      'userId',
+      'text',
+      'replyTo',
+      'createdAt',
+      'updatedAt',
+      'edited'
+    ]) &&
+
+    validFriendUid(data.userId) &&
+
+    data.text is string &&
+    data.text.size() >= 1 &&
+    data.text.size() <= 1000 &&
+
+    (
+      data.replyTo == null ||
+      (
+        data.replyTo is string &&
+        data.replyTo.matches('^[A-Za-z0-9]{20}$')
+      )
+    ) &&
+
+    data.createdAt is timestamp &&
+    data.updatedAt == request.time &&
+    data.edited is bool;
+  }
+
+  function validReply(data) {
+    return data.replyTo == null ||
+      (
+        data.replyTo != commentId &&
+        exists(
+          /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)/comments/$(data.replyTo)
+        )
+      );
+  }
+
+  allow get, list: if canAccessPost();
+
+  allow create: if
+    canAccessPost() &&
+    request.resource.data.userId == request.auth.uid &&
+    validComment(request.resource.data) &&
+    validReply(request.resource.data) &&
+    request.resource.data.createdAt == request.time &&
+    request.resource.data.edited == false;
+
+  allow update: if
+    canAccessPost() &&
+    isOwner(resource.data.userId) &&
+    validComment(request.resource.data) &&
+    request.resource.data.edited == true &&
+    request.resource.data.diff(resource.data)
+      .affectedKeys()
+      .hasOnly([
+        'text',
+        'updatedAt',
+        'edited'
+      ]);
+
+  allow delete: if
+    isOwner(resource.data.userId) ||
+    isOwner(authorId);
+}
+
+// =========================================
+// PRIVATE MESSENGER
+// =========================================
+
+function canAccessConversation(conversationId) {
+  let friendshipPath =
+    /databases/$(database)/documents/friendships/$(conversationId);
+
+  return signedIn() &&
+    exists(friendshipPath) &&
+    get(friendshipPath).data.status == 'accepted' &&
+    request.auth.uid in get(friendshipPath).data.participants;
+}
+
+match /conversations/{conversationId} {
+
+  allow read, write: if false;
+
+  match /messages/{messageId} {
+    function validMessage(data) {
+      return data.keys().hasAll(['senderId', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['senderId', 'text', 'createdAt', 'editedAt', 'deletedAt', 'replyTo']) &&
+        data.senderId == request.auth.uid &&
+        data.text is string && data.text.size() <= 2000 &&
+        data.createdAt is timestamp;
+    }
+
+    function validReply(data) {
+      let replyTo = data.get('replyTo', null);
+      return replyTo == null || (
+        replyTo is string &&
+        replyTo.matches('^[A-Za-z0-9]{20}$') &&
+        replyTo != messageId &&
+        exists(/databases/$(database)/documents/conversations/$(conversationId)/messages/$(replyTo)) &&
+        get(/databases/$(database)/documents/conversations/$(conversationId)/messages/$(replyTo)).data.get('deletedAt', null) == null
+      );
+    }
+
+    allow get, list: if canAccessConversation(conversationId);
+
+    allow create: if canAccessConversation(conversationId) &&
+      validMessage(request.resource.data) &&
+      validReply(request.resource.data) &&
+      request.resource.data.text.size() >= 1 &&
+      request.resource.data.createdAt == request.time &&
+      request.resource.data.get('editedAt', null) == null &&
+      request.resource.data.get('deletedAt', null) == null;
+
+    allow update: if canAccessConversation(conversationId) &&
+      isOwner(resource.data.senderId) &&
+      validMessage(request.resource.data) &&
+      resource.data.get('deletedAt', null) == null && (
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'editedAt']) &&
+          request.resource.data.text.size() >= 1 &&
+          request.resource.data.editedAt == request.time
+        ) || (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'deletedAt']) &&
+          request.resource.data.text == '' &&
+          request.resource.data.deletedAt == request.time
+        )
+      );
+
+    allow delete: if false;
+  }
+
+  match /readStates/{userId} {
+    allow get, list: if canAccessConversation(conversationId);
+
+    function validReadState(data) {
+      return data.keys().hasAll(['lastReadAt']) &&
+        data.keys().hasOnly(['lastReadAt']) &&
+        data.lastReadAt is timestamp &&
+        data.lastReadAt <= request.time;
+    }
+
+    allow create: if canAccessConversation(conversationId) &&
+      isOwner(userId) && validReadState(request.resource.data);
+
+    allow update: if canAccessConversation(conversationId) &&
+      isOwner(userId) && validReadState(request.resource.data) &&
+      request.resource.data.lastReadAt >= resource.data.lastReadAt;
+
+    allow delete: if false;
+  }
+}
+    // =========================================
+    // DENY ALL OTHER ACCESS
+    // =========================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
