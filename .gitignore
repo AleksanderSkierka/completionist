@@ -43,3 +43,6 @@ ui-debug.log
 coverage/
 .firebase/
 firebase-export-*/
+
+# Project backup archives
+completionist-*.zip
