@@ -22,6 +22,7 @@ import {
 
 import { ProfileProvider } from "./context/ProfileProvider";
 import { FriendsProvider } from "./context/FriendsProvider";
+import { MessengerProvider } from "./context/MessengerProvider";
 
 import Layout from "./components/Layout";
 import StartPage from "./components/StartPage";
@@ -165,6 +166,7 @@ export default function App() {
 
       <ProfileProvider>
         <FriendsProvider>
+          <MessengerProvider>
           <GameProvider>
             <ScoreProvider>
               <Routes>
@@ -310,6 +312,7 @@ export default function App() {
               <ScoreNotification />
             </ScoreProvider>
           </GameProvider>
+        </MessengerProvider>
         </FriendsProvider>
       </ProfileProvider>
     </SettingsProvider>

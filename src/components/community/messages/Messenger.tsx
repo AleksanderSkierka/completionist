@@ -7,6 +7,7 @@ import {
 
 import { useAuth } from "../../../context/AuthContext";
 import { useFriends } from "../../../hooks/useFriends";
+import { useMessenger } from "../../../hooks/useMessenger";
 
 import {
   getOtherParticipantId,
@@ -36,6 +37,7 @@ export default function Messenger() {
     useState<string | null>(null);
 
   const userId = user?.uid ?? "";
+  const { conversations } = useMessenger();
 
   const contacts = useMemo<
     ConversationContact[]
@@ -65,6 +67,10 @@ export default function Messenger() {
         };
       })
       .sort((first, second) =>
+        (
+          (conversations[second.conversationId]?.lastMessageAt ?? 0) -
+          (conversations[first.conversationId]?.lastMessageAt ?? 0)
+        ) ||
         first.displayName.localeCompare(
           second.displayName,
           "pl"
@@ -74,6 +80,7 @@ export default function Messenger() {
     friends,
     userId,
     getIdentity,
+    conversations,
   ]);
 
   const selectedContact =

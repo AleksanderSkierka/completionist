@@ -16,6 +16,7 @@ import {
   UserCircle,
   Users,
   Medal,
+  MessageCircle,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -77,11 +78,13 @@ const navigation = [
 
 import { useProfile } from "../hooks/useProfile";
 import { useFriends } from "../hooks/useFriends";
+import { useMessenger } from "../hooks/useMessenger";
 
 export default function Layout() {
   const { user, demoMode, logout } = useAuth();
   const { profile, images } = useProfile();
   const { summary } = useFriends();
+  const { unreadCount } = useMessenger();
 
   const [menuOpen, setMenuOpen] =
     useState(false);
@@ -157,6 +160,18 @@ export default function Layout() {
                 <Icon size={19} />
 
                 <span>{item.label}</span>
+
+                {item.path === "/community" &&
+                  unreadCount > 0 && (
+                    <span
+                      className="nav-message-count"
+                      title={`${unreadCount} nieprzeczytanych wiadomości`}
+                      aria-label={`${unreadCount} nieprzeczytanych wiadomości`}
+                    >
+                      <MessageCircle size={13} />
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
 
                 {item.path === "/community" &&
                   summary.incomingCount > 0 && (

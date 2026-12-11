@@ -1,4 +1,4 @@
-import { Check, Clock } from "lucide-react";
+import { Check, CheckCheck, Clock } from "lucide-react";
 
 import type {
   ChatMessage,
@@ -7,11 +7,13 @@ import type {
 interface MessageBubbleProps {
   message: ChatMessage;
   own: boolean;
+  read: boolean;
 }
 
 export default function MessageBubble({
   message,
   own,
+  read,
 }: MessageBubbleProps) {
   const time = message.createdAt
     ?.toDate()
@@ -54,6 +56,10 @@ export default function MessageBubble({
             message.pending ? (
               <span title="Wysyłanie">
                 <Clock size={12} />
+              </span>
+            ) : read ? (
+              <span title="Przeczytano">
+                <CheckCheck size={15} />
               </span>
             ) : (
               <span title="Zapisano na serwerze">

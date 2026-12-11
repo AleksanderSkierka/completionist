@@ -11,6 +11,7 @@ import type {
 } from "../../../types/messenger";
 
 import MessageAvatar from "./MessageAvatar";
+import { useMessenger } from "../../../hooks/useMessenger";
 
 interface ConversationListProps {
   contacts: ConversationContact[];
@@ -29,6 +30,7 @@ export default function ConversationList({
   onSelect,
 }: ConversationListProps) {
   const [search, setSearch] = useState("");
+  const { conversations } = useMessenger();
 
   const filteredContacts = useMemo(() => {
     const value = search.trim().toLowerCase();
@@ -113,8 +115,19 @@ export default function ConversationList({
                   {contact.displayName}
                 </strong>
 
-                <span>Znajomy</span>
+                <span className="messenger-contact-preview">
+                  {conversations[contact.conversationId]?.lastMessage ||
+                    "Rozpocznij rozmowę"}
+                </span>
               </div>
+
+              {(conversations[contact.conversationId]?.unreadCount ?? 0) > 0 && (
+                <span className="messenger-unread-count">
+                  {(conversations[contact.conversationId]?.unreadCount ?? 0) > 99
+                    ? "99+"
+                    : conversations[contact.conversationId]?.unreadCount}
+                </span>
+              )}
             </button>
           ))
         )}

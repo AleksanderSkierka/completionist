@@ -15,6 +15,7 @@ import {
 } from "react-router-dom";
 
 import { useFriends } from "../hooks/useFriends";
+import { useMessenger } from "../hooks/useMessenger";
 
 import "../styles/community.css";
 
@@ -90,6 +91,7 @@ function CommunityPlaceholder({
 
 export default function Community() {
   const { summary } = useFriends();
+  const { unreadCount } = useMessenger();
 
   return (
     <div className="page community-page">
@@ -128,6 +130,13 @@ export default function Community() {
               <Icon size={19} />
 
               <span>{tab.label}</span>
+
+              {tab.path === "messages" &&
+                unreadCount > 0 && (
+                  <span className="community-tab-count">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
 
               {tab.path === "friends" &&
                 summary.incomingCount > 0 && (

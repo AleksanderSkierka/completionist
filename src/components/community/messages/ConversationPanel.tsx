@@ -1,5 +1,6 @@
 import {
   Fragment,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -35,6 +36,7 @@ import type {
 
 import MessageAvatar from "./MessageAvatar";
 import MessageBubble from "./MessageBubble";
+import { useMessenger } from "../../../hooks/useMessenger";
 
 interface ConversationPanelProps {
   contact: ConversationContact;
@@ -95,6 +97,11 @@ export default function ConversationPanel({
     retry,
   } = useConversation(contact.conversationId);
 
+  const { conversations, markAsRead } = useMessenger();
+
+  const otherLastReadAt =
+    conversations[contact.conversationId]?.otherLastReadAt;
+
   const [draft, setDraft] = useState("");
   const [nearBottom, setNearBottom] =
     useState(true);
@@ -117,6 +124,72 @@ export default function ConversationPanel({
 
   const lastMessageId =
     messages[messages.length - 1]?.id;
+
+  const latestIncoming = [...messages]
+    .reverse()
+    .find(message =>
+      message.senderId !== user?.uid &&
+      !message.pending &&
+      message.createdAt
+    );
+
+  const latestIncomingAt = latestIncoming?.createdAt;
+
+  useEffect(() => {
+    if (
+      !canAccess ||
+      loading ||
+      !nearBottom ||
+      !latestIncomingAt
+    ) {
+      return;
+    }
+
+    const timestamp = latestIncomingAt;
+
+    function markVisible() {
+      if (
+        document.visibilityState === "visible" &&
+        document.hasFocus()
+      ) {
+        void markAsRead(
+          contact.conversationId,
+          timestamp
+        );
+      }
+    }
+
+    markVisible();
+
+    document.addEventListener(
+      "visibilitychange",
+      markVisible
+    );
+
+    window.addEventListener(
+      "focus",
+      markVisible
+    );
+
+    return () => {
+      document.removeEventListener(
+        "visibilitychange",
+        markVisible
+      );
+
+      window.removeEventListener(
+        "focus",
+        markVisible
+      );
+    };
+  }, [
+    canAccess,
+    loading,
+    nearBottom,
+    latestIncomingAt,
+    contact.conversationId,
+    markAsRead,
+  ]);
 
   function scrollToBottom() {
     const element = scrollRef.current;
@@ -365,6 +438,18 @@ export default function ConversationPanel({
 
                     <MessageBubble
                       message={message}
+                      read={Boolean(
+                        otherLastReadAt &&
+                        message.createdAt &&
+                        !message.pending &&
+                        (
+                          otherLastReadAt.seconds > message.createdAt.seconds ||
+                          (
+                            otherLastReadAt.seconds === message.createdAt.seconds &&
+                            otherLastReadAt.nanoseconds >= message.createdAt.nanoseconds
+                          )
+                        )
+                      )}
                       own={
                         message.senderId === user?.uid
                       }
