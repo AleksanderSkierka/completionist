@@ -22,7 +22,7 @@ import type {
 } from "../../../types/activityFeed";
 
 import FeedAchievementIcon from "./FeedAchievementIcon";
-import ActivityReactions from "./ActivityReactions";
+import ActivityPostInteractions from "./ActivityPostInteractions";
 
 const INITIAL_ACHIEVEMENTS = 12;
 
@@ -281,13 +281,11 @@ export default function ActivityPostCard({
           </span>
         </footer>
       )}
-      <div className="feed-post-interactions">
-        <ActivityReactions
-          key={`${post.authorId}:${post.date}`}
-          authorId={post.authorId}
-          date={post.date}
-        />
-      </div>
+      <ActivityPostInteractions
+        key={`${post.authorId}:${post.date}`}
+        authorId={post.authorId}
+        date={post.date}
+      />
     </article>
   );
 }
