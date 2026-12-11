@@ -36,6 +36,9 @@ import SocialSyncController from
 import SocialLibrarySyncController from
   "./components/social/SocialLibrarySyncController";
 
+import ActivityFeedSyncController from
+  "./components/community/activity/ActivityFeedSyncController";
+
 /* LAZY LOADING STRON */
 
 const Dashboard = lazy(
@@ -303,6 +306,7 @@ export default function App() {
 
               <SocialSyncController />
               <SocialLibrarySyncController />
+              <ActivityFeedSyncController />
               <ScoreNotification />
             </ScoreProvider>
           </GameProvider>
