@@ -1,3 +1,5 @@
+import CommunityReputationCard from "../components/profile/CommunityReputationCard";
+
 import {
   UserCircle,
   AlertTriangle,
@@ -58,6 +60,8 @@ export default function Profile() {
       </div>
 
       <ProfileHeader />
+
+      <CommunityReputationCard />
 
       {loading ? (
         <div

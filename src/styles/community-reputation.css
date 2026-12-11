@@ -1,0 +1,90 @@
+.community-reputation-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  padding: 18px;
+  margin-bottom: 20px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.community-reputation-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 52px;
+  height: 52px;
+
+  background: color-mix(
+    in srgb,
+    var(--accent) 12%,
+    transparent
+  );
+
+  color: var(--accent);
+  border-radius: 10px;
+}
+
+.community-reputation-description {
+  flex: 1;
+  min-width: 0;
+}
+
+.community-reputation-description h3 {
+  margin: 0 0 5px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.community-reputation-description p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.community-reputation-value {
+  flex-shrink: 0;
+
+  color: var(--text);
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.community-reputation-value.positive {
+  color: var(--success);
+}
+
+.community-reputation-value.negative {
+  color: var(--danger);
+}
+
+@media (max-width: 600px) {
+  .community-reputation-card {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .community-reputation-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .community-reputation-description h3 {
+    font-size: 13px;
+  }
+
+  .community-reputation-description p {
+    font-size: 11px;
+  }
+
+  .community-reputation-value {
+    font-size: 23px;
+  }
+}

@@ -202,16 +202,21 @@ export async function readForumTopics(
   const direction =
     sort === "oldest" ? "asc" : "desc";
 
+  const sortField =
+    sort === "popular"
+      ? "voteScore"
+      : "createdAt";
+
   const reference = cursor
     ? query(
         topicsCollection(),
-        orderBy("createdAt", direction),
+        orderBy(sortField, direction),
         startAfter(cursor),
         limit(FORUM_TOPIC_PAGE_SIZE)
       )
     : query(
         topicsCollection(),
-        orderBy("createdAt", direction),
+        orderBy(sortField, direction),
         limit(FORUM_TOPIC_PAGE_SIZE)
       );
 
@@ -277,6 +282,7 @@ export async function createForumTopic(
     {
       ...value,
 
+      voteScore: 0,
       authorId,
 
       createdAt: serverTimestamp(),

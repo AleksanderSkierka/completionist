@@ -1,3 +1,5 @@
+import CommunityReputationRanking from "./CommunityReputationRanking";
+
 import {
   useMemo,
   useState,
@@ -310,6 +312,8 @@ export default function Forum() {
         })}
       </div>
 
+      <CommunityReputationRanking />
+
       <div className="forum-discussions-header">
         <div>
           <h3>Dyskusje</h3>
@@ -387,6 +391,10 @@ export default function Forum() {
 
           <option value="oldest">
             Najstarsze
+          </option>
+
+          <option value="popular">
+            Najpopularniejsze
           </option>
         </select>
       </div>

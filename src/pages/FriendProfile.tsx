@@ -1,3 +1,5 @@
+import CommunityReputationCard from "../components/profile/CommunityReputationCard";
+
 import { useState } from "react";
 
 import type { ReactNode } from "react";
@@ -516,6 +518,8 @@ function FriendProfileContent({
 
   return (
     <>
+      <CommunityReputationCard userId={userId} />
+
       <div className="social-profile-header">
         <div className="social-profile-banner">
           {images?.banner && (

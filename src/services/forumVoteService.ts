@@ -7,6 +7,11 @@ import {
 
 import { db } from "../lib/firebase";
 
+import {
+  getCommunityReputationReference,
+  normalizeCommunityReputation,
+} from "./communityReputationService";
+
 import type {
   ForumVoteTarget,
   ForumVoteValue,
@@ -202,6 +207,19 @@ export async function toggleForumVote(
       const voteSnapshot =
         await transaction.get(voteRef);
 
+      const reputationRef =
+        getCommunityReputationReference(
+          targetData.authorId
+        );
+
+      const reputationSnapshot =
+        await transaction.get(reputationRef);
+
+      const previousReputation =
+        normalizeCommunityReputation(
+          reputationSnapshot.data()?.score
+        );
+
       const previousVote =
         voteSnapshot.exists()
           ? normalizeVote(
@@ -236,6 +254,16 @@ export async function toggleForumVote(
 
       transaction.update(targetRef, {
         voteScore: nextScore,
+      });
+
+      transaction.set(reputationRef, {
+        score: previousReputation + difference,
+        lastTopicId: target.topicId,
+        lastReplyId:
+          target.type === "reply"
+            ? target.replyId
+            : null,
+        updatedAt: serverTimestamp(),
       });
 
       return {

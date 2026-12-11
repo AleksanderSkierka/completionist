@@ -68,4 +68,5 @@ export interface UpdateForumTopicInput {
 
 export type ForumSort =
   | "newest"
-  | "oldest";
+  | "oldest"
+  | "popular";

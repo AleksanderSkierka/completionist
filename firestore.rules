@@ -1219,6 +1219,235 @@ match /conversations/{conversationId} {
         value.size() <= 5000;
     }
 
+
+    // =========================================
+    // FORUM VOTING
+    // =========================================
+
+    function forumVoteValueBefore(votePath) {
+      return exists(votePath)
+        ? get(votePath).data.value
+        : 0;
+    }
+
+    function forumVoteValueAfter(votePath) {
+      return existsAfter(votePath)
+        ? getAfter(votePath).data.value
+        : 0;
+    }
+
+    function validForumVoteDocument(data) {
+      return data.keys().hasAll([
+        'value',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'value',
+        'updatedAt'
+      ]) &&
+      data.value is int &&
+      data.value in [-1, 1] &&
+      data.updatedAt == request.time;
+    }
+
+    function validForumVoteScoreChange(
+      votePath,
+      topicId,
+      replyId
+    ) {
+      let before = forumVoteValueBefore(votePath);
+      let after = forumVoteValueAfter(votePath);
+
+      let previousScore =
+        resource.data.get('voteScore', 0);
+
+      let nextScore =
+        request.resource.data.voteScore;
+
+      return signedIn() &&
+        resource.data.authorId != request.auth.uid &&
+        resource.data.deleted == false &&
+
+        request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['voteScore']) &&
+
+        previousScore is int &&
+        nextScore is int &&
+
+        before in [-1, 0, 1] &&
+        after in [-1, 0, 1] &&
+        before != after &&
+
+        nextScore == previousScore + after - before &&
+        validReputationChange(
+          resource.data.authorId,
+          topicId,
+          replyId,
+          after - before
+        );
+    }
+
+    function validForumVoteWrite(
+      targetPath,
+      voterId,
+      before,
+      after
+    ) {
+      let target = get(targetPath).data;
+      let nextTarget = getAfter(targetPath).data;
+
+      return isOwner(voterId) &&
+        target.authorId != voterId &&
+        target.deleted == false &&
+        nextTarget.deleted == false &&
+
+        before in [-1, 0, 1] &&
+        after in [-1, 0, 1] &&
+        before != after &&
+
+        target.get('voteScore', 0) is int &&
+        nextTarget.voteScore is int &&
+
+        nextTarget.voteScore ==
+          target.get('voteScore', 0) + after - before;
+    }
+
+
+    // =========================================
+    // COMMUNITY REPUTATION
+    // =========================================
+
+    function reputationScoreBefore(reputationPath) {
+      return exists(reputationPath)
+        ? get(reputationPath).data.score
+        : 0;
+    }
+
+    function validReputationChange(
+      authorId,
+      topicId,
+      replyId,
+      difference
+    ) {
+      let reputationPath =
+        /databases/$(database)/documents/communityReputation/$(authorId);
+
+      let previousScore =
+        reputationScoreBefore(reputationPath);
+
+      let next = getAfter(reputationPath).data;
+
+      return previousScore is int &&
+        next.score is int &&
+        next.score == previousScore + difference &&
+        next.lastTopicId == topicId &&
+        next.lastReplyId == replyId &&
+        next.updatedAt == request.time;
+    }
+
+    function validReputationDocument(data) {
+      return data.keys().hasAll([
+        'score',
+        'lastTopicId',
+        'lastReplyId',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'score',
+        'lastTopicId',
+        'lastReplyId',
+        'updatedAt'
+      ]) &&
+      data.score is int &&
+      data.lastTopicId is string &&
+      data.lastTopicId.matches('^[a-zA-Z0-9]{20}$') &&
+      (
+        data.lastReplyId == null ||
+        (
+          data.lastReplyId is string &&
+          data.lastReplyId.matches('^[a-zA-Z0-9]{20}$')
+        )
+      ) &&
+      data.updatedAt == request.time;
+    }
+
+    function validReputationTarget(
+      authorId,
+      targetPath,
+      votePath,
+      previousScore,
+      nextScore
+    ) {
+      let target = get(targetPath).data;
+      let nextTarget = getAfter(targetPath).data;
+
+      let before = forumVoteValueBefore(votePath);
+      let after = forumVoteValueAfter(votePath);
+
+      return target.authorId == authorId &&
+        authorId != request.auth.uid &&
+        target.deleted == false &&
+        nextTarget.deleted == false &&
+
+        before in [-1, 0, 1] &&
+        after in [-1, 0, 1] &&
+        before != after &&
+
+        nextTarget.get('voteScore', 0) ==
+          target.get('voteScore', 0) + after - before &&
+
+        nextScore == previousScore + after - before;
+    }
+
+    function validReputationWrite(authorId) {
+      let data = request.resource.data;
+
+      let previousScore =
+        reputationScoreBefore(
+          /databases/$(database)/documents/communityReputation/$(authorId)
+        );
+
+      return signedIn() &&
+        validReputationDocument(data) &&
+        previousScore is int &&
+
+        (
+          (
+            data.lastReplyId == null &&
+
+            validReputationTarget(
+              authorId,
+              /databases/$(database)/documents/forumTopics/$(data.lastTopicId),
+              /databases/$(database)/documents/forumTopics/$(data.lastTopicId)/votes/$(request.auth.uid),
+              previousScore,
+              data.score
+            )
+          ) ||
+          (
+            data.lastReplyId != null &&
+
+            validReputationTarget(
+              authorId,
+              /databases/$(database)/documents/forumTopics/$(data.lastTopicId)/replies/$(data.lastReplyId),
+              /databases/$(database)/documents/forumTopics/$(data.lastTopicId)/replies/$(data.lastReplyId)/votes/$(request.auth.uid),
+              previousScore,
+              data.score
+            )
+          )
+        );
+    }
+
+    match /communityReputation/{authorId} {
+      allow get, list: if signedIn();
+
+      allow create, update: if signedIn() &&
+        validReputationWrite(authorId);
+
+      allow delete: if false;
+    }
+
     match /forumTopics/{topicId} {
 
       function validTopicCreation(data) {
@@ -1242,10 +1471,13 @@ match /conversations/{conversationId} {
           'updatedAt',
           'edited',
           'deleted',
-          'attachment'
+          'attachment',
+          'voteScore'
         ]) &&
 
         validAttachment(data) &&
+        data.get('voteScore', 0) is int &&
+        data.get('voteScore', 0) == 0 &&
         data.authorId == request.auth.uid &&
         validForumCategory(data.category) &&
         validForumTitle(data.title) &&
@@ -1317,7 +1549,50 @@ match /conversations/{conversationId} {
           validTopicDeletion()
         );
 
+      allow update: if signedIn() &&
+        validForumVoteScoreChange(
+          /databases/$(database)/documents/forumTopics/$(topicId)/votes/$(request.auth.uid),
+          topicId,
+          null
+        );
+
       allow delete: if false;
+
+      match /votes/{voterId} {
+
+        function targetPath() {
+          return /databases/$(database)/documents/forumTopics/$(topicId);
+        }
+
+        allow get: if isOwner(voterId);
+        allow list: if false;
+
+        allow create: if
+          validForumVoteDocument(request.resource.data) &&
+          validForumVoteWrite(
+            targetPath(),
+            voterId,
+            0,
+            request.resource.data.value
+          );
+
+        allow update: if
+          validForumVoteDocument(request.resource.data) &&
+          validForumVoteWrite(
+            targetPath(),
+            voterId,
+            resource.data.value,
+            request.resource.data.value
+          );
+
+        allow delete: if
+          validForumVoteWrite(
+            targetPath(),
+            voterId,
+            resource.data.value,
+            0
+          );
+      }
 
       // =====================================
       // FORUM REPLIES
@@ -1443,7 +1718,56 @@ match /conversations/{conversationId} {
             validReplyDeletion()
           );
 
+        allow update: if signedIn() &&
+          topicIsActive() &&
+          validForumVoteScoreChange(
+            /databases/$(database)/documents/forumTopics/$(topicId)/replies/$(replyId)/votes/$(request.auth.uid),
+            topicId,
+            replyId
+          );
+
         allow delete: if false;
+
+        match /votes/{voterId} {
+
+          function targetPath() {
+            return /databases/$(database)/documents/forumTopics/$(topicId)/replies/$(replyId);
+          }
+
+          allow get: if isOwner(voterId) &&
+            topicIsActive();
+
+          allow list: if false;
+
+          allow create: if
+            topicIsActive() &&
+            validForumVoteDocument(request.resource.data) &&
+            validForumVoteWrite(
+              targetPath(),
+              voterId,
+              0,
+              request.resource.data.value
+            );
+
+          allow update: if
+            topicIsActive() &&
+            validForumVoteDocument(request.resource.data) &&
+            validForumVoteWrite(
+              targetPath(),
+              voterId,
+              resource.data.value,
+              request.resource.data.value
+            );
+
+          allow delete: if
+            topicIsActive() &&
+            validForumVoteWrite(
+              targetPath(),
+              voterId,
+              resource.data.value,
+              0
+            );
+        }
       }
     }
 
