@@ -29,6 +29,10 @@ const ActivityFeed = lazy(
   () => import("../components/community/activity/ActivityFeed")
 );
 
+const Forum = lazy(
+  () => import("../components/community/forum/Forum")
+);
+
 const communityTabs = [
   {
     label: "Aktywność",
@@ -51,43 +55,6 @@ const communityTabs = [
     icon: MessageSquare,
   },
 ];
-
-type PlaceholderSection = "forum";
-
-const placeholders = {
-  forum: {
-    icon: MessageSquare,
-    title: "Forum społecznościowe",
-    description:
-      "Dyskutuj o grach, publikuj poradniki " +
-      "i pomagaj innym graczom.",
-  },
-};
-
-function CommunityPlaceholder({
-  section,
-}: {
-  section: PlaceholderSection;
-}) {
-  const data = placeholders[section];
-  const Icon = data.icon;
-
-  return (
-    <section className="community-placeholder">
-      <div className="community-placeholder-icon">
-        <Icon size={34} />
-      </div>
-
-      <h2>{data.title}</h2>
-
-      <p>{data.description}</p>
-
-      <span className="community-development-label">
-        W przygotowaniu
-      </span>
-    </section>
-  );
-}
 
 export default function Community() {
   const { summary } = useFriends();
@@ -185,11 +152,7 @@ export default function Community() {
 
             <Route
               path="forum"
-              element={
-                <CommunityPlaceholder
-                  section="forum"
-                />
-              }
+              element={<Forum />}
             />
 
             <Route

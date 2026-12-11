@@ -955,11 +955,9 @@ function canAccessConversation(conversationId) {
     request.auth.uid in get(friendshipPath).data.participants;
 }
 
-match /conversations/{conversationId} {
-
-  allow read, write: if false;
-
-  match /messages/{messageId} {
+    // =========================================
+    // SHARED COMMUNITY ATTACHMENT VALIDATION
+    // =========================================
 
     function validAttachmentText(value, maxLength) {
       return value is string &&
@@ -1068,6 +1066,12 @@ match /conversations/{conversationId} {
           )
         );
     }
+
+match /conversations/{conversationId} {
+
+  allow read, write: if false;
+
+  match /messages/{messageId} {
 
     function validMessage(data) {
       return data.keys().hasAll(['senderId', 'text', 'createdAt']) &&
@@ -1181,6 +1185,268 @@ match /conversations/{conversationId} {
     allow delete: if false;
   }
 }
+
+    // =========================================
+    // COMMUNITY FORUM
+    // =========================================
+
+    function validForumCategory(value) {
+      return value in [
+        'general',
+        'games',
+        'achievements',
+        'guides',
+        'looking-for-players',
+        'suggestions'
+      ];
+    }
+
+    function validForumTitle(value) {
+      return value is string &&
+        value.size() >= 5 &&
+        value.size() <= 150;
+    }
+
+    function validForumContent(value) {
+      return value is string &&
+        value.size() >= 10 &&
+        value.size() <= 10000;
+    }
+
+    function validForumReplyContent(value) {
+      return value is string &&
+        value.size() >= 1 &&
+        value.size() <= 5000;
+    }
+
+    match /forumTopics/{topicId} {
+
+      function validTopicCreation(data) {
+        return data.keys().hasAll([
+          'authorId',
+          'category',
+          'title',
+          'content',
+          'createdAt',
+          'updatedAt',
+          'edited',
+          'deleted'
+        ]) &&
+
+        data.keys().hasOnly([
+          'authorId',
+          'category',
+          'title',
+          'content',
+          'createdAt',
+          'updatedAt',
+          'edited',
+          'deleted',
+          'attachment'
+        ]) &&
+
+        validAttachment(data) &&
+        data.authorId == request.auth.uid &&
+        validForumCategory(data.category) &&
+        validForumTitle(data.title) &&
+        validForumContent(data.content) &&
+
+        data.createdAt == request.time &&
+        data.updatedAt == request.time &&
+
+        data.edited == false &&
+        data.deleted == false;
+      }
+
+      function validTopicEdit() {
+        let data = request.resource.data;
+
+        return resource.data.deleted == false &&
+
+          data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'category',
+              'title',
+              'content',
+              'attachment',
+              'edited',
+              'updatedAt'
+            ]) &&
+
+          validForumCategory(data.category) &&
+          validForumTitle(data.title) &&
+          validForumContent(data.content) &&
+
+          validAttachment(data) &&
+          data.edited == true &&
+          data.updatedAt == request.time;
+      }
+
+      function validTopicDeletion() {
+        let data = request.resource.data;
+
+        return resource.data.deleted == false &&
+
+          data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'title',
+              'content',
+              'attachment',
+              'deleted',
+              'updatedAt'
+            ]) &&
+
+          data.title == '' &&
+          data.content == '' &&
+          data.get('attachment', null) == null &&
+          data.deleted == true &&
+          data.updatedAt == request.time;
+      }
+
+      allow get, list: if signedIn();
+
+      allow create: if signedIn() &&
+        validTopicCreation(request.resource.data);
+
+      allow update: if
+        isOwner(resource.data.authorId) &&
+        (
+          validTopicEdit() ||
+          validTopicDeletion()
+        );
+
+      allow delete: if false;
+
+      // =====================================
+      // FORUM REPLIES
+      // =====================================
+
+      match /replies/{replyId} {
+
+        function topicIsActive() {
+          let topicPath =
+            /databases/$(database)/documents/forumTopics/$(topicId);
+
+          return exists(topicPath) &&
+            get(topicPath).data.deleted == false;
+        }
+
+        function validForumReplyTarget(data) {
+          let target = data.replyTo;
+
+          return target == null ||
+            (
+              target is string &&
+              target.matches('^[a-zA-Z0-9]{20}$') &&
+              target != replyId &&
+
+              exists(
+                /databases/$(database)/documents/forumTopics/$(topicId)/replies/$(target)
+              ) &&
+
+              get(
+                /databases/$(database)/documents/forumTopics/$(topicId)/replies/$(target)
+              ).data.deleted == false
+            );
+        }
+
+        function validReplyCreation(data) {
+          return data.keys().hasAll([
+            'authorId',
+            'content',
+            'replyTo',
+            'createdAt',
+            'updatedAt',
+            'edited',
+            'deleted'
+          ]) &&
+
+          data.keys().hasOnly([
+            'authorId',
+            'content',
+            'replyTo',
+            'createdAt',
+            'updatedAt',
+            'edited',
+            'deleted',
+          'attachment'
+        ]) &&
+
+          validAttachment(data) &&
+        data.authorId == request.auth.uid &&
+          validForumReplyContent(data.content) &&
+          validForumReplyTarget(data) &&
+
+          data.createdAt == request.time &&
+          data.updatedAt == request.time &&
+
+          data.edited == false &&
+          data.deleted == false;
+        }
+
+        function validReplyEdit() {
+          let data = request.resource.data;
+
+          return resource.data.deleted == false &&
+
+            data.diff(resource.data)
+              .affectedKeys()
+              .hasOnly([
+                'content',
+              'attachment',
+                'edited',
+                'updatedAt'
+              ]) &&
+
+            validForumReplyContent(data.content) &&
+            validAttachment(data) &&
+          data.edited == true &&
+            data.updatedAt == request.time;
+        }
+
+        function validReplyDeletion() {
+          let data = request.resource.data;
+
+          return resource.data.deleted == false &&
+
+            data.diff(resource.data)
+              .affectedKeys()
+              .hasOnly([
+                'content',
+              'attachment',
+                'deleted',
+                'updatedAt'
+              ]) &&
+
+            data.content == '' &&
+            data.get('attachment', null) == null &&
+          data.deleted == true &&
+            data.updatedAt == request.time;
+        }
+
+        allow get, list: if signedIn() &&
+          topicIsActive();
+
+        allow create: if signedIn() &&
+          topicIsActive() &&
+          validReplyCreation(request.resource.data);
+
+        allow update: if
+          isOwner(resource.data.authorId) &&
+          (
+            (
+              topicIsActive() &&
+              validReplyEdit()
+            ) ||
+            validReplyDeletion()
+          );
+
+        allow delete: if false;
+      }
+    }
+
     // =========================================
     // DENY ALL OTHER ACCESS
     // =========================================
