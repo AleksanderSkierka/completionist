@@ -20,6 +20,10 @@ import "../styles/community.css";
 
 const Friends = lazy(() => import("./Friends"));
 
+const Messenger = lazy(
+  () => import("../components/community/messages/Messenger")
+);
+
 const ActivityFeed = lazy(
   () => import("../components/community/activity/ActivityFeed")
 );
@@ -47,18 +51,9 @@ const communityTabs = [
   },
 ];
 
-type PlaceholderSection =
-  | "messages"
-  | "forum";
+type PlaceholderSection = "forum";
 
 const placeholders = {
-  messages: {
-    icon: MessagesSquare,
-    title: "Wiadomości",
-    description:
-      "Rozmawiaj ze znajomymi i dziel się " +
-      "swoimi osiągnięciami.",
-  },
   forum: {
     icon: MessageSquare,
     title: "Forum społecznościowe",
@@ -176,11 +171,7 @@ export default function Community() {
 
             <Route
               path="messages"
-              element={
-                <CommunityPlaceholder
-                  section="messages"
-                />
-              }
+              element={<Messenger />}
             />
 
             <Route
