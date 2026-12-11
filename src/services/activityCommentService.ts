@@ -1,5 +1,5 @@
 import {
-  addDoc,
+  writeBatch,
   collection,
   deleteDoc,
   doc,
@@ -14,6 +14,11 @@ import {
 } from "firebase/firestore";
 
 import { db } from "../lib/firebase";
+
+import {
+  appendNotificationToBatch,
+} from "./communityNotificationService";
+
 
 import type {
   ActivityComment,
@@ -35,7 +40,8 @@ function getDatabase() {
 
 function commentsCollection(
   authorId: string,
-  date: string
+  date: string,
+  instanceId: string
 ) {
   return collection(
     getDatabase(),
@@ -43,6 +49,8 @@ function commentsCollection(
     authorId,
     "days",
     date,
+    "instances",
+    instanceId,
     "comments"
   );
 }
@@ -50,10 +58,11 @@ function commentsCollection(
 function commentRef(
   authorId: string,
   date: string,
+  instanceId: string,
   commentId: string
 ) {
   return doc(
-    commentsCollection(authorId, date),
+    commentsCollection(authorId, date, instanceId),
     commentId
   );
 }
@@ -83,6 +92,7 @@ function validateText(text: string) {
 export async function readActivityComments(
   authorId: string,
   date: string,
+  instanceId: string,
   pageSize = COMMENT_PAGE_SIZE
 ): Promise<ActivityComment[]> {
   const safeLimit = Math.min(
@@ -91,7 +101,7 @@ export async function readActivityComments(
   );
 
   const commentsQuery = query(
-    commentsCollection(authorId, date),
+    commentsCollection(authorId, date, instanceId),
     orderBy("createdAt", "desc"),
     limit(safeLimit)
   );
@@ -114,10 +124,11 @@ export async function readActivityComments(
 
 export async function readActivityCommentCount(
   authorId: string,
-  date: string
+  date: string,
+  instanceId: string
 ): Promise<number> {
   const snapshot = await getCountFromServer(
-    commentsCollection(authorId, date)
+    commentsCollection(authorId, date, instanceId)
   );
 
   return snapshot.data().count;
@@ -170,23 +181,71 @@ export async function readCommentAuthor(
 export async function createActivityComment(
   authorId: string,
   date: string,
+  instanceId: string,
   userId: string,
   text: string,
   replyTo: string | null = null
 ): Promise<string> {
   const value = validateText(text);
 
-  const reference = await addDoc(
-    commentsCollection(authorId, date),
-    {
-      userId,
-      text: value,
-      replyTo,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-      edited: false,
-    }
+  const reference = doc(
+    commentsCollection(authorId, date, instanceId)
   );
+
+  let recipientId = authorId;
+
+  if (replyTo) {
+    const parentSnapshot = await getDocFromServer(
+      commentRef(authorId, date, instanceId, replyTo)
+    );
+
+    if (!parentSnapshot.exists()) {
+      throw new Error(
+        "Komentarz, na który odpowiadasz, już nie istnieje."
+      );
+    }
+
+    const parent = parentSnapshot.data();
+
+    if (typeof parent.userId !== "string") {
+      throw new Error(
+        "Nie udało się ustalić autora komentarza."
+      );
+    }
+
+    recipientId = parent.userId;
+  }
+
+  const batch = writeBatch(getDatabase());
+
+  batch.set(reference, {
+    userId,
+    text: value,
+    replyTo,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    edited: false,
+  });
+
+  if (recipientId !== userId) {
+    const type = replyTo
+      ? "activity_reply"
+      : "activity_comment";
+
+    appendNotificationToBatch(
+      batch,
+      {
+        type,
+        recipientId,
+        actorId: userId,
+        targetId: reference.id,
+        parentId: `${authorId}/${date}/${instanceId}`,
+      },
+      `${type}_${reference.id}`
+    );
+  }
+
+  await batch.commit();
 
   return reference.id;
 }
@@ -198,13 +257,14 @@ export async function createActivityComment(
 export async function editActivityComment(
   authorId: string,
   date: string,
+  instanceId: string,
   commentId: string,
   text: string
 ): Promise<void> {
   const value = validateText(text);
 
   await updateDoc(
-    commentRef(authorId, date, commentId),
+    commentRef(authorId, date, instanceId, commentId),
     {
       text: value,
       updatedAt: serverTimestamp(),
@@ -220,9 +280,30 @@ export async function editActivityComment(
 export async function deleteActivityComment(
   authorId: string,
   date: string,
+  instanceId: string,
   commentId: string
 ): Promise<void> {
   await deleteDoc(
-    commentRef(authorId, date, commentId)
+    commentRef(authorId, date, instanceId, commentId)
   );
+}
+
+export async function readActivityComment(
+  authorId: string,
+  date: string,
+  instanceId: string,
+  commentId: string
+): Promise<ActivityComment | null> {
+  const snapshot = await getDocFromServer(
+    commentRef(authorId, date, instanceId, commentId)
+  );
+
+  if (!snapshot.exists()) {
+    return null;
+  }
+
+  return {
+    ...snapshot.data(),
+    id: snapshot.id,
+  } as ActivityComment;
 }

@@ -33,6 +33,7 @@ export interface DailyActivityInput {
 export interface DailyActivityPost
   extends DailyActivityInput {
   id: string;
+  instanceId?: string;
   createdAt: Timestamp | null;
   updatedAt: Timestamp | null;
 }

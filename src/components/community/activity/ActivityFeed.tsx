@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
+import ActivityPostDetail from "./ActivityPostDetail";
 
 import {
   Activity,
@@ -52,7 +54,7 @@ function getDateHeading(date: string) {
   });
 }
 
-export default function ActivityFeed() {
+function ActivityFeedList() {
   const { user } = useAuth();
 
   const {
@@ -221,4 +223,42 @@ export default function ActivityFeed() {
       )}
     </section>
   );
+}
+
+export default function ActivityFeed() {
+  const location = useLocation();
+
+  const params = new URLSearchParams(
+    location.search
+  );
+
+  const authorId = params.get("author");
+  const date = params.get("date");
+  const instanceId = params.get("instance");
+  const commentId = params.get("comment");
+
+  if (
+    authorId &&
+    !authorId.includes("/") &&
+    authorId.length <= 128 &&
+    date &&
+    /^\d{4}-\d{2}-\d{2}$/.test(date)
+  ) {
+    return (
+      <ActivityPostDetail
+        key={location.key}
+        authorId={authorId}
+        date={date}
+        instanceId={instanceId ?? undefined}
+        commentId={
+          commentId &&
+          /^[A-Za-z0-9]{20}$/.test(commentId)
+            ? commentId
+            : undefined
+        }
+      />
+    );
+  }
+
+  return <ActivityFeedList />;
 }

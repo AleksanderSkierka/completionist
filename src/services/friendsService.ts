@@ -6,12 +6,17 @@ import {
   query,
   where,
   setDoc,
-  updateDoc,
+  writeBatch,
   deleteDoc,
   serverTimestamp,
 } from "firebase/firestore";
 
 import { db } from "../lib/firebase";
+
+import {
+  appendNotificationToBatch,
+} from "./communityNotificationService";
+
 
 import type {
   Friendship,
@@ -290,7 +295,9 @@ export async function sendFriendRequest(
     receiverId
   );
 
-  await setDoc(friendshipRef(id), {
+  const batch = writeBatch(getDatabase());
+
+  batch.set(friendshipRef(id), {
     senderId,
     receiverId,
 
@@ -304,6 +311,19 @@ export async function sendFriendRequest(
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+
+  appendNotificationToBatch(
+    batch,
+    {
+      type: "friend_request",
+      recipientId: receiverId,
+      actorId: senderId,
+      targetId: id,
+    },
+    `friend_request_${id}`
+  );
+
+  await batch.commit();
 }
 
 /* =========================================
@@ -323,13 +343,28 @@ export async function acceptFriendRequest(
     );
   }
 
-  await updateDoc(
+  const batch = writeBatch(getDatabase());
+
+  batch.update(
     friendshipRef(friendship.id),
     {
       status: "accepted",
       updatedAt: serverTimestamp(),
     }
   );
+
+  appendNotificationToBatch(
+    batch,
+    {
+      type: "friend_accepted",
+      recipientId: friendship.senderId,
+      actorId: currentUserId,
+      targetId: friendship.id,
+    },
+    `friend_accepted_${friendship.id}`
+  );
+
+  await batch.commit();
 }
 
 /* =========================================

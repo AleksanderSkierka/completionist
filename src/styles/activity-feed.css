@@ -834,3 +834,31 @@ a.feed-game-title:hover {
 [data-compact="true"] .feed-reaction-emoji {
   font-size: 13px;
 }
+/* ACTIVITY DETAIL VIEW */
+
+.feed-detail-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.feed-detail-heading h2 {
+  margin: 0;
+}
+
+.feed-detail-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.feed-detail-back:hover {
+  text-decoration: underline;
+}
+

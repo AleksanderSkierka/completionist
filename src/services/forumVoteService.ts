@@ -8,6 +8,11 @@ import {
 import { db } from "../lib/firebase";
 
 import {
+  appendNotificationToBatch,
+} from "./communityNotificationService";
+
+
+import {
   getCommunityReputationReference,
   normalizeCommunityReputation,
 } from "./communityReputationService";
@@ -265,6 +270,39 @@ export async function toggleForumVote(
             : null,
         updatedAt: serverTimestamp(),
       });
+
+      if (
+        nextVote === 1 &&
+        previousVote !== 1 &&
+        targetData.authorId !== userId
+      ) {
+        const isReply =
+          target.type === "reply";
+
+        const targetId = isReply
+          ? target.replyId
+          : target.topicId;
+
+        const parentId = isReply
+          ? target.topicId
+          : null;
+
+        const notificationId = isReply
+          ? `forum_vote_reply_${target.topicId}_${targetId}_${userId}`
+          : `forum_vote_topic_${targetId}_${userId}`;
+
+        appendNotificationToBatch(
+          transaction,
+          {
+            type: "forum_vote",
+            recipientId: targetData.authorId,
+            actorId: userId,
+            targetId,
+            parentId,
+          },
+          notificationId
+        );
+      }
 
       return {
         value: nextVote,

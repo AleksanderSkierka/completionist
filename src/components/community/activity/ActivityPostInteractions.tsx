@@ -18,19 +18,25 @@ import "../../../styles/activity-comments.css";
 interface ActivityPostInteractionsProps {
   authorId: string;
   date: string;
+  instanceId: string;
+  focusCommentId?: string;
 }
 
 export default function ActivityPostInteractions({
   authorId,
   date,
+  instanceId,
+  focusCommentId,
 }: ActivityPostInteractionsProps) {
   const [expanded, setExpanded] =
-    useState(false);
+    useState(Boolean(focusCommentId));
 
   const comments = useActivityComments(
     authorId,
     date,
-    expanded
+  instanceId,
+    expanded,
+    focusCommentId
   );
 
   return (
@@ -39,6 +45,7 @@ export default function ActivityPostInteractions({
         <ActivityReactions
           authorId={authorId}
           date={date}
+          instanceId={instanceId}
         />
 
         <button
@@ -76,6 +83,7 @@ export default function ActivityPostInteractions({
         <ActivityComments
           authorId={authorId}
           comments={comments.comments}
+          focusCommentId={focusCommentId}
           authors={comments.authors}
           count={comments.count}
           loading={comments.loading}

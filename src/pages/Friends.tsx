@@ -1,7 +1,10 @@
 import {
   useState,
   useMemo,
+  useEffect,
 } from "react";
+
+import { useLocation } from "react-router-dom";
 
 import type {
   FormEvent,
@@ -66,8 +69,23 @@ export default function Friends() {
     clearError,
   } = useFriends();
 
+  const location = useLocation();
+
   const [tab, setTab] =
     useState<FriendsTab>("friends");
+
+  useEffect(() => {
+    const requestedTab =
+      new URLSearchParams(location.search).get("tab");
+
+    if (
+      requestedTab === "friends" ||
+      requestedTab === "incoming" ||
+      requestedTab === "outgoing"
+    ) {
+      setTab(requestedTab);
+    }
+  }, [location.search, location.key]);
 
   const [friendCode, setFriendCode] =
     useState("");

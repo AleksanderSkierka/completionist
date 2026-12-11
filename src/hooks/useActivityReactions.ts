@@ -19,7 +19,8 @@ import type {
 
 export function useActivityReactions(
   authorId: string,
-  date: string
+  date: string,
+  instanceId: string
 ) {
   const { user } = useAuth();
 
@@ -64,6 +65,7 @@ export function useActivityReactions(
           await readActivityReactions(
             authorId,
             date,
+            instanceId,
             userId
           );
 
@@ -117,6 +119,7 @@ export function useActivityReactions(
   }, [
     authorId,
     date,
+    instanceId,
     userId,
     revision,
   ]);
@@ -178,6 +181,7 @@ export function useActivityReactions(
       await toggleActivityReaction(
         authorId,
         date,
+        instanceId,
         userId,
         reaction
       );

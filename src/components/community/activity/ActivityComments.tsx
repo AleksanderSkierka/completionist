@@ -1,3 +1,4 @@
+import FocusedComment from "./FocusedComment";
 import { useState } from "react";
 
 import {
@@ -26,6 +27,7 @@ import {
 interface ActivityCommentsProps {
   authorId: string;
   comments: ActivityComment[];
+  focusCommentId?: string;
   authors: Record<string, CommentAuthor>;
   count: number;
   loading: boolean;
@@ -99,6 +101,7 @@ function formatDate(
 export default function ActivityComments({
   authorId,
   comments,
+  focusCommentId,
   authors,
   count,
   loading,
@@ -218,6 +221,17 @@ export default function ActivityComments({
         </div>
       )}
 
+      {!loading &&
+        !error &&
+        focusCommentId &&
+        !comments.some(
+          comment => comment.id === focusCommentId
+        ) && (
+          <p className="feed-comments-empty">
+            Komentarz z powiadomienia jest już niedostępny.
+          </p>
+        )}
+
       {loading ? (
         <p className="feed-comments-empty">
           Ładowanie komentarzy...
@@ -263,6 +277,10 @@ export default function ActivityComments({
                   className="feed-comment"
                   key={comment.id}
                 >
+                  {comment.id === focusCommentId && (
+                    <FocusedComment />
+                  )}
+
                   <CommentAvatar
                     avatar={author?.avatar ?? ""}
                   />

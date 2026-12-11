@@ -30,6 +30,7 @@ interface ActivityPostCardProps {
   post: DailyActivityPost;
   authorName: string;
   authorAvatar: string;
+  focusCommentId?: string;
   isOwnPost: boolean;
 }
 
@@ -201,6 +202,7 @@ export default function ActivityPostCard({
   authorName,
   authorAvatar,
   isOwnPost,
+  focusCommentId,
 }: ActivityPostCardProps) {
   const { settings } = useSettings();
 
@@ -281,11 +283,13 @@ export default function ActivityPostCard({
           </span>
         </footer>
       )}
-      <ActivityPostInteractions
-        key={`${post.authorId}:${post.date}`}
+      {post.instanceId ? <ActivityPostInteractions
+        key={`${post.authorId}:${post.date}:${post.instanceId}`}
+        instanceId={post.instanceId}
         authorId={post.authorId}
         date={post.date}
-      />
+        focusCommentId={focusCommentId}
+      /> : <p>Interakcje dostępne po synchronizacji aktywności.</p>}
     </article>
   );
 }

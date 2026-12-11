@@ -10,6 +10,7 @@ import { useAuth } from "../context/AuthContext";
 import {
   COMMENT_PAGE_SIZE,
   readActivityComments,
+  readActivityComment,
   readActivityCommentCount,
   readCommentAuthor,
   createActivityComment,
@@ -32,7 +33,9 @@ interface CommentsState {
 export function useActivityComments(
   authorId: string,
   date: string,
-  expanded: boolean
+  instanceId: string,
+  expanded: boolean,
+  focusCommentId?: string
 ) {
   const { user } = useAuth();
 
@@ -87,7 +90,8 @@ export function useActivityComments(
         const count =
           await readActivityCommentCount(
             authorId,
-            date
+            date,
+            instanceId
           );
 
         if (!active) {
@@ -110,8 +114,35 @@ export function useActivityComments(
           await readActivityComments(
             authorId,
             date,
+            instanceId,
             pageSize
           );
+
+        if (
+          focusCommentId &&
+          !comments.some(
+            comment => comment.id === focusCommentId
+          )
+        ) {
+          const focusedComment =
+            await readActivityComment(
+              authorId,
+              date,
+              instanceId,
+              focusCommentId
+            );
+
+          if (!active) return;
+
+          if (focusedComment) {
+            comments.push(focusedComment);
+
+            comments.sort((a, b) =>
+              (a.createdAt?.toMillis() ?? 0) -
+              (b.createdAt?.toMillis() ?? 0)
+            );
+          }
+        }
 
         const authorIds = [
           ...new Set(
@@ -206,11 +237,11 @@ export function useActivityComments(
   }, [
     authorId,
     date,
+    instanceId,
     expanded,
     pageSize,
     revision,
-    userId,
-  ]);
+    userId, focusCommentId]);
 
   async function runAction(
     action: () => Promise<unknown>
@@ -254,6 +285,7 @@ export function useActivityComments(
       createActivityComment(
         authorId,
         date,
+        instanceId,
         userId,
         text,
         replyTo
@@ -269,6 +301,7 @@ export function useActivityComments(
       editActivityComment(
         authorId,
         date,
+        instanceId,
         commentId,
         text
       )
@@ -282,6 +315,7 @@ export function useActivityComments(
       deleteActivityComment(
         authorId,
         date,
+        instanceId,
         commentId
       )
     );

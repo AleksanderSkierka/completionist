@@ -40,11 +40,13 @@ const REACTIONS: {
 interface ActivityReactionsProps {
   authorId: string;
   date: string;
+  instanceId: string;
 }
 
 export default function ActivityReactions({
   authorId,
   date,
+  instanceId,
 }: ActivityReactionsProps) {
   const {
     summary,
@@ -55,7 +57,8 @@ export default function ActivityReactions({
     refresh,
   } = useActivityReactions(
     authorId,
-    date
+    date,
+    instanceId
   );
 
   return (

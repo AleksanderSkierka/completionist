@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  getDocFromServer,
   getDocsFromServer,
   limit,
   orderBy,
@@ -122,6 +123,7 @@ export async function syncDailyActivity(
         // kluczy w obiektach.
 
         if (
+          typeof previous.instanceId === "string" &&
           stableSerialize(previousInput) ===
           stableSerialize(activity)
         ) {
@@ -130,6 +132,7 @@ export async function syncDailyActivity(
 
         transaction.set(reference, {
           ...activity,
+          instanceId: previous.instanceId ?? doc(collection(database, "activityPosts")).id,
           createdAt: previous.createdAt,
           updatedAt: serverTimestamp(),
         });
@@ -139,6 +142,7 @@ export async function syncDailyActivity(
 
       transaction.set(reference, {
         ...activity,
+        instanceId: doc(collection(database, "activityPosts")).id,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -220,4 +224,22 @@ export async function readUserActivityPosts(
       ),
     } as DailyActivityPost)
   );
+}
+
+export async function readActivityPost(
+  authorId: string,
+  date: string
+): Promise<DailyActivityPost | null> {
+  const snapshot = await getDocFromServer(
+    activityRef(authorId, date)
+  );
+
+  if (!snapshot.exists()) {
+    return null;
+  }
+
+  return {
+    ...snapshot.data(),
+    id: getActivityPostId(authorId, date),
+  } as DailyActivityPost;
 }

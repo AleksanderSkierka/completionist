@@ -728,6 +728,7 @@ match /activityPosts/{userId}/days/{date} {
 
   function validDailyPost(data) {
     return data.keys().hasAll([
+      'instanceId',
       'authorId',
       'date',
       'achievementCount',
@@ -738,6 +739,7 @@ match /activityPosts/{userId}/days/{date} {
     ]) &&
 
     data.keys().hasOnly([
+      'instanceId',
       'authorId',
       'date',
       'achievementCount',
@@ -747,6 +749,8 @@ match /activityPosts/{userId}/days/{date} {
       'updatedAt'
     ]) &&
 
+    data.instanceId is string &&
+    data.instanceId.matches('^[A-Za-z0-9]{20}$') &&
     data.authorId == userId &&
     data.date == date &&
 
@@ -781,7 +785,8 @@ match /activityPosts/{userId}/days/{date} {
     isOwner(userId) &&
     validDailyPost(request.resource.data) &&
     request.resource.data.createdAt ==
-      resource.data.createdAt;
+      resource.data.createdAt &&
+    (!('instanceId' in resource.data) || request.resource.data.instanceId == resource.data.instanceId);
 
   allow delete: if isOwner(userId);
 }
@@ -790,7 +795,7 @@ match /activityPosts/{userId}/days/{date} {
 // COMMUNITY ACTIVITY REACTIONS
 // =========================================
 
-match /activityPosts/{authorId}/days/{date}/reactions/{userId} {
+match /activityPosts/{authorId}/days/{date}/instances/{instanceId}/reactions/{userId} {
 
   function canAccessPost() {
     return signedIn() &&
@@ -799,6 +804,7 @@ match /activityPosts/{authorId}/days/{date}/reactions/{userId} {
         /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)
       ) &&
 
+      get(/databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)).data.instanceId == instanceId &&
       canViewSocialSection(
         authorId, 'activity'
       ) &&
@@ -844,14 +850,14 @@ match /activityPosts/{authorId}/days/{date}/reactions/{userId} {
     canAccessPost() &&
     validReaction(request.resource.data);
 
-  allow delete: if isOwner(userId);
+  allow delete: if isOwner(userId) && canAccessPost();
 }
 
 // =========================================
 // COMMUNITY ACTIVITY COMMENTS
 // =========================================
 
-match /activityPosts/{authorId}/days/{date}/comments/{commentId} {
+match /activityPosts/{authorId}/days/{date}/instances/{instanceId}/comments/{commentId} {
 
   function canAccessPost() {
     return signedIn() &&
@@ -860,6 +866,7 @@ match /activityPosts/{authorId}/days/{date}/comments/{commentId} {
         /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)
       ) &&
 
+      get(/databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)).data.instanceId == instanceId &&
       canViewSocialSection(authorId, 'activity') &&
       canViewSocialSection(authorId, 'library') &&
       canViewSocialSection(authorId, 'achievements');
@@ -908,7 +915,7 @@ match /activityPosts/{authorId}/days/{date}/comments/{commentId} {
       (
         data.replyTo != commentId &&
         exists(
-          /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)/comments/$(data.replyTo)
+          /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)/instances/$(instanceId)/comments/$(data.replyTo)
         )
       );
   }
@@ -937,8 +944,8 @@ match /activityPosts/{authorId}/days/{date}/comments/{commentId} {
       ]);
 
   allow delete: if
-    isOwner(resource.data.userId) ||
-    isOwner(authorId);
+    canAccessPost() && (isOwner(resource.data.userId) ||
+    isOwner(authorId));
 }
 
 // =========================================
@@ -1774,6 +1781,434 @@ match /conversations/{conversationId} {
     // =========================================
     // DENY ALL OTHER ACCESS
     // =========================================
+
+
+    // =========================================
+    // COMMUNITY NOTIFICATIONS
+    // =========================================
+
+    function isValidNotificationCreate(recipientId) {
+      let data = request.resource.data;
+
+      return request.auth != null &&
+        data.keys().hasAll([
+          'type',
+          'actorId',
+          'targetId',
+          'parentId',
+          'createdAt',
+          'readAt'
+        ]) &&
+        data.keys().hasOnly([
+          'type',
+          'actorId',
+          'targetId',
+          'parentId',
+          'createdAt',
+          'readAt'
+        ]) &&
+        data.actorId == request.auth.uid &&
+        data.actorId != recipientId &&
+        data.type in [
+          'friend_request',
+          'friend_accepted',
+          'activity_reaction',
+          'activity_comment',
+          'activity_reply',
+          'forum_reply',
+          'forum_vote'
+        ] &&
+        data.targetId is string &&
+        data.targetId.size() > 0 &&
+        data.targetId.size() <= 1500 &&
+        !data.targetId.matches('.*[/].*') &&
+        (
+          data.parentId == null ||
+          (
+            data.parentId is string &&
+            data.parentId.size() > 0 &&
+            data.parentId.size() <= 1500 &&
+            (
+              (
+                data.type in [
+                  'activity_comment',
+                  'activity_reply'
+                ] &&
+                data.parentId.matches(
+                  '^[^/]+/[0-9]{4}-[0-9]{2}-[0-9]{2}/[A-Za-z0-9]{20}$'
+                )
+              ) ||
+              (
+                !(data.type in [
+                  'activity_comment',
+                  'activity_reply'
+                ]) &&
+                !data.parentId.matches('.*[/].*')
+              )
+            )
+          )
+        ) &&
+        data.createdAt == request.time &&
+        data.readAt == null;
+    }
+
+    function validFriendRequestNotification(
+      recipientId,
+      notificationId
+    ) {
+      let data = request.resource.data;
+
+      let relationPath =
+        /databases/$(database)/documents/friendships/$(data.targetId);
+
+      return data.type == 'friend_request' &&
+        data.parentId == null &&
+        notificationId ==
+          'friend_request_' + data.targetId &&
+        !exists(relationPath) &&
+        existsAfter(relationPath) &&
+        getAfter(relationPath).data.senderId ==
+          request.auth.uid &&
+        getAfter(relationPath).data.receiverId ==
+          recipientId &&
+        getAfter(relationPath).data.status ==
+          'pending' &&
+        getAfter(relationPath).data.createdAt ==
+          request.time &&
+        getAfter(relationPath).data.updatedAt ==
+          request.time;
+    }
+
+    function validFriendAcceptedNotification(
+      recipientId,
+      notificationId
+    ) {
+      let data = request.resource.data;
+
+      let relationPath =
+        /databases/$(database)/documents/friendships/$(data.targetId);
+
+      return data.type == 'friend_accepted' &&
+        data.parentId == null &&
+        notificationId ==
+          'friend_accepted_' + data.targetId &&
+        exists(relationPath) &&
+        existsAfter(relationPath) &&
+        get(relationPath).data.status ==
+          'pending' &&
+        getAfter(relationPath).data.status ==
+          'accepted' &&
+        get(relationPath).data.receiverId ==
+          request.auth.uid &&
+        getAfter(relationPath).data.receiverId ==
+          request.auth.uid &&
+        get(relationPath).data.senderId ==
+          recipientId &&
+        getAfter(relationPath).data.senderId ==
+          recipientId &&
+        getAfter(relationPath).data.updatedAt ==
+          request.time;
+    }
+
+    function validActivityReactionNotification(
+      recipientId,
+      notificationId
+    ) {
+      let data = request.resource.data;
+
+      let reactionPath =
+        /databases/$(database)/documents/activityPosts/$(recipientId)/days/$(data.targetId)/instances/$(data.parentId)/reactions/$(request.auth.uid);
+
+      return data.type == 'activity_reaction' &&
+        data.parentId is string &&
+        data.parentId.matches('^[A-Za-z0-9]{20}$') &&
+        notificationId ==
+          'activity_reaction_' +
+          data.targetId + '_' + data.parentId + '_' +
+          request.auth.uid &&
+        !exists(reactionPath) &&
+        existsAfter(reactionPath) &&
+        getAfter(reactionPath).data.userId ==
+          request.auth.uid &&
+        getAfter(reactionPath).data.type in [
+          'like',
+          'fire',
+          'trophy',
+          'heart'
+        ] &&
+        getAfter(reactionPath).data.updatedAt ==
+          request.time;
+    }
+
+    function validActivityCommentNotification(
+      recipientId,
+      notificationId
+    ) {
+      let data = request.resource.data;
+      let context = data.parentId.split('/');
+      let authorId = context[0];
+      let date = context[1];
+      let instanceId = context[2];
+
+      let commentPath =
+        /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)/instances/$(instanceId)/comments/$(data.targetId);
+
+      return data.type == 'activity_comment' &&
+        recipientId == authorId &&
+        notificationId ==
+          'activity_comment_' + data.targetId &&
+        !exists(commentPath) &&
+        existsAfter(commentPath) &&
+        getAfter(commentPath).data.userId ==
+          request.auth.uid &&
+        getAfter(commentPath).data.replyTo == null &&
+        getAfter(commentPath).data.createdAt ==
+          request.time;
+    }
+
+    function validActivityReplyRecipient(
+      authorId,
+      date,
+      instanceId,
+      replyTo,
+      recipientId
+    ) {
+      let parentPath =
+        /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)/instances/$(instanceId)/comments/$(replyTo);
+
+      return exists(parentPath) &&
+        get(parentPath).data.userId == recipientId;
+    }
+
+    function validActivityReplyNotification(
+      recipientId,
+      notificationId
+    ) {
+      let data = request.resource.data;
+      let context = data.parentId.split('/');
+      let authorId = context[0];
+      let date = context[1];
+      let instanceId = context[2];
+
+      let commentPath =
+        /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)/instances/$(instanceId)/comments/$(data.targetId);
+
+      return data.type == 'activity_reply' &&
+        notificationId ==
+          'activity_reply_' + data.targetId &&
+        !exists(commentPath) &&
+        existsAfter(commentPath) &&
+        getAfter(commentPath).data.userId ==
+          request.auth.uid &&
+        getAfter(commentPath).data.createdAt ==
+          request.time &&
+        getAfter(commentPath).data.replyTo is string &&
+        validActivityReplyRecipient(
+          authorId,
+          date,
+          instanceId,
+          getAfter(commentPath).data.replyTo,
+          recipientId
+        );
+    }
+
+    function validForumReplyNotification(
+      recipientId,
+      notificationId
+    ) {
+      let data = request.resource.data;
+
+      let topicPath =
+        /databases/$(database)/documents/forumTopics/$(data.parentId);
+
+      let replyPath =
+        /databases/$(database)/documents/forumTopics/$(data.parentId)/replies/$(data.targetId);
+
+      return data.type == 'forum_reply' &&
+        data.parentId is string &&
+        notificationId ==
+          'forum_reply_' + data.targetId &&
+        !exists(replyPath) &&
+        existsAfter(replyPath) &&
+        getAfter(replyPath).data.authorId ==
+          request.auth.uid &&
+        getAfter(replyPath).data.createdAt ==
+          request.time &&
+        getAfter(replyPath).data.deleted == false &&
+        (
+          (
+            getAfter(replyPath).data.replyTo == null &&
+            exists(topicPath) &&
+            get(topicPath).data.authorId ==
+              recipientId &&
+            get(topicPath).data.deleted == false
+          ) ||
+          (
+            getAfter(replyPath).data.replyTo is string &&
+            validForumNotificationReplyRecipient(
+              data.parentId,
+              getAfter(replyPath).data.replyTo,
+              recipientId
+            )
+          )
+        );
+    }
+
+    function validForumNotificationReplyRecipient(
+      topicId,
+      replyId,
+      recipientId
+    ) {
+      let parentPath =
+        /databases/$(database)/documents/forumTopics/$(topicId)/replies/$(replyId);
+
+      return exists(parentPath) &&
+        get(parentPath).data.authorId == recipientId &&
+        get(parentPath).data.deleted == false;
+    }
+
+    function validForumPositiveVoteNotification(
+      targetPath,
+      votePath,
+      recipientId
+    ) {
+      return exists(targetPath) &&
+        get(targetPath).data.authorId ==
+          recipientId &&
+        get(targetPath).data.deleted == false &&
+        forumVoteValueBefore(votePath) != 1 &&
+        forumVoteValueAfter(votePath) == 1 &&
+        getAfter(votePath).data.updatedAt ==
+          request.time;
+    }
+
+    function validForumVoteNotification(
+      recipientId,
+      notificationId
+    ) {
+      let data = request.resource.data;
+
+      return data.type == 'forum_vote' &&
+        (
+          (
+            data.parentId == null &&
+            notificationId ==
+              'forum_vote_topic_' +
+              data.targetId + '_' +
+              request.auth.uid &&
+            validForumPositiveVoteNotification(
+              /databases/$(database)/documents/forumTopics/$(data.targetId),
+              /databases/$(database)/documents/forumTopics/$(data.targetId)/votes/$(request.auth.uid),
+              recipientId
+            )
+          ) ||
+          (
+            data.parentId is string &&
+            notificationId ==
+              'forum_vote_reply_' +
+              data.parentId + '_' +
+              data.targetId + '_' +
+              request.auth.uid &&
+            validForumPositiveVoteNotification(
+              /databases/$(database)/documents/forumTopics/$(data.parentId)/replies/$(data.targetId),
+              /databases/$(database)/documents/forumTopics/$(data.parentId)/replies/$(data.targetId)/votes/$(request.auth.uid),
+              recipientId
+            )
+          )
+        );
+    }
+
+    match /communityNotifications/{recipientId} {
+
+      allow read, write: if false;
+
+      match /items/{notificationId} {
+
+        allow get, list: if isOwner(recipientId);
+
+        allow create: if
+          isValidNotificationCreate(recipientId) &&
+          (
+            validFriendRequestNotification(
+              recipientId,
+              notificationId
+            ) ||
+            validFriendAcceptedNotification(
+              recipientId,
+              notificationId
+            ) ||
+            validActivityReactionNotification(
+              recipientId,
+              notificationId
+            ) ||
+            validForumVoteNotification(
+              recipientId,
+              notificationId
+            ) ||
+            (
+              request.resource.data.type ==
+                'forum_reply' &&
+              request.resource.data.parentId is string &&
+              validForumReplyNotification(
+                recipientId,
+                notificationId
+              )
+            ) ||
+            (
+              request.resource.data.type ==
+                'activity_comment' &&
+              request.resource.data.parentId is string &&
+              validActivityCommentNotification(
+                recipientId,
+                notificationId
+              )
+            ) ||
+            (
+              request.resource.data.type ==
+                'activity_reply' &&
+              request.resource.data.parentId is string &&
+              validActivityReplyNotification(
+                recipientId,
+                notificationId
+              )
+            )
+          );
+
+        allow update: if
+          (
+            isOwner(recipientId) &&
+            request.resource.data
+              .diff(resource.data)
+              .affectedKeys()
+              .hasOnly(['readAt']) &&
+            request.resource.data.readAt ==
+              request.time
+          ) ||
+          (
+            isValidNotificationCreate(recipientId) &&
+            (
+              validFriendRequestNotification(
+                recipientId,
+                notificationId
+              ) ||
+              validFriendAcceptedNotification(
+                recipientId,
+                notificationId
+              ) ||
+            validActivityReactionNotification(
+              recipientId,
+              notificationId
+            ) ||
+            validForumVoteNotification(
+              recipientId,
+              notificationId
+            )
+            )
+          );
+
+        allow delete: if isOwner(recipientId);
+      }
+    }
 
     match /{document=**} {
       allow read, write: if false;

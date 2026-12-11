@@ -22,6 +22,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 
 import SidebarScore from "./score/SidebarScore";
+import NotificationBell from "./community/notifications/NotificationBell";
 
 const navigation = [
   {
@@ -260,12 +261,16 @@ export default function Layout() {
             Twoje centrum osiągnięć
           </span>
 
-          <div className="connection-status">
-            <span className="status-dot" />
+          <div className="topbar-actions">
+            <NotificationBell />
 
-            {demoMode
-              ? "Tryb lokalny"
-              : "Zalogowano"}
+            <div className="connection-status">
+              <span className="status-dot" />
+
+              {demoMode
+                ? "Tryb lokalny"
+                : "Zalogowano"}
+            </div>
           </div>
         </header>
 

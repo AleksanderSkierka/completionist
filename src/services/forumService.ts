@@ -3,6 +3,8 @@ import {
   collection,
   doc,
   getDocsFromServer,
+  getDocFromServer,
+  writeBatch,
   limit,
   onSnapshot,
   orderBy,
@@ -18,6 +20,11 @@ import type {
 } from "firebase/firestore";
 
 import { db } from "../lib/firebase";
+
+import {
+  appendNotificationToBatch,
+} from "./communityNotificationService";
+
 import type { MessageAttachment } from "../types/messenger";
 
 import {
@@ -408,21 +415,64 @@ export async function createForumReply(
 ): Promise<string> {
   const value = validateForumReply(content);
 
-  const reference = await addDoc(
-    repliesCollection(topicId),
-    {
-      authorId,
-      content: value,
-      replyTo,
-      attachment,
-
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-
-      edited: false,
-      deleted: false,
-    }
+  const reference = doc(
+    repliesCollection(topicId)
   );
+
+  const recipientSnapshot = await getDocFromServer(
+    replyTo
+      ? replyReference(topicId, replyTo)
+      : topicReference(topicId)
+  );
+
+  if (
+    !recipientSnapshot.exists() ||
+    recipientSnapshot.data().deleted
+  ) {
+    throw new Error(
+      "Wpis, na który odpowiadasz, został usunięty."
+    );
+  }
+
+  const recipientId =
+    recipientSnapshot.data().authorId;
+
+  if (typeof recipientId !== "string") {
+    throw new Error(
+      "Nie udało się ustalić autora wpisu."
+    );
+  }
+
+  const batch = writeBatch(getDatabase());
+
+  batch.set(reference, {
+    authorId,
+    content: value,
+    replyTo,
+    attachment,
+
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+
+    edited: false,
+    deleted: false,
+  });
+
+  if (recipientId !== authorId) {
+    appendNotificationToBatch(
+      batch,
+      {
+        type: "forum_reply",
+        recipientId,
+        actorId: authorId,
+        targetId: reference.id,
+        parentId: topicId,
+      },
+      `forum_reply_${reference.id}`
+    );
+  }
+
+  await batch.commit();
 
   return reference.id;
 }

@@ -8,6 +8,11 @@ import {
 
 import { db } from "../lib/firebase";
 
+import {
+  appendNotificationToBatch,
+} from "./communityNotificationService";
+
+
 import type {
   ActivityReaction,
   ActivityReactionDocument,
@@ -27,7 +32,8 @@ function getDatabase() {
 
 function reactionsCollection(
   authorId: string,
-  date: string
+  date: string,
+  instanceId: string
 ) {
   return collection(
     getDatabase(),
@@ -35,6 +41,8 @@ function reactionsCollection(
     authorId,
     "days",
     date,
+    "instances",
+    instanceId,
     "reactions"
   );
 }
@@ -42,10 +50,11 @@ function reactionsCollection(
 function reactionRef(
   authorId: string,
   date: string,
+  instanceId: string,
   userId: string
 ) {
   return doc(
-    reactionsCollection(authorId, date),
+    reactionsCollection(authorId, date, instanceId),
     userId
   );
 }
@@ -82,10 +91,11 @@ export function createEmptyReactionSummary():
 export async function readActivityReactions(
   authorId: string,
   date: string,
+  instanceId: string,
   currentUserId: string
 ): Promise<ActivityReactionSummary> {
   const snapshot = await getDocsFromServer(
-    reactionsCollection(authorId, date)
+    reactionsCollection(authorId, date, instanceId)
   );
 
   const counts: ActivityReactionCounts = {
@@ -130,6 +140,7 @@ export async function readActivityReactions(
 export async function toggleActivityReaction(
   authorId: string,
   date: string,
+  instanceId: string,
   userId: string,
   reaction: ActivityReaction
 ): Promise<void> {
@@ -144,6 +155,7 @@ export async function toggleActivityReaction(
   const reference = reactionRef(
     authorId,
     date,
+    instanceId,
     userId
   );
 
@@ -171,6 +183,27 @@ export async function toggleActivityReaction(
         type: reaction,
         updatedAt: serverTimestamp(),
       });
+
+      // Powiadomienie tylko o nowej reakcji.
+      // Zmiana rodzaju reakcji nie generuje
+      // kolejnego powiadomienia.
+
+      if (
+        !snapshot.exists() &&
+        authorId !== userId
+      ) {
+        appendNotificationToBatch(
+          transaction,
+          {
+            type: "activity_reaction",
+            recipientId: authorId,
+            actorId: userId,
+            targetId: date,
+            parentId: instanceId,
+          },
+          `activity_reaction_${date}_${instanceId}_${userId}`
+        );
+      }
     }
   );
 }
