@@ -706,3 +706,131 @@ a.feed-game-title:hover {
     height: 40px;
   }
 }
+
+/* =========================================
+   ACTIVITY INTERACTIONS
+   ========================================= */
+
+.feed-post-interactions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-top: 12px;
+  padding-top: 10px;
+
+  border-top: 1px solid var(--border);
+}
+
+.feed-reactions {
+  min-width: 0;
+}
+
+.feed-reaction-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.feed-reaction-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  min-width: 36px;
+  min-height: 32px;
+
+  padding: 5px 9px;
+
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  color: var(--muted);
+  font: inherit;
+
+  cursor: pointer;
+
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.feed-reaction-button:not(:disabled):hover {
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+  transform: translateY(-1px);
+}
+
+.feed-reaction-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.feed-reaction-button.feed-reaction-selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.feed-reaction-button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.feed-reaction-emoji {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.feed-reaction-count {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.feed-reaction-error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  margin-top: 8px;
+
+  color: var(--danger);
+  font-size: 11px;
+}
+
+.feed-reaction-error button {
+  padding: 0;
+
+  background: transparent;
+  border: none;
+
+  color: var(--accent);
+  font: inherit;
+
+  cursor: pointer;
+}
+
+/* Compact mode */
+
+[data-compact="true"] .feed-post-interactions {
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+[data-compact="true"] .feed-reaction-button {
+  min-width: 30px;
+  min-height: 28px;
+  padding: 4px 7px;
+}
+
+[data-compact="true"] .feed-reaction-emoji {
+  font-size: 13px;
+}

@@ -46,4 +46,21 @@ export type ActivityReaction =
   | "like"
   | "fire"
   | "trophy"
-  | "congratulations";
+  | "heart";
+
+export interface ActivityReactionDocument {
+  userId: string;
+  type: ActivityReaction;
+  updatedAt: Timestamp | null;
+}
+
+export type ActivityReactionCounts = Record<
+  ActivityReaction,
+  number
+>;
+
+export interface ActivityReactionSummary {
+  counts: ActivityReactionCounts;
+  total: number;
+  ownReaction: ActivityReaction | null;
+}
