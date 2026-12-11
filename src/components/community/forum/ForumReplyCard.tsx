@@ -10,9 +10,11 @@ import type {
 } from "../../../types/forum";
 
 import ForumAuthor from "./ForumAuthor";
+import ForumVoteButtons from "./ForumVoteButtons";
 import MessageAttachmentCard from "../messages/MessageAttachmentCard";
 
 interface ForumReplyCardProps {
+  topicId: string;
   reply: ForumReply;
   quotedReply?: ForumReply;
   own: boolean;
@@ -24,6 +26,7 @@ interface ForumReplyCardProps {
 }
 
 export default function ForumReplyCard({
+  topicId,
   reply,
   quotedReply,
   own,
@@ -115,6 +118,15 @@ export default function ForumReplyCard({
       )}
 
       <footer className="forum-reply-actions">
+        <ForumVoteButtons
+          key={reply.id}
+          topicId={topicId}
+          replyId={reply.id}
+          authorId={reply.authorId}
+          initialScore={reply.voteScore ?? 0}
+          disabled={busy || reply.deleted}
+        />
+
         <button
           type="button"
           disabled={busy}

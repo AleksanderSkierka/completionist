@@ -4,7 +4,7 @@ import {
   useState,
 } from "react";
 
-const REFRESH_INTERVAL = 60_000;
+const REFRESH_INTERVAL = 180_000;
 
 export function useSocialAccessRefresh() {
   const [revision, setRevision] = useState(0);
@@ -36,7 +36,7 @@ export function useSocialAccessRefresh() {
 
     function handleVisibilityChange() {
       if (document.visibilityState === "visible") {
-        revalidate(true);
+        revalidate();
       }
     }
 

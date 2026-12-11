@@ -16,6 +16,7 @@ export interface ForumCategoryDefinition {
 }
 
 export interface ForumTopicDocument {
+  voteScore?: number;
   attachment?: MessageAttachment | null;
   authorId: string;
   category: ForumCategory;
@@ -34,6 +35,7 @@ export interface ForumTopic extends ForumTopicDocument {
 }
 
 export interface ForumReplyDocument {
+  voteScore?: number;
   attachment?: MessageAttachment | null;
   authorId: string;
   content: string;

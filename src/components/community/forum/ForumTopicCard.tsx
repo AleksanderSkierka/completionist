@@ -15,6 +15,7 @@ import type {
 } from "../../../types/forum";
 
 import ForumAuthor from "./ForumAuthor";
+import ForumVoteButtons from "./ForumVoteButtons";
 
 interface ForumTopicCardProps {
   topic: ForumTopic;
@@ -71,6 +72,14 @@ export default function ForumTopicCard({
       </button>
 
       <div className="forum-topic-footer">
+        <ForumVoteButtons
+          key={topic.id}
+          topicId={topic.id}
+          authorId={topic.authorId}
+          initialScore={topic.voteScore ?? 0}
+          disabled={topic.deleted}
+        />
+
         <ForumAuthor userId={topic.authorId} />
 
         <span className="forum-category-label">

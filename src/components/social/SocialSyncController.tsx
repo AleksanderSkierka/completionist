@@ -1,4 +1,9 @@
 import {
+  getFirestoreRetryDelay,
+  getFirestoreCooldown,
+} from "../../utils/firestoreRetry";
+
+import {
   useEffect,
   useMemo,
   useRef,
@@ -16,7 +21,6 @@ import {
 } from "../../services/socialService";
 
 const SYNC_DELAY = 2000;
-const RETRY_DELAY = 15000;
 
 export default function SocialSyncController() {
   const { user } = useAuth();
@@ -59,6 +63,7 @@ export default function SocialSyncController() {
     }
 
     let active = true;
+    let retryAttempt = 0;
 
     let timeout: ReturnType<
       typeof setTimeout
@@ -78,6 +83,16 @@ export default function SocialSyncController() {
             return;
           }
 
+          const cooldown = getFirestoreCooldown();
+
+          if (cooldown > 0) {
+            timeout = setTimeout(
+              synchronize,
+              cooldown
+            );
+            return;
+          }
+
           try {
             await syncSocialStatistics(
               userId,
@@ -93,10 +108,20 @@ export default function SocialSyncController() {
               error
             );
 
-            timeout = setTimeout(
-              synchronize,
-              RETRY_DELAY
-            );
+            retryAttempt++;
+
+            const retryDelay =
+              getFirestoreRetryDelay(
+                error,
+                retryAttempt
+              );
+
+            if (retryDelay !== null) {
+              timeout = setTimeout(
+                synchronize,
+                retryDelay
+              );
+            }
           }
         });
     }

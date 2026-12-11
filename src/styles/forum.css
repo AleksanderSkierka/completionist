@@ -1113,3 +1113,128 @@
     font-size: 12px;
   }
 }
+
+/* =========================================
+   FORUM VOTING
+   ========================================= */
+
+.forum-vote-container {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.forum-vote-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+
+  padding: 3px;
+
+  background: var(--input-background);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.forum-vote-buttons .forum-vote-button {
+  display: grid;
+  place-items: center;
+
+  width: 28px;
+  height: 28px;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+
+  color: var(--muted);
+  cursor: pointer;
+
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.forum-vote-buttons .forum-vote-up:hover:not(:disabled),
+.forum-vote-buttons .forum-vote-up.active {
+  color: var(--success);
+  background: color-mix(
+    in srgb,
+    var(--success) 15%,
+    transparent
+  );
+}
+
+.forum-vote-buttons .forum-vote-down:hover:not(:disabled),
+.forum-vote-buttons .forum-vote-down.active {
+  color: var(--danger);
+  background: color-mix(
+    in srgb,
+    var(--danger) 15%,
+    transparent
+  );
+}
+
+.forum-vote-buttons .forum-vote-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.forum-vote-buttons .forum-vote-button.active:disabled {
+  opacity: 0.8;
+}
+
+.forum-vote-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.forum-vote-score {
+  min-width: 22px;
+  padding: 0 3px;
+
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.forum-vote-score.positive {
+  color: var(--success);
+}
+
+.forum-vote-score.negative {
+  color: var(--danger);
+}
+
+.forum-vote-error {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  color: var(--danger);
+  font-size: 10px;
+}
+
+.forum-reply-actions {
+  align-items: center;
+}
+
+.forum-reply-actions > .forum-vote-container {
+  margin-right: auto;
+}
+
+@media (max-width: 600px) {
+  .forum-vote-buttons .forum-vote-button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .forum-vote-score {
+    font-size: 12px;
+  }
+}

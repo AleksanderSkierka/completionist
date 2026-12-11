@@ -45,6 +45,7 @@ import type {
 } from "../../../types/forum";
 
 import ForumAuthor from "./ForumAuthor";
+import ForumVoteButtons from "./ForumVoteButtons";
 import ForumReplyCard from "./ForumReplyCard";
 import ForumAttachmentPicker from "./ForumAttachmentPicker";
 import MessageAttachmentCard from "../messages/MessageAttachmentCard";
@@ -357,6 +358,15 @@ export default function ForumDiscussion({
             </div>
 
             <div className="forum-discussion-meta">
+              <ForumVoteButtons
+                key={topic.id}
+                topicId={topic.id}
+                authorId={topic.authorId}
+                initialScore={topic.voteScore ?? 0}
+                liveParentScore
+                disabled={busy || deleting}
+              />
+
               <ForumAuthor userId={topic.authorId} />
 
               {topic.edited && (
@@ -434,6 +444,7 @@ export default function ForumDiscussion({
               {replies.map(reply => (
                 <ForumReplyCard
                   key={reply.id}
+                  topicId={topicId}
                   reply={reply}
                   quotedReply={
                     reply.replyTo

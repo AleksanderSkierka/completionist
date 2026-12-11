@@ -1,4 +1,9 @@
 import {
+  getFirestoreRetryDelay,
+  getFirestoreCooldown,
+} from "../../../utils/firestoreRetry";
+
+import {
   useEffect,
   useMemo,
   useRef,
@@ -27,7 +32,6 @@ import type {
 } from "../../../types/activityFeed";
 
 const SYNC_DELAY = 1500;
-const RETRY_DELAY = 30000;
 
 export default function ActivityFeedSyncController() {
   const { user } = useAuth();
@@ -155,6 +159,7 @@ function ActivityFeedSyncSession({
     };
 
     let active = true;
+    let retryAttempt = 0;
 
     let timeout: ReturnType<
       typeof setTimeout
@@ -179,6 +184,16 @@ function ActivityFeedSyncSession({
             return;
           }
 
+          const cooldown = getFirestoreCooldown();
+
+          if (cooldown > 0) {
+            timeout = setTimeout(
+              synchronize,
+              cooldown
+            );
+            return;
+          }
+
           try {
             await syncDailyActivity(
               userId,
@@ -198,10 +213,20 @@ function ActivityFeedSyncSession({
               syncError
             );
 
-            timeout = setTimeout(
-              synchronize,
-              RETRY_DELAY
-            );
+            retryAttempt++;
+
+            const retryDelay =
+              getFirestoreRetryDelay(
+                syncError,
+                retryAttempt
+              );
+
+            if (retryDelay !== null) {
+              timeout = setTimeout(
+                synchronize,
+                retryDelay
+              );
+            }
           }
         });
     }

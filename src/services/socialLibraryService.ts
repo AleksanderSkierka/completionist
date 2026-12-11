@@ -2,6 +2,8 @@ import {
   collection,
   doc,
   getDocsFromServer,
+  getDocFromServer,
+  runTransaction,
   writeBatch,
   serverTimestamp,
 } from "firebase/firestore";
@@ -12,6 +14,11 @@ import type {
 } from "firebase/firestore";
 
 import { db } from "../lib/firebase";
+
+import {
+  readSocialCache,
+  saveSocialCache,
+} from "./socialDocumentCacheService";
 
 import type {
   SocialDocument,
@@ -31,6 +38,30 @@ type SocialOperation =
     };
 
 const BATCH_SIZE = 400;
+
+function getRevisionReference(userId: string) {
+  return doc(
+    getDatabase(),
+    "users",
+    userId,
+    "syncMetadata",
+    "socialLibrary"
+  );
+}
+
+async function readRevision(
+  userId: string
+): Promise<string | null> {
+  const snapshot = await getDocFromServer(
+    getRevisionReference(userId)
+  );
+
+  const revision = snapshot.data()?.revision;
+
+  return typeof revision === "string"
+    ? revision
+    : null;
+}
 
 /* =========================================
    DATABASE
@@ -82,6 +113,19 @@ export async function loadSocialDocumentCache(
   userId: string
 ): Promise<SocialDocumentCache> {
   const database = getDatabase();
+
+  const revision = await readRevision(userId);
+
+  if (revision !== null) {
+    const persisted = await readSocialCache(
+      userId,
+      revision
+    );
+
+    if (persisted !== null) {
+      return persisted;
+    }
+  }
 
   const cache: SocialDocumentCache =
     new Map();
@@ -184,6 +228,51 @@ export async function loadSocialDocumentCache(
     }
   }
 
+  const currentRevision =
+    await readRevision(userId);
+
+  if (currentRevision !== revision) {
+    throw new Error(
+      "Biblioteka została zmieniona podczas synchronizacji."
+    );
+  }
+
+  let cacheRevision = revision;
+
+  if (cacheRevision === null) {
+    const database = getDatabase();
+    const reference = getRevisionReference(userId);
+    const initialRevision = crypto.randomUUID();
+
+    cacheRevision = await runTransaction(
+      database,
+      async transaction => {
+        const snapshot = await transaction.get(
+          reference
+        );
+
+        if (snapshot.exists()) {
+          throw new Error(
+            "Stan synchronizacji uległ zmianie."
+          );
+        }
+
+        transaction.set(reference, {
+          revision: initialRevision,
+          updatedAt: serverTimestamp(),
+        });
+
+        return initialRevision;
+      }
+    );
+  }
+
+  await saveSocialCache(
+    userId,
+    cacheRevision,
+    cache
+  );
+
   return cache;
 }
 
@@ -240,6 +329,7 @@ function calculateOperations(
    ========================================= */
 
 export async function syncSocialDocuments(
+  userId: string,
   cache: SocialDocumentCache,
   documents: SocialDocument[],
   isActive: () => boolean = () => true
@@ -290,6 +380,16 @@ export async function syncSocialDocuments(
       );
     }
 
+    const revision = crypto.randomUUID();
+
+    batch.set(
+      getRevisionReference(userId),
+      {
+        revision,
+        updatedAt: serverTimestamp(),
+      }
+    );
+
     await batch.commit();
 
     // Aktualizacja cache dopiero po udanym zapisie.
@@ -306,6 +406,12 @@ export async function syncSocialDocuments(
         );
       }
     }
+
+    await saveSocialCache(
+      userId,
+      revision,
+      cache
+    );
 
     completedOperations += group.length;
   }
