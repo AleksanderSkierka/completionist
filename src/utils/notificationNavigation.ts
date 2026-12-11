@@ -35,6 +35,29 @@ function activityDestination(
   return `/community/activity?${params.toString()}`;
 }
 
+function forumDestination(
+  topicId: string,
+  replyId?: string
+): string | null {
+  if (!/^[A-Za-z0-9]{20}$/.test(topicId)) {
+    return null;
+  }
+
+  const params = new URLSearchParams({
+    topic: topicId,
+  });
+
+  if (replyId) {
+    if (!/^[A-Za-z0-9]{20}$/.test(replyId)) {
+      return null;
+    }
+
+    params.set("reply", replyId);
+  }
+
+  return `/community/forum?${params.toString()}`;
+}
+
 export function getNotificationDestination(
   notification: CommunityNotification,
   currentUserId?: string
@@ -73,6 +96,24 @@ export function getNotificationDestination(
         notification.targetId
       );
     }
+
+    case "forum_reply":
+      return notification.parentId
+        ? forumDestination(
+            notification.parentId,
+            notification.targetId
+          )
+        : null;
+
+    case "forum_vote":
+      return notification.parentId
+        ? forumDestination(
+            notification.parentId,
+            notification.targetId
+          )
+        : forumDestination(
+            notification.targetId
+          );
 
     default:
       return null;

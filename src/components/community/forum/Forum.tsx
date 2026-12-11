@@ -1,6 +1,11 @@
 import CommunityReputationRanking from "./CommunityReputationRanking";
 
 import {
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+
+import {
   useMemo,
   useState,
 } from "react";
@@ -59,7 +64,36 @@ const CATEGORY_ICONS = {
 };
 
 export default function Forum() {
+  const location = useLocation();
+
+  return <ForumContent key={location.key} />;
+}
+
+function ForumContent() {
   const { user } = useAuth();
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const params = new URLSearchParams(
+    location.search
+  );
+
+  const topicParam = params.get("topic");
+  const replyParam = params.get("reply");
+
+  const initialTopicId =
+    topicParam &&
+    /^[A-Za-z0-9]{20}$/.test(topicParam)
+      ? topicParam
+      : null;
+
+  const focusReplyId =
+    initialTopicId &&
+    replyParam &&
+    /^[A-Za-z0-9]{20}$/.test(replyParam)
+      ? replyParam
+      : undefined;
 
   const [creating, setCreating] =
     useState(false);
@@ -83,7 +117,17 @@ export default function Forum() {
     useState<ForumSort>("newest");
 
   const [selectedTopicId, setSelectedTopicId] =
-    useState<string | null>(null);
+    useState<string | null>(initialTopicId);
+
+  function clearForumDestination() {
+    setSelectedTopicId(null);
+
+    if (location.search) {
+      navigate("/community/forum", {
+        replace: true,
+      });
+    }
+  }
 
   const {
     topics,
@@ -191,7 +235,7 @@ export default function Forum() {
     try {
       await deleteForumTopic(topic.id);
 
-      setSelectedTopicId(null);
+      clearForumDestination();
       refresh();
     } catch (deleteError) {
       console.error(
@@ -238,10 +282,15 @@ export default function Forum() {
       <ForumDiscussion
         key={selectedTopicId}
         topicId={selectedTopicId}
+        focusReplyId={
+          selectedTopicId === initialTopicId
+            ? focusReplyId
+            : undefined
+        }
         deleting={deleting}
         actionError={actionError}
         onBack={() => {
-          setSelectedTopicId(null);
+          clearForumDestination();
           setActionError(null);
           refresh();
         }}

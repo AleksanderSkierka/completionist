@@ -510,3 +510,22 @@ export async function deleteForumReply(
     }
   );
 }
+
+
+export async function readForumReplyById(
+  topicId: string,
+  replyId: string
+): Promise<ForumReply | null> {
+  const snapshot = await getDocFromServer(
+    replyReference(topicId, replyId)
+  );
+
+  if (!snapshot.exists()) {
+    return null;
+  }
+
+  return {
+    ...snapshot.data(),
+    id: snapshot.id,
+  } as ForumReply;
+}

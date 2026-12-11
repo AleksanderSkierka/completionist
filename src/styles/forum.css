@@ -1238,3 +1238,36 @@
     font-size: 12px;
   }
 }
+
+/* =========================================
+   FORUM NOTIFICATION NAVIGATION
+   ========================================= */
+
+.forum-reply-focused {
+  outline: 2px solid var(--accent, #66c0f4);
+  outline-offset: 3px;
+
+  background: rgba(102, 192, 244, 0.10);
+
+  box-shadow:
+    0 0 18px rgba(102, 192, 244, 0.12);
+
+  scroll-margin: 100px;
+
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.forum-focus-notice {
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text-muted, #92a9be);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forum-reply-focused {
+    transition: none;
+  }
+}
+

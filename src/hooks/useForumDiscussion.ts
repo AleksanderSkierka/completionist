@@ -9,6 +9,7 @@ import {
   subscribeToForumTopic,
   subscribeToForumReplies,
   readOlderForumReplies,
+  readForumReplyById,
 } from "../services/forumService";
 
 import type {
@@ -21,7 +22,8 @@ import type {
 } from "../types/forum";
 
 export function useForumDiscussion(
-  topicId: string
+  topicId: string,
+  focusReplyId?: string
 ) {
   const [topic, setTopic] =
     useState<ForumTopic | null>(null);
@@ -49,6 +51,14 @@ export function useForumDiscussion(
 
   const [error, setError] =
     useState<string | null>(null);
+
+  const [focusedReply, setFocusedReply] =
+    useState<ForumReply | null>(null);
+
+  const [focusStatus, setFocusStatus] =
+    useState<"idle" | "loading" | "ready" | "missing" | "error">(
+      "idle"
+    );
 
   const loadingMoreRef = useRef(false);
   const activeRef = useRef(false);
@@ -160,8 +170,68 @@ export function useForumDiscussion(
     };
   }, [topicId, topicActive]);
 
+  const focusAlreadyLoaded = Boolean(
+    focusReplyId &&
+    [...latest, ...older].some(
+      reply => reply.id === focusReplyId
+    )
+  );
+
+  useEffect(() => {
+    if (
+      !topicActive ||
+      loadingReplies ||
+      !focusReplyId ||
+      focusAlreadyLoaded
+    ) {
+      return;
+    }
+
+    let active = true;
+
+    setFocusStatus("loading");
+
+    void readForumReplyById(
+      topicId,
+      focusReplyId
+    ).then(reply => {
+      if (!active) return;
+
+      setFocusedReply(reply);
+
+      setFocusStatus(
+        reply && !reply.deleted
+          ? "ready"
+          : "missing"
+      );
+    }).catch(error => {
+      if (!active) return;
+
+      console.error(
+        "Forum focused reply error:",
+        error
+      );
+
+      setFocusStatus("error");
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    topicId,
+    topicActive,
+    loadingReplies,
+    focusReplyId,
+    focusAlreadyLoaded,
+  ]);
+
   const replies = useMemo(() => {
     const items = new Map<string, ForumReply>();
+
+    if (focusedReply) {
+      items.set(focusedReply.id, focusedReply);
+    }
 
     older.forEach(reply => {
       items.set(reply.id, reply);
@@ -177,7 +247,7 @@ export function useForumDiscussion(
         (second.createdAt?.toMillis() ?? 0) ||
         first.id.localeCompare(second.id)
     );
-  }, [older, latest]);
+  }, [older, latest, focusedReply]);
 
   async function loadMore() {
     if (
@@ -243,5 +313,6 @@ export function useForumDiscussion(
     hasMore,
     error,
     loadMore,
+    focusStatus,
   };
 }

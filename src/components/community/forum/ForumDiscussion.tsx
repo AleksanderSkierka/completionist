@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -56,6 +57,7 @@ import type {
 
 interface ForumDiscussionProps {
   topicId: string;
+  focusReplyId?: string;
   deleting: boolean;
   actionError: string | null;
 
@@ -66,6 +68,7 @@ interface ForumDiscussionProps {
 
 export default function ForumDiscussion({
   topicId,
+  focusReplyId,
   deleting,
   actionError,
   onBack,
@@ -83,7 +86,11 @@ export default function ForumDiscussion({
     hasMore,
     error,
     loadMore,
-  } = useForumDiscussion(topicId);
+    focusStatus,
+  } = useForumDiscussion(
+    topicId,
+    focusReplyId
+  );
 
   const [draft, setDraft] = useState("");
 
@@ -120,6 +127,64 @@ export default function ForumDiscussion({
     ),
     [replies]
   );
+
+  const focusedReply = focusReplyId
+    ? repliesById.get(focusReplyId)
+    : undefined;
+
+  const focusAvailable = Boolean(
+    focusedReply && !focusedReply.deleted
+  );
+
+  useEffect(() => {
+    if (
+      !focusReplyId ||
+      !focusAvailable ||
+      loadingReplies
+    ) {
+      return;
+    }
+
+    const element = document.getElementById(
+      `forum-reply-${focusReplyId}`
+    );
+
+    if (!element) return;
+
+    element.classList.add(
+      "forum-reply-focused"
+    );
+
+    const frame = requestAnimationFrame(() => {
+      element.scrollIntoView({
+        behavior: window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches
+          ? "auto"
+          : "smooth",
+        block: "center",
+      });
+    });
+
+    const timeout = window.setTimeout(() => {
+      element.classList.remove(
+        "forum-reply-focused"
+      );
+    }, 5000);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timeout);
+
+      element.classList.remove(
+        "forum-reply-focused"
+      );
+    };
+  }, [
+    focusReplyId,
+    focusAvailable,
+    loadingReplies,
+  ]);
 
   function focusComposer() {
     inputRef.current?.focus();
@@ -422,6 +487,42 @@ export default function ForumDiscussion({
                 : "Wczytaj starsze odpowiedzi"}
             </button>
           )}
+
+          {focusReplyId &&
+            !loadingReplies &&
+            !focusAvailable && (
+              <>
+                {focusStatus === "loading" && (
+                  <p className="forum-focus-notice">
+                    Wyszukiwanie odpowiedzi...
+                  </p>
+                )}
+
+                {(focusStatus === "missing" ||
+                  focusedReply?.deleted) && (
+                  <div
+                    className="forum-error"
+                    role="status"
+                  >
+                    <AlertCircle size={18} />
+                    Odpowiedź z powiadomienia
+                    została usunięta lub jest
+                    niedostępna.
+                  </div>
+                )}
+
+                {focusStatus === "error" && (
+                  <div
+                    className="forum-error"
+                    role="alert"
+                  >
+                    <AlertCircle size={18} />
+                    Nie udało się pobrać odpowiedzi
+                    z powiadomienia.
+                  </div>
+                )}
+              </>
+            )}
 
           {loadingReplies ? (
             <div className="forum-empty">
