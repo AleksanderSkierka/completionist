@@ -17,14 +17,26 @@ import {
   Trash2,
 } from "lucide-react";
 
+import {
+  MESSAGE_REACTIONS,
+} from "../../../types/messenger";
+
 import type {
   ChatMessage,
+  MessageReaction,
 } from "../../../types/messenger";
 
 interface MessageBubbleProps {
   message: ChatMessage;
   own: boolean;
   read: boolean;
+
+  currentUserId: string;
+
+  onReact: (
+    message: ChatMessage,
+    reaction: MessageReaction
+  ) => Promise<void>;
 
   quotedMessage?: ChatMessage;
   quotedAuthor?: string;
@@ -44,7 +56,7 @@ interface MenuPosition {
 const MENU_OPEN_EVENT =
   "completionist:message-menu-open";
 
-const MENU_WIDTH = 160;
+const MENU_WIDTH = 244;
 const MENU_GAP = 6;
 const VIEWPORT_PADDING = 8;
 
@@ -52,6 +64,8 @@ export default function MessageBubble({
   message,
   own,
   read,
+  currentUserId,
+  onReact,
   quotedMessage,
   quotedAuthor,
   onReply,
@@ -69,6 +83,45 @@ export default function MessageBubble({
     useRef<HTMLDivElement>(null);
 
   const deleted = Boolean(message.deletedAt);
+
+  const [reactionSaving, setReactionSaving] =
+    useState(false);
+
+  const ownReaction =
+    message.reactions?.[currentUserId];
+
+  const reactionValues =
+    Object.values(message.reactions ?? {});
+
+  const reactionCounts = MESSAGE_REACTIONS
+    .map(reaction => ({
+      reaction,
+      count: reactionValues.filter(
+        value => value === reaction
+      ).length,
+    }))
+    .filter(item => item.count > 0);
+
+  async function handleReaction(
+    reaction: MessageReaction
+  ) {
+    if (
+      reactionSaving ||
+      deleted ||
+      message.pending
+    ) {
+      return;
+    }
+
+    setMenuPosition(null);
+    setReactionSaving(true);
+
+    try {
+      await onReact(message, reaction);
+    } finally {
+      setReactionSaving(false);
+    }
+  }
 
   const menuOpen =
     menuPosition !== null &&
@@ -231,7 +284,7 @@ export default function MessageBubble({
     const viewportHeight =
       window.innerHeight;
 
-    const estimatedHeight = own ? 174 : 84;
+    const estimatedHeight = own ? 224 : 134;
 
     const spaceBelow =
       viewportHeight -
@@ -337,6 +390,36 @@ export default function MessageBubble({
             : message.text}
         </p>
 
+        {!deleted && reactionCounts.length > 0 && (
+          <div className="messenger-message-reactions">
+            {reactionCounts.map(({ reaction, count }) => (
+              <button
+                key={reaction}
+                type="button"
+                className={
+                  `messenger-reaction-chip ${
+                    ownReaction === reaction
+                      ? "messenger-reaction-selected"
+                      : ""
+                  }`
+                }
+                disabled={reactionSaving || message.pending}
+                aria-pressed={ownReaction === reaction}
+                aria-label={`Reakcja ${reaction}, liczba: ${count}`}
+                title={
+                  ownReaction === reaction
+                    ? "Usuń reakcję"
+                    : "Dodaj reakcję"
+                }
+                onClick={() => void handleReaction(reaction)}
+              >
+                <span>{reaction}</span>
+                <span>{count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="messenger-message-meta">
           {!deleted && message.editedAt && (
             <span className="messenger-edited-label">
@@ -401,6 +484,33 @@ export default function MessageBubble({
               width: MENU_WIDTH,
             }}
           >
+            <div className="messenger-reaction-picker">
+              {MESSAGE_REACTIONS.map(reaction => (
+                <button
+                  key={reaction}
+                  type="button"
+                  className={
+                    ownReaction === reaction
+                      ? "messenger-reaction-option-active"
+                      : ""
+                  }
+                  disabled={reactionSaving}
+                  aria-pressed={ownReaction === reaction}
+                  aria-label={`Reakcja ${reaction}`}
+                  title={
+                    ownReaction === reaction
+                      ? "Usuń reakcję"
+                      : `Dodaj reakcję ${reaction}`
+                  }
+                  onClick={() => void handleReaction(reaction)}
+                >
+                  {reaction}
+                </button>
+              ))}
+            </div>
+
+            <div className="messenger-menu-divider" />
+
             <button
               type="button"
               onClick={() => runAction(onReply)}

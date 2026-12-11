@@ -24,6 +24,11 @@ import { db } from "../lib/firebase";
 import { useAuth } from "./AuthContext";
 import { useFriends } from "../hooks/useFriends";
 
+import {
+  subscribeToMutedConversations,
+  setConversationMuted,
+} from "../services/messengerPreferencesService";
+
 import { MessengerContext } from "./MessengerContext";
 
 import type {
@@ -76,6 +81,47 @@ function MessengerSession({
 
   const [conversations, setConversations] =
     useState<Record<string, ConversationSummary>>({});
+
+  const [mutedConversationIds, setMutedConversationIds] =
+    useState<string[]>([]);
+
+  useEffect(() => {
+    if (!db || !userId) {
+      return;
+    }
+
+    return subscribeToMutedConversations(
+      userId,
+      setMutedConversationIds,
+      error => {
+        console.error(
+          "Messenger preferences error:",
+          error
+        );
+      }
+    );
+  }, [userId]);
+
+  const isMuted = useCallback(
+    (conversationId: string) =>
+      mutedConversationIds.includes(conversationId),
+    [mutedConversationIds]
+  );
+
+  const toggleMuted = useCallback(
+    async (conversationId: string) => {
+      if (!userId) {
+        return;
+      }
+
+      await setConversationMuted(
+        userId,
+        conversationId,
+        !mutedConversationIds.includes(conversationId)
+      );
+    },
+    [userId, mutedConversationIds]
+  );
 
   const friendIds = useMemo(
     () => friends.map(friend => friend.id).sort(),
@@ -373,14 +419,18 @@ function MessengerSession({
 
   const unreadCount = useMemo(
     () =>
-      Object.values(activeConversations)
+      Object.entries(activeConversations)
+        .filter(([conversationId]) =>
+          !mutedConversationIds.includes(conversationId)
+        )
+        .map(([, summary]) => summary)
         .reduce(
           (sum, item) =>
             sum + item.unreadCount,
           0
         ),
 
-    [activeConversations]
+    [activeConversations, mutedConversationIds]
   );
 
   /* =======================================
@@ -459,12 +509,18 @@ function MessengerSession({
     () => ({
       unreadCount,
       conversations: activeConversations,
+      mutedConversationIds,
+      isMuted,
+      toggleMuted,
       markAsRead,
     }),
 
     [
       unreadCount,
       activeConversations,
+      mutedConversationIds,
+      isMuted,
+      toggleMuted,
       markAsRead,
     ]
   );

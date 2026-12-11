@@ -962,7 +962,7 @@ match /conversations/{conversationId} {
   match /messages/{messageId} {
     function validMessage(data) {
       return data.keys().hasAll(['senderId', 'text', 'createdAt']) &&
-        data.keys().hasOnly(['senderId', 'text', 'createdAt', 'editedAt', 'deletedAt', 'replyTo']) &&
+        data.keys().hasOnly(['senderId', 'text', 'createdAt', 'editedAt', 'deletedAt', 'replyTo', 'reactions']) &&
         data.senderId == request.auth.uid &&
         data.text is string && data.text.size() <= 2000 &&
         data.createdAt is timestamp;
@@ -979,10 +979,46 @@ match /conversations/{conversationId} {
       );
     }
 
+    function validReactionUpdate() {
+      let previous =
+        resource.data.get('reactions', {});
+
+      let next =
+        request.resource.data.get('reactions', {});
+
+      return
+        resource.data.get('deletedAt', null) == null &&
+
+        request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['reactions']) &&
+
+        previous is map &&
+        next is map &&
+        next.size() <= 2 &&
+
+        next.diff(previous)
+          .affectedKeys()
+          .hasOnly([request.auth.uid]) &&
+
+        (
+          !(request.auth.uid in next) ||
+          next[request.auth.uid] in [
+            '👍',
+            '❤️',
+            '😂',
+            '😮',
+            '😢',
+            '🔥'
+          ]
+        );
+    }
+
     allow get, list: if canAccessConversation(conversationId);
 
     allow create: if canAccessConversation(conversationId) &&
       validMessage(request.resource.data) &&
+      request.resource.data.get('reactions', {}) == {} &&
       validReply(request.resource.data) &&
       request.resource.data.text.size() >= 1 &&
       request.resource.data.createdAt == request.time &&
@@ -1003,6 +1039,10 @@ match /conversations/{conversationId} {
           request.resource.data.deletedAt == request.time
         )
       );
+
+    allow update: if
+      canAccessConversation(conversationId) &&
+      validReactionUpdate();
 
     allow delete: if false;
   }

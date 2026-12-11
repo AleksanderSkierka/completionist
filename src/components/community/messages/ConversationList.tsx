@@ -4,6 +4,7 @@ import {
   Search,
   Users,
   MessagesSquare,
+  BellOff,
 } from "lucide-react";
 
 import type {
@@ -30,7 +31,10 @@ export default function ConversationList({
   onSelect,
 }: ConversationListProps) {
   const [search, setSearch] = useState("");
-  const { conversations } = useMessenger();
+  const {
+    conversations,
+    isMuted,
+  } = useMessenger();
 
   const filteredContacts = useMemo(() => {
     const value = search.trim().toLowerCase();
@@ -111,8 +115,17 @@ export default function ConversationList({
               />
 
               <div className="messenger-contact-info">
-                <strong>
+                <strong className="messenger-contact-name">
                   {contact.displayName}
+
+                  {isMuted(contact.conversationId) && (
+                    <span
+                      className="messenger-muted-indicator"
+                      title="Rozmowa wyciszona"
+                    >
+                      <BellOff size={13} />
+                    </span>
+                  )}
                 </strong>
 
                 <span className="messenger-contact-preview">
@@ -122,7 +135,15 @@ export default function ConversationList({
               </div>
 
               {(conversations[contact.conversationId]?.unreadCount ?? 0) > 0 && (
-                <span className="messenger-unread-count">
+                <span
+                  className={
+                    `messenger-unread-count ${
+                      isMuted(contact.conversationId)
+                        ? "messenger-unread-muted"
+                        : ""
+                    }`
+                  }
+                >
                   {(conversations[contact.conversationId]?.unreadCount ?? 0) > 99
                     ? "99+"
                     : conversations[contact.conversationId]?.unreadCount}

@@ -3,6 +3,9 @@ import {
   collection,
   doc,
   updateDoc,
+  runTransaction,
+  FieldPath,
+  deleteField,
   getDocsFromServer,
   limit,
   onSnapshot,
@@ -26,6 +29,7 @@ import {
 import type {
   ChatMessage,
   MessageDocument,
+  MessageReaction,
 } from "../types/messenger";
 
 export const MESSAGE_MAX_LENGTH = 2000;
@@ -138,6 +142,8 @@ function mapMessage(
     deletedAt: data.deletedAt ?? null,
 
     replyTo: data.replyTo ?? null,
+
+    reactions: data.reactions ?? {},
 
     pending:
       document.metadata.hasPendingWrites,
@@ -299,3 +305,57 @@ export async function readOlderMessages(
     snapshot.docs
   );
 }
+
+/* =========================================
+   MESSAGE REACTIONS
+   ========================================= */
+
+export async function toggleMessageReaction(
+  conversationId: string,
+  messageId: string,
+  userId: string,
+  reaction: MessageReaction
+): Promise<void> {
+  const database = getDatabase();
+
+  const reference = messageReference(
+    conversationId,
+    messageId
+  );
+
+  await runTransaction(
+    database,
+    async transaction => {
+      const snapshot = await transaction.get(
+        reference
+      );
+
+      if (!snapshot.exists()) {
+        throw new Error(
+          "Wiadomość nie istnieje."
+        );
+      }
+
+      const data =
+        snapshot.data() as MessageDocument;
+
+      if (data.deletedAt) {
+        throw new Error(
+          "Wiadomość została usunięta."
+        );
+      }
+
+      const current =
+        data.reactions?.[userId];
+
+      transaction.update(
+        reference,
+        new FieldPath("reactions", userId),
+        current === reaction
+          ? deleteField()
+          : reaction
+      );
+    }
+  );
+}
+

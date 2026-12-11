@@ -10,6 +10,8 @@ import {
   ArrowLeft,
   Send,
   UserRound,
+  Bell,
+  BellOff,
   MessageCircle,
   RefreshCw,
   ChevronUp,
@@ -33,12 +35,19 @@ import {
   MESSAGE_MAX_LENGTH,
   editMessage,
   deleteMessage,
+  toggleMessageReaction,
 } from "../../../services/messengerService";
 
 import type {
   ConversationContact,
   ChatMessage,
+  MessageReaction,
 } from "../../../types/messenger";
+
+import {
+  readMessageDraft,
+  saveMessageDraft,
+} from "../../../services/messengerDraftService";
 
 import MessageAvatar from "./MessageAvatar";
 import MessageBubble from "./MessageBubble";
@@ -103,12 +112,27 @@ export default function ConversationPanel({
     retry,
   } = useConversation(contact.conversationId);
 
-  const { conversations, markAsRead } = useMessenger();
+  const {
+    conversations,
+    markAsRead,
+    isMuted,
+    toggleMuted,
+  } = useMessenger();
+
+  const muted = isMuted(contact.conversationId);
+
+  const [muteSaving, setMuteSaving] =
+    useState(false);
 
   const otherLastReadAt =
     conversations[contact.conversationId]?.otherLastReadAt;
 
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(() =>
+    readMessageDraft(
+      user?.uid ?? "",
+      contact.conversationId
+    )
+  );
 
   const [replyId, setReplyId] =
     useState<string | null>(null);
@@ -132,6 +156,20 @@ export default function ConversationPanel({
   const editingTarget = messages.find(
     message => message.id === editingId
   );
+
+  useEffect(() => {
+    saveMessageDraft(
+      user?.uid ?? "",
+      contact.conversationId,
+      editingId ? savedDraft : draft
+    );
+  }, [
+    user?.uid,
+    contact.conversationId,
+    editingId,
+    savedDraft,
+    draft,
+  ]);
 
   const busy = sending || actionBusy;
   const [nearBottom, setNearBottom] =
@@ -407,6 +445,65 @@ export default function ConversationPanel({
     }
   }
 
+  async function handleToggleMuted() {
+    if (muteSaving || !canAccess) {
+      return;
+    }
+
+    setMuteSaving(true);
+
+    try {
+      await toggleMuted(
+        contact.conversationId
+      );
+    } catch (error) {
+      console.error(
+        "Toggle conversation mute error:",
+        error
+      );
+
+      setMessageNotice(
+        "Nie udało się zmienić ustawień rozmowy."
+      );
+    } finally {
+      setMuteSaving(false);
+    }
+  }
+
+  async function handleReaction(
+    message: ChatMessage,
+    reaction: MessageReaction
+  ) {
+    if (
+      !user?.uid ||
+      !canAccess ||
+      message.deletedAt ||
+      message.pending
+    ) {
+      return;
+    }
+
+    setMessageNotice(null);
+
+    try {
+      await toggleMessageReaction(
+        contact.conversationId,
+        message.id,
+        user.uid,
+        reaction
+      );
+    } catch (error) {
+      console.error(
+        "Message reaction error:",
+        error
+      );
+
+      setMessageNotice(
+        "Nie udało się zmienić reakcji."
+      );
+    }
+  }
+
   async function handleCopy(message: ChatMessage) {
     try {
       await navigator.clipboard.writeText(
@@ -526,6 +623,34 @@ export default function ConversationPanel({
           <strong>{contact.displayName}</strong>
           <span>Rozmowa prywatna</span>
         </div>
+
+        <button
+          type="button"
+          className={
+            `messenger-mute-button ${
+              muted ? "messenger-mute-active" : ""
+            }`
+          }
+          onClick={handleToggleMuted}
+          disabled={muteSaving || !canAccess}
+          aria-pressed={muted}
+          title={
+            muted
+              ? "Włącz powiadomienia"
+              : "Wycisz rozmowę"
+          }
+          aria-label={
+            muted
+              ? "Włącz powiadomienia"
+              : "Wycisz rozmowę"
+          }
+        >
+          {muted ? (
+            <BellOff size={19} />
+          ) : (
+            <Bell size={19} />
+          )}
+        </button>
 
         <Link
           to={`/friends/${contact.userId}`}
@@ -656,6 +781,8 @@ export default function ConversationPanel({
                       onEdit={handleEdit}
                       onDelete={handleDelete}
                       onCopy={handleCopy}
+                      currentUserId={user?.uid ?? ""}
+                      onReact={handleReaction}
 
                       read={Boolean(
                         otherLastReadAt &&

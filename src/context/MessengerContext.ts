@@ -17,6 +17,16 @@ export interface MessengerContextType {
     ConversationSummary
   >;
 
+  mutedConversationIds: string[];
+
+  isMuted: (
+    conversationId: string
+  ) => boolean;
+
+  toggleMuted: (
+    conversationId: string
+  ) => Promise<void>;
+
   markAsRead: (
     conversationId: string,
     timestamp: Timestamp

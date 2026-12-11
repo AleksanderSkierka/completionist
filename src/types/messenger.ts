@@ -1,5 +1,17 @@
 import type { Timestamp } from "firebase/firestore";
 
+export const MESSAGE_REACTIONS = [
+  "👍",
+  "❤️",
+  "😂",
+  "😮",
+  "😢",
+  "🔥",
+] as const;
+
+export type MessageReaction =
+  typeof MESSAGE_REACTIONS[number];
+
 export interface MessageDocument {
   senderId: string;
   text: string;
@@ -8,6 +20,8 @@ export interface MessageDocument {
   editedAt?: Timestamp | null;
   deletedAt?: Timestamp | null;
   replyTo?: string | null;
+
+  reactions?: Record<string, MessageReaction>;
 }
 
 export interface ChatMessage
