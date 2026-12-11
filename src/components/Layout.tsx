@@ -34,8 +34,8 @@ const navigation = [
     icon: UserCircle,
   },
   {
-    label: "Znajomi",
-    path: "/friends",
+    label: "Społeczność",
+    path: "/community",
     icon: Users,
   },
   {
@@ -158,7 +158,7 @@ export default function Layout() {
 
                 <span>{item.label}</span>
 
-                {item.path === "/friends" &&
+                {item.path === "/community" &&
                   summary.incomingCount > 0 && (
                     <span
                       className="nav-friends-count"

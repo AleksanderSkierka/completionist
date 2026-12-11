@@ -46,8 +46,8 @@ const Profile = lazy(
   () => import("./pages/Profile")
 );
 
-const Friends = lazy(
-  () => import("./pages/Friends")
+const Community = lazy(
+  () => import("./pages/Community")
 );
 
 const Leaderboard = lazy(
@@ -190,11 +190,21 @@ export default function App() {
                   />
 
                   <Route
-                    path="friends"
+                    path="community/*"
                     element={
                       <Suspense fallback={<PageLoading />}>
-                        <Friends />
+                        <Community />
                       </Suspense>
+                    }
+                  />
+
+                  <Route
+                    path="friends"
+                    element={
+                      <Navigate
+                        to="/community/friends"
+                        replace
+                      />
                     }
                   />
 
