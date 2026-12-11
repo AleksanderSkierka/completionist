@@ -6,6 +6,8 @@ import {
 
 import { createPortal } from "react-dom";
 
+import MessageAttachmentCard from "./MessageAttachmentCard";
+
 import {
   Check,
   CheckCheck,
@@ -379,16 +381,26 @@ export default function MessageBubble({
                 ? "Wiadomość poza wczytaną historią"
                 : quotedMessage.deletedAt
                   ? "Wiadomość została usunięta."
-                  : quotedMessage.text}
+                  : quotedMessage.text ||
+                    quotedMessage.attachment?.title ||
+                    "Udostępniony element"}
             </span>
           </div>
         )}
 
-        <p>
-          {deleted
-            ? "Wiadomość została usunięta."
-            : message.text}
-        </p>
+        {!deleted && message.attachment && (
+          <MessageAttachmentCard
+            attachment={message.attachment}
+          />
+        )}
+
+        {(deleted || message.text) && (
+          <p>
+            {deleted
+              ? "Wiadomość została usunięta."
+              : message.text}
+          </p>
+        )}
 
         {!deleted && reactionCounts.length > 0 && (
           <div className="messenger-message-reactions">
@@ -519,7 +531,7 @@ export default function MessageBubble({
               Odpowiedz
             </button>
 
-            {own && (
+            {own && message.text && (
               <button
                 type="button"
                 onClick={() => runAction(onEdit)}

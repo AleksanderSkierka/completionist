@@ -213,7 +213,11 @@ function MessengerSession({
             lastMessage:
               message?.deletedAt
                 ? "Wiadomość została usunięta."
-                : message?.text ?? "",
+                : message?.attachment?.type === "game"
+                  ? `Udostępniono grę: ${message.attachment.title}`
+                  : message?.attachment?.type === "achievement"
+                    ? `Udostępniono osiągnięcie: ${message.attachment.title}`
+                    : message?.text ?? "",
 
             lastMessageAt:
               message?.createdAt?.toMillis() ?? 0,

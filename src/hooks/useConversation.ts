@@ -26,6 +26,7 @@ import type {
 
 import type {
   ChatMessage,
+  MessageAttachment,
 } from "../types/messenger";
 
 interface ConversationState {
@@ -266,7 +267,8 @@ export function useConversation(
 
   async function send(
     text: string,
-    replyTo: string | null = null
+    replyTo: string | null = null,
+    attachment: MessageAttachment | null = null
   ): Promise<boolean> {
     if (
       !conversationId ||
@@ -287,7 +289,8 @@ export function useConversation(
         conversationId,
         userId,
         text,
-        replyTo
+        replyTo,
+        attachment
       );
 
       return true;

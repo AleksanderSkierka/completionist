@@ -8,6 +8,9 @@ import {
 
 import {
   ArrowLeft,
+  Plus,
+  Gamepad2,
+  Trophy,
   Send,
   UserRound,
   Bell,
@@ -42,6 +45,7 @@ import type {
   ConversationContact,
   ChatMessage,
   MessageReaction,
+  MessageAttachment,
 } from "../../../types/messenger";
 
 import {
@@ -51,6 +55,7 @@ import {
 
 import MessageAvatar from "./MessageAvatar";
 import MessageBubble from "./MessageBubble";
+import SharePicker from "./SharePicker";
 import { useMessenger } from "../../../hooks/useMessenger";
 
 interface ConversationPanelProps {
@@ -133,6 +138,12 @@ export default function ConversationPanel({
       contact.conversationId
     )
   );
+
+  const [sharePickerOpen, setSharePickerOpen] =
+    useState(false);
+
+  const [attachment, setAttachment] =
+    useState<MessageAttachment | null>(null);
 
   const [replyId, setReplyId] =
     useState<string | null>(null);
@@ -378,6 +389,7 @@ export default function ConversationPanel({
   }
 
   function handleEdit(message: ChatMessage) {
+    setSharePickerOpen(false);
     if (
       busy ||
       message.senderId !== user?.uid ||
@@ -507,7 +519,9 @@ export default function ConversationPanel({
   async function handleCopy(message: ChatMessage) {
     try {
       await navigator.clipboard.writeText(
-        message.text
+        message.text ||
+        message.attachment?.title ||
+        ""
       );
 
       setMessageNotice(
@@ -526,7 +540,7 @@ export default function ConversationPanel({
     const value = draft.trim();
 
     if (
-      !value ||
+      (!value && (editingId || !attachment)) ||
       busy ||
       loading ||
       !canAccess
@@ -583,9 +597,15 @@ export default function ConversationPanel({
 
     stickToBottom.current = true;
 
-    const success = await send(value, replyId);
+    const success = await send(
+      value,
+      replyId,
+      attachment
+    );
 
     if (success) {
+      setAttachment(null);
+      setSharePickerOpen(false);
       setReplyId(null);
 
       setDraft(previous =>
@@ -866,7 +886,9 @@ export default function ConversationPanel({
                   ? editingTarget?.text ?? "Wiadomość niedostępna"
                   : replyTarget?.deletedAt
                     ? "Wiadomość została usunięta."
-                    : replyTarget?.text ?? "Wiadomość niedostępna"}
+                    : replyTarget?.text ||
+                      replyTarget?.attachment?.title ||
+                      "Wiadomość niedostępna"}
               </span>
             </div>
 
@@ -882,7 +904,71 @@ export default function ConversationPanel({
           </div>
         )}
 
+        {sharePickerOpen && !editingId && (
+          <SharePicker
+            onClose={() => setSharePickerOpen(false)}
+            onSelect={item => {
+              setAttachment(item);
+              setSharePickerOpen(false);
+              focusComposer();
+            }}
+          />
+        )}
+
+        {attachment && !editingId && (
+          <div className="messenger-composer-preview">
+            {attachment.type === "game" ? (
+              <Gamepad2 size={20} />
+            ) : (
+              <Trophy size={20} />
+            )}
+
+            <div className="messenger-composer-preview-text">
+              <strong>
+                {attachment.type === "game"
+                  ? "Udostępniasz grę"
+                  : "Udostępniasz osiągnięcie"}
+              </strong>
+
+              <span>{attachment.title}</span>
+            </div>
+
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setAttachment(null)}
+              title="Usuń załącznik"
+              aria-label="Usuń załącznik"
+            >
+              <X size={18} />
+            </button>
+          </div>
+        )}
+
         <div className="messenger-composer-row">
+          <button
+            type="button"
+            className={
+              `messenger-share-trigger ${
+                sharePickerOpen ? "active" : ""
+              }`
+            }
+            disabled={
+              busy ||
+              loading ||
+              !canAccess ||
+              Boolean(editingId)
+            }
+            aria-label="Udostępnij z biblioteki"
+            title="Udostępnij z biblioteki"
+            aria-expanded={sharePickerOpen}
+            onClick={() =>
+              setSharePickerOpen(previous => !previous)
+            }
+          >
+            <Plus size={22} />
+          </button>
+
           <textarea
             ref={inputRef}
             value={draft}
@@ -923,7 +1009,10 @@ export default function ConversationPanel({
               busy ||
               loading ||
               !canAccess ||
-              !draft.trim()
+              (
+                !draft.trim() &&
+                (Boolean(editingId) || !attachment)
+              )
             }
           >
             {busy ? (

@@ -30,6 +30,7 @@ import type {
   ChatMessage,
   MessageDocument,
   MessageReaction,
+  MessageAttachment,
 } from "../types/messenger";
 
 export const MESSAGE_MAX_LENGTH = 2000;
@@ -145,6 +146,10 @@ function mapMessage(
 
     reactions: data.reactions ?? {},
 
+    attachment: data.deletedAt
+      ? null
+      : data.attachment ?? null,
+
     pending:
       document.metadata.hasPendingWrites,
   };
@@ -175,9 +180,12 @@ export async function sendMessage(
   conversationId: string,
   senderId: string,
   text: string,
-  replyTo: string | null = null
+  replyTo: string | null = null,
+  attachment: MessageAttachment | null = null
 ): Promise<string> {
-  const value = validateMessage(text);
+  const value = attachment && !text.trim()
+    ? ""
+    : validateMessage(text);
 
   const reference = await addDoc(
     messagesCollection(conversationId),
@@ -188,6 +196,7 @@ export async function sendMessage(
       editedAt: null,
       deletedAt: null,
       replyTo,
+      attachment,
     }
   );
 
@@ -232,6 +241,7 @@ export async function deleteMessage(
     ),
     {
       text: "",
+      attachment: null,
       deletedAt: serverTimestamp(),
     }
   );

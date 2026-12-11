@@ -960,9 +960,118 @@ match /conversations/{conversationId} {
   allow read, write: if false;
 
   match /messages/{messageId} {
+
+    function validAttachmentText(value, maxLength) {
+      return value is string &&
+        value.size() >= 1 &&
+        value.size() <= maxLength;
+    }
+
+    function validAttachmentUrl(value) {
+      return value is string &&
+        value.size() <= 2048 &&
+        (
+          value == '' ||
+          value.matches('^https://[^ ]+$')
+        );
+    }
+
+    function validSharedGame(data) {
+      return data.keys().hasAll([
+        'type',
+        'title',
+        'platform',
+        'coverUrl',
+        'totalAchievements',
+        'completedAchievements'
+      ]) &&
+
+      data.keys().hasOnly([
+        'type',
+        'title',
+        'platform',
+        'coverUrl',
+        'totalAchievements',
+        'completedAchievements'
+      ]) &&
+
+      data.type == 'game' &&
+
+      validAttachmentText(data.title, 300) &&
+      validAttachmentText(data.platform, 50) &&
+      validAttachmentUrl(data.coverUrl) &&
+
+      data.totalAchievements is int &&
+      data.totalAchievements >= 0 &&
+      data.totalAchievements <= 100000 &&
+
+      data.completedAchievements is int &&
+      data.completedAchievements >= 0 &&
+      data.completedAchievements <= data.totalAchievements;
+    }
+
+    function validSharedAchievement(data) {
+      return data.keys().hasAll([
+        'type',
+        'title',
+        'gameTitle',
+        'iconUrl',
+        'completed',
+        'rarity',
+        'xp'
+      ]) &&
+
+      data.keys().hasOnly([
+        'type',
+        'title',
+        'gameTitle',
+        'iconUrl',
+        'completed',
+        'rarity',
+        'xp'
+      ]) &&
+
+      data.type == 'achievement' &&
+
+      validAttachmentText(data.title, 300) &&
+      validAttachmentText(data.gameTitle, 300) &&
+      validAttachmentUrl(data.iconUrl) &&
+
+      data.completed is bool &&
+
+      (
+        data.rarity == null ||
+        (
+          data.rarity is number &&
+          data.rarity >= 0 &&
+          data.rarity <= 100
+        )
+      ) &&
+
+      data.xp is int &&
+      data.xp in [0, 10, 25, 50, 100, 250] &&
+      (
+        (data.completed && data.xp > 0) ||
+        (!data.completed && data.xp == 0)
+      );
+    }
+
+    function validAttachment(data) {
+      let attachment = data.get('attachment', null);
+
+      return attachment == null ||
+        (
+          attachment is map &&
+          (
+            validSharedGame(attachment) ||
+            validSharedAchievement(attachment)
+          )
+        );
+    }
+
     function validMessage(data) {
       return data.keys().hasAll(['senderId', 'text', 'createdAt']) &&
-        data.keys().hasOnly(['senderId', 'text', 'createdAt', 'editedAt', 'deletedAt', 'replyTo', 'reactions']) &&
+        data.keys().hasOnly(['senderId', 'text', 'createdAt', 'editedAt', 'deletedAt', 'replyTo', 'reactions', 'attachment']) &&
         data.senderId == request.auth.uid &&
         data.text is string && data.text.size() <= 2000 &&
         data.createdAt is timestamp;
@@ -1020,7 +1129,11 @@ match /conversations/{conversationId} {
       validMessage(request.resource.data) &&
       request.resource.data.get('reactions', {}) == {} &&
       validReply(request.resource.data) &&
-      request.resource.data.text.size() >= 1 &&
+      validAttachment(request.resource.data) &&
+      (
+        request.resource.data.text.size() >= 1 ||
+        request.resource.data.get('attachment', null) != null
+      ) &&
       request.resource.data.createdAt == request.time &&
       request.resource.data.get('editedAt', null) == null &&
       request.resource.data.get('deletedAt', null) == null;
@@ -1034,8 +1147,9 @@ match /conversations/{conversationId} {
           request.resource.data.text.size() >= 1 &&
           request.resource.data.editedAt == request.time
         ) || (
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'deletedAt']) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'deletedAt', 'attachment']) &&
           request.resource.data.text == '' &&
+          request.resource.data.get('attachment', null) == null &&
           request.resource.data.deletedAt == request.time
         )
       );
