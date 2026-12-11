@@ -50,13 +50,30 @@ export function useCommunityNotifications(
   const operationLock = useRef(false);
   const generation = useRef(0);
 
-  useEffect(() => {
-    generation.current += 1;
+  const [previousSubscription, setPreviousSubscription] =
+    useState({
+      userId,
+      revision,
+    });
 
+  if (
+    previousSubscription.userId !== userId ||
+    previousSubscription.revision !== revision
+  ) {
+    setPreviousSubscription({
+      userId,
+      revision,
+    });
+
+    setState(null);
     setOlder(null);
     setActionError(null);
     setLoadingMore(false);
     setBusy(false);
+  }
+
+  useEffect(() => {
+    generation.current += 1;
 
     operationLock.current = false;
 

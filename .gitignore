@@ -34,3 +34,12 @@ pnpm-debug.log*
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Firebase Emulator and tests
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+ui-debug.log
+coverage/
+.firebase/
+firebase-export-*/

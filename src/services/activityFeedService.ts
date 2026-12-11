@@ -101,6 +101,20 @@ export async function syncDailyActivity(
 
       if (!activity) {
         if (snapshot.exists()) {
+          const previous = snapshot.data();
+
+          if (typeof previous.instanceId === "string") {
+            const retiredReference = doc(
+              reference,
+              "retiredInstances",
+              previous.instanceId
+            );
+
+            transaction.set(retiredReference, {
+              retiredAt: serverTimestamp(),
+            });
+          }
+
           transaction.delete(reference);
         }
 

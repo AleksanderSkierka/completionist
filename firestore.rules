@@ -726,6 +726,15 @@ service cloud.firestore {
 
 match /activityPosts/{userId}/days/{date} {
 
+  function retiredInstancePath(instanceId) {
+    return /databases/$(database)/documents/activityPosts/$(userId)/days/$(date)/retiredInstances/$(instanceId);
+  }
+
+  function isFreshInstance(instanceId) {
+    return !exists(retiredInstancePath(instanceId)) &&
+      !existsAfter(retiredInstancePath(instanceId));
+  }
+
   function validDailyPost(data) {
     return data.keys().hasAll([
       'instanceId',
@@ -779,16 +788,60 @@ match /activityPosts/{userId}/days/{date} {
   allow create: if
     isOwner(userId) &&
     validDailyPost(request.resource.data) &&
-    request.resource.data.createdAt == request.time;
+    request.resource.data.createdAt == request.time &&
+    isFreshInstance(request.resource.data.instanceId);
 
   allow update: if
     isOwner(userId) &&
     validDailyPost(request.resource.data) &&
     request.resource.data.createdAt ==
       resource.data.createdAt &&
-    (!('instanceId' in resource.data) || request.resource.data.instanceId == resource.data.instanceId);
+    (
+      (
+        'instanceId' in resource.data &&
+        request.resource.data.instanceId ==
+          resource.data.instanceId
+      ) ||
+      (
+        !('instanceId' in resource.data) &&
+        isFreshInstance(request.resource.data.instanceId)
+      )
+    );
 
-  allow delete: if isOwner(userId);
+  allow delete: if
+    isOwner(userId) &&
+    (
+      !('instanceId' in resource.data) ||
+      (
+        existsAfter(
+          retiredInstancePath(resource.data.instanceId)
+        ) &&
+        getAfter(
+          retiredInstancePath(resource.data.instanceId)
+        ).data.retiredAt == request.time
+      )
+    );
+
+  match /retiredInstances/{instanceId} {
+
+    function dailyPostPath() {
+      return /databases/$(database)/documents/activityPosts/$(userId)/days/$(date);
+    }
+
+    allow get, list: if false;
+
+    allow create: if
+      isOwner(userId) &&
+      instanceId.matches('^[A-Za-z0-9]{20}$') &&
+      request.resource.data.keys().hasAll(['retiredAt']) &&
+      request.resource.data.keys().hasOnly(['retiredAt']) &&
+      request.resource.data.retiredAt == request.time &&
+      exists(dailyPostPath()) &&
+      get(dailyPostPath()).data.instanceId == instanceId &&
+      !existsAfter(dailyPostPath());
+
+    allow update, delete: if false;
+  }
 }
 
 // =========================================
@@ -816,6 +869,15 @@ match /activityPosts/{authorId}/days/{date}/instances/{instanceId}/reactions/{us
       canViewSocialSection(
         authorId, 'achievements'
       );
+  }
+
+
+  function postRemainsActive() {
+    let postPath =
+      /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date);
+
+    return existsAfter(postPath) &&
+      getAfter(postPath).data.instanceId == instanceId;
   }
 
   function validReaction(data) {
@@ -848,6 +910,7 @@ match /activityPosts/{authorId}/days/{date}/instances/{instanceId}/reactions/{us
   allow create, update: if
     isOwner(userId) &&
     canAccessPost() &&
+    postRemainsActive() &&
     validReaction(request.resource.data);
 
   allow delete: if isOwner(userId) && canAccessPost();
@@ -870,6 +933,15 @@ match /activityPosts/{authorId}/days/{date}/instances/{instanceId}/comments/{com
       canViewSocialSection(authorId, 'activity') &&
       canViewSocialSection(authorId, 'library') &&
       canViewSocialSection(authorId, 'achievements');
+  }
+
+
+  function postRemainsActive() {
+    let postPath =
+      /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date);
+
+    return existsAfter(postPath) &&
+      getAfter(postPath).data.instanceId == instanceId;
   }
 
   function validComment(data) {
@@ -916,6 +988,9 @@ match /activityPosts/{authorId}/days/{date}/instances/{instanceId}/comments/{com
         data.replyTo != commentId &&
         exists(
           /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)/instances/$(instanceId)/comments/$(data.replyTo)
+        ) &&
+        existsAfter(
+          /databases/$(database)/documents/activityPosts/$(authorId)/days/$(date)/instances/$(instanceId)/comments/$(data.replyTo)
         )
       );
   }
@@ -924,6 +999,7 @@ match /activityPosts/{authorId}/days/{date}/instances/{instanceId}/comments/{com
 
   allow create: if
     canAccessPost() &&
+    postRemainsActive() &&
     request.resource.data.userId == request.auth.uid &&
     validComment(request.resource.data) &&
     validReply(request.resource.data) &&
@@ -932,6 +1008,7 @@ match /activityPosts/{authorId}/days/{date}/instances/{instanceId}/comments/{com
 
   allow update: if
     canAccessPost() &&
+    postRemainsActive() &&
     isOwner(resource.data.userId) &&
     validComment(request.resource.data) &&
     request.resource.data.edited == true &&
@@ -2118,6 +2195,71 @@ match /conversations/{conversationId} {
         );
     }
 
+
+    // =========================================
+    // NOTIFICATION EVENT DISPATCH
+    // =========================================
+
+    function validNotificationEvent(
+      recipientId,
+      notificationId,
+      allowNewReplies
+    ) {
+      let data = request.resource.data;
+
+      return data.type == 'friend_request'
+        ? validFriendRequestNotification(
+            recipientId,
+            notificationId
+          )
+        : data.type == 'friend_accepted'
+        ? validFriendAcceptedNotification(
+            recipientId,
+            notificationId
+          )
+        : data.type == 'activity_reaction'
+        ? (
+            data.parentId is string &&
+            validActivityReactionNotification(
+              recipientId,
+              notificationId
+            )
+          )
+        : data.type == 'forum_vote'
+        ? validForumVoteNotification(
+            recipientId,
+            notificationId
+          )
+        : data.type == 'forum_reply'
+        ? (
+            allowNewReplies &&
+            data.parentId is string &&
+            validForumReplyNotification(
+              recipientId,
+              notificationId
+            )
+          )
+        : data.type == 'activity_comment'
+        ? (
+            allowNewReplies &&
+            data.parentId is string &&
+            validActivityCommentNotification(
+              recipientId,
+              notificationId
+            )
+          )
+        : data.type == 'activity_reply'
+        ? (
+            allowNewReplies &&
+            data.parentId is string &&
+            validActivityReplyNotification(
+              recipientId,
+              notificationId
+            )
+          )
+        : false;
+    }
+
     match /communityNotifications/{recipientId} {
 
       allow read, write: if false;
@@ -2128,50 +2270,10 @@ match /conversations/{conversationId} {
 
         allow create: if
           isValidNotificationCreate(recipientId) &&
-          (
-            validFriendRequestNotification(
-              recipientId,
-              notificationId
-            ) ||
-            validFriendAcceptedNotification(
-              recipientId,
-              notificationId
-            ) ||
-            validActivityReactionNotification(
-              recipientId,
-              notificationId
-            ) ||
-            validForumVoteNotification(
-              recipientId,
-              notificationId
-            ) ||
-            (
-              request.resource.data.type ==
-                'forum_reply' &&
-              request.resource.data.parentId is string &&
-              validForumReplyNotification(
-                recipientId,
-                notificationId
-              )
-            ) ||
-            (
-              request.resource.data.type ==
-                'activity_comment' &&
-              request.resource.data.parentId is string &&
-              validActivityCommentNotification(
-                recipientId,
-                notificationId
-              )
-            ) ||
-            (
-              request.resource.data.type ==
-                'activity_reply' &&
-              request.resource.data.parentId is string &&
-              validActivityReplyNotification(
-                recipientId,
-                notificationId
-              )
-            )
+          validNotificationEvent(
+            recipientId,
+            notificationId,
+            true
           );
 
         allow update: if
@@ -2186,23 +2288,10 @@ match /conversations/{conversationId} {
           ) ||
           (
             isValidNotificationCreate(recipientId) &&
-            (
-              validFriendRequestNotification(
-                recipientId,
-                notificationId
-              ) ||
-              validFriendAcceptedNotification(
-                recipientId,
-                notificationId
-              ) ||
-            validActivityReactionNotification(
+            validNotificationEvent(
               recipientId,
-              notificationId
-            ) ||
-            validForumVoteNotification(
-              recipientId,
-              notificationId
-            )
+              notificationId,
+              false
             )
           );
 

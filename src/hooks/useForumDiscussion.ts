@@ -52,13 +52,13 @@ export function useForumDiscussion(
   const [error, setError] =
     useState<string | null>(null);
 
-  const [focusedReply, setFocusedReply] =
-    useState<ForumReply | null>(null);
-
-  const [focusStatus, setFocusStatus] =
-    useState<"idle" | "loading" | "ready" | "missing" | "error">(
-      "idle"
-    );
+  const [focusResult, setFocusResult] =
+    useState<{
+      topicId: string;
+      replyId: string;
+      reply: ForumReply | null;
+      status: "ready" | "missing" | "error";
+    } | null>(null);
 
   const loadingMoreRef = useRef(false);
   const activeRef = useRef(false);
@@ -189,21 +189,21 @@ export function useForumDiscussion(
 
     let active = true;
 
-    setFocusStatus("loading");
-
     void readForumReplyById(
       topicId,
       focusReplyId
     ).then(reply => {
       if (!active) return;
 
-      setFocusedReply(reply);
-
-      setFocusStatus(
-        reply && !reply.deleted
-          ? "ready"
-          : "missing"
-      );
+      setFocusResult({
+        topicId,
+        replyId: focusReplyId,
+        reply,
+        status:
+          reply && !reply.deleted
+            ? "ready"
+            : "missing",
+      });
     }).catch(error => {
       if (!active) return;
 
@@ -212,7 +212,12 @@ export function useForumDiscussion(
         error
       );
 
-      setFocusStatus("error");
+      setFocusResult({
+        topicId,
+        replyId: focusReplyId,
+        reply: null,
+        status: "error",
+      });
     });
 
     return () => {
@@ -225,6 +230,33 @@ export function useForumDiscussion(
     focusReplyId,
     focusAlreadyLoaded,
   ]);
+
+  const currentFocusResult =
+    focusResult?.topicId === topicId &&
+    focusResult.replyId === focusReplyId
+      ? focusResult
+      : null;
+
+  const focusedReply =
+    currentFocusResult?.reply ?? null;
+
+  const loadedFocusReply =
+    focusReplyId
+      ? latest.find(reply => reply.id === focusReplyId) ??
+        older.find(reply => reply.id === focusReplyId)
+      : undefined;
+
+  const focusStatus:
+    "idle" | "loading" | "ready" | "missing" | "error" =
+      !focusReplyId || !topicActive
+        ? "idle"
+        : loadedFocusReply
+          ? loadedFocusReply.deleted
+            ? "missing"
+            : "ready"
+          : loadingReplies
+            ? "loading"
+            : currentFocusResult?.status ?? "loading";
 
   const replies = useMemo(() => {
     const items = new Map<string, ForumReply>();

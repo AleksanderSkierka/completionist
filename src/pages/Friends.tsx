@@ -1,10 +1,9 @@
 import {
   useState,
   useMemo,
-  useEffect,
 } from "react";
 
-import { useLocation } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 
 import type {
   FormEvent,
@@ -69,23 +68,33 @@ export default function Friends() {
     clearError,
   } = useFriends();
 
-  const location = useLocation();
+  const [searchParams, setSearchParams] =
+    useSearchParams();
 
-  const [tab, setTab] =
-    useState<FriendsTab>("friends");
+  const requestedTab =
+    searchParams.get("tab");
 
-  useEffect(() => {
-    const requestedTab =
-      new URLSearchParams(location.search).get("tab");
+  const tab: FriendsTab =
+    requestedTab === "incoming" ||
+    requestedTab === "outgoing"
+      ? requestedTab
+      : "friends";
 
-    if (
-      requestedTab === "friends" ||
-      requestedTab === "incoming" ||
-      requestedTab === "outgoing"
-    ) {
-      setTab(requestedTab);
-    }
-  }, [location.search, location.key]);
+  function setTab(nextTab: FriendsTab) {
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+
+      if (nextTab === "friends") {
+        next.delete("tab");
+      } else {
+        next.set("tab", nextTab);
+      }
+
+      return next;
+    }, {
+      replace: true,
+    });
+  }
 
   const [friendCode, setFriendCode] =
     useState("");
