@@ -3,7 +3,6 @@ import { useState } from "react";
 import {
   Trophy,
   Gamepad2,
-  Zap,
   UserCircle,
   ChevronDown,
   ChevronUp,
@@ -249,8 +248,7 @@ export default function ActivityPostCard({
       </header>
 
       <p className="feed-post-description">
-        <strong>{authorName}</strong>
-        {" — zdobyte "}
+        {"Zdobyto "}
         <strong>
           {post.achievementCount}{" "}
           {achievementLabel(post.achievementCount)}
@@ -265,38 +263,6 @@ export default function ActivityPostCard({
         .
       </p>
 
-      <div className="feed-post-stats">
-        <div className="feed-stat">
-          <Trophy size={19} />
-
-          <strong>
-            {post.achievementCount}
-          </strong>
-
-          <span>Osiągnięcia</span>
-        </div>
-
-        {settings.achievements.showXP && (
-          <div className="feed-stat">
-            <Zap size={19} />
-
-            <strong className="feed-xp">
-              +{post.earnedXP.toLocaleString("pl-PL")}
-            </strong>
-
-            <span>Zdobyte XP</span>
-          </div>
-        )}
-
-        <div className="feed-stat">
-          <Gamepad2 size={19} />
-
-          <strong>{post.games.length}</strong>
-
-          <span>Gry</span>
-        </div>
-      </div>
-
       <div className="feed-games">
         {post.games.map(game => (
           <FeedGameSection
@@ -306,6 +272,14 @@ export default function ActivityPostCard({
           />
         ))}
       </div>
+
+      {settings.achievements.showXP && (
+        <footer className="feed-post-footer">
+          <span className="feed-xp">
+            +{post.earnedXP.toLocaleString("pl-PL")} XP łącznie
+          </span>
+        </footer>
+      )}
     </article>
   );
 }

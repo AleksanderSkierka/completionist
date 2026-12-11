@@ -572,3 +572,137 @@ a.feed-game-title:hover {
     font-size: 11px;
   }
 }
+
+/* =========================================
+   COMPACT ACTIVITY POSTS
+   ========================================= */
+
+.feed-post {
+  padding: 14px;
+  border-radius: 10px;
+}
+
+.feed-post-header {
+  gap: 10px;
+}
+
+.feed-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+}
+
+.feed-author {
+  gap: 3px;
+}
+
+.feed-author a {
+  font-size: 14px;
+}
+
+.feed-author span {
+  font-size: 11px;
+}
+
+.feed-post-description {
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.feed-games {
+  gap: 8px;
+}
+
+.feed-game {
+  padding: 10px;
+  border-radius: 7px;
+}
+
+.feed-game-header {
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.feed-game-cover {
+  width: 40px;
+  height: 52px;
+}
+
+.feed-game-info {
+  gap: 3px;
+}
+
+.feed-game-title {
+  font-size: 13px;
+}
+
+.feed-game-info span {
+  font-size: 11px;
+}
+
+.feed-achievement-grid {
+  gap: 6px;
+}
+
+.feed-achievement-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
+}
+
+.feed-post-list {
+  gap: 12px;
+}
+
+.feed-post-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+/* Jeszcze mniejsze posty w trybie kompaktowym */
+
+[data-compact="true"] .feed-post {
+  padding: 10px;
+}
+
+[data-compact="true"] .feed-game {
+  padding: 8px;
+}
+
+[data-compact="true"] .feed-avatar {
+  width: 32px;
+  height: 32px;
+}
+
+[data-compact="true"] .feed-game-cover {
+  width: 34px;
+  height: 44px;
+}
+
+[data-compact="true"] .feed-achievement-icon {
+  width: 38px;
+  height: 38px;
+}
+
+[data-compact="true"] .feed-post-description {
+  margin: 8px 0;
+}
+
+[data-compact="true"] .feed-post-footer {
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .feed-post {
+    padding: 12px;
+  }
+
+  .feed-achievement-icon {
+    width: 40px;
+    height: 40px;
+  }
+}
